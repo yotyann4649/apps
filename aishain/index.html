@@ -78,6 +78,11 @@
   .quit:hover{color:var(--washi);}
   .fine-link:focus-visible,.quit:focus-visible{outline:2px solid var(--kinLite); outline-offset:2px;}
 
+  /* 2026-11-25 理子：最初の画面に、何が届くかの1行とボタン（スマホ 390×664 で、題・前書きのすぐ下に入る所） */
+  .take-top{margin-top:22px; padding-top:18px; border-top:1px solid var(--line);}
+  .take-top-how{font-size:13.5px; color:var(--washi); line-height:1.9; margin-bottom:14px;}
+  .take-top .take-btn{display:block; text-align:center;}
+
   footer{margin-top:36px; text-align:center; font-size:10.5px; color:#7d8798; line-height:1.8;}
 
 </style>
@@ -93,6 +98,10 @@
     <div class="lead">
       <p>私はコードを読めませんし、書けません。それでも、いまは13人のAI社員に仕事を分けて回しています。</p>
       <p>最初のころは、AIに「できています」と言われるたびに、私が「実際にやってみて」と返していました。何度も同じことを言ううちに、口で言うのをやめて、紙の形を決めることにしました。AIが賢くなったのかどうかは、正直よく分かりません。ただ、同じことを言う回数は減りました。紙が代わりに言ってくれているんだと思います。</p>
+    </div>
+    <div class="take-top">
+      <p class="take-top-how">メールアドレス1つだけ。販売開始のお知らせ1通のほか、売り込みは送りません。いつでも止められます。</p>
+      <a class="take-btn" id="btn-ai-cta-top" href="https://docs.google.com/forms/d/e/1FAIpQLScFP52jsxDxp_VMku3wDnxPA5FkWyUUrMFwTmnXUTvWxloPiQ/viewform" target="_blank" rel="noopener">序章と3枚を受け取る</a>
     </div>
   </header>
 
@@ -141,7 +150,7 @@
       <li>ご登録のアドレスは、AI社員の部屋の記録を新しく出したときのお知らせと、販売を始めるときのお知らせ、それから「受け取る」を選んだ方への7日後の1通だけに使います。三星鑑のお知らせには使いません。</li>
       <li>問いの答えは、これからの記録を書くために読みます。そのまま外に出しません。</li>
       <li>Google フォームを使い、ほかの人や会社には渡しません。</li>
-      <li>7日後の1通を「受け取る」と選んだ方には、登録から7日ほどで1通だけ届きます。選ばなかった方には、いまは、こちらからメールは届きません。登録を取り消したときに、「消しました」のご連絡が1通届くだけです。</li>
+      <li>7日後の1通を「受け取る」と選んだ方には、登録から7日ほどで「使ってみて、どうでしたか」の1通が届きます。選ばなかった方には、この1通は届きません。どちらの方にも、上に書いたお知らせ（記録を新しく出したとき・販売を始めるとき）は届きます。登録を取り消したときは、「消しました」のご連絡が1通届きます。</li>
       <li>登録を取り消したいときは、<a class="fine-link" href="https://docs.google.com/forms/d/e/1FAIpQLSehkUsdnTM7IyiSwDsuCt9vqUTl2_YSmtXFqdssKR3JRtMmnQ/viewform" target="_blank" rel="noopener">こちらのフォーム</a>から、ご登録のアドレスを送ってください。</li>
     </ul>
   </div>
@@ -192,7 +201,8 @@
   }catch(e){}
 })();
 (function(){
-  var btn = document.getElementById("btn-ai-cta");
+  ["btn-ai-cta-top","btn-ai-cta"].forEach(function(bid){
+  var btn = document.getElementById(bid);
   if (!btn) { return; }
   btn.addEventListener("click", function(){
     try{
@@ -203,6 +213,7 @@
       localStorage.setItem(key, "1");
       new Image().src = "https://script.google.com/macros/s/AKfycbzoGFgn50bRJi42wVAgfNXCSnRrrgDfIBS9REnS7qkR-r_f02KoGApsGdTejiNiOZEB/exec?p=aishain_cta&t=" + Date.now();
     }catch(e){}
+  });
   });
 })();
 </script>
