@@ -361,7 +361,7 @@ function renderPanel(incY,expY,balY,rate){
     // ① 4%ルール（永続）
     h+='<div style="height:18px"></div>';
     h+='<div class="sectitle" style="border-color:'+T.kin+'44"><div><span class="l" style="color:'+T.kinLite+'">① 運用で永続する道</span><span class="s">4%ルール</span></div></div>';
-    h+='<div style="font-size:11px; color:'+T.washiSub+'; margin:6px 0 10px; line-height:1.7">資産を投資で運用し、その運用益（年4%）だけで暮らす考え方。届けば、資産を減らさず「ずっと」暮らせます。</div>';
+    h+='<div style="font-size:11px; color:'+T.washiSub+'; margin:6px 0 10px; line-height:1.7">資産を投資で運用し、その運用益（年4%）だけで暮らすという考え方です。運用益は年によって上下するので、目安として見てください。</div>';
     h+='<div style="background:'+T.sumi+'; border:1px solid '+T.line+'; border-radius:10px; padding:16px; text-align:center; margin-bottom:10px">'+
       '<div style="font-size:11px; color:'+T.washiSub+'">永続に必要な資産（年間支出の25倍）</div>'+
       '<div style="font-size:26px; font-weight:700; color:'+T.kinLite+'; font-family:serif; margin:4px 0">'+f1(needFI)+'<span style="font-size:13px; color:'+T.washi+'"> 万円</span></div>'+
@@ -372,7 +372,7 @@ function renderPanel(incY,expY,balY,rate){
     if(expY<=0){
       h+='<div style="font-size:12px; color:'+T.washiSub+'; text-align:center; padding:6px">支出を入力すると判定できます。</div>';
     } else if(fiRate>=100){
-      h+='<div style="font-size:13px; color:'+T.kinLite+'; text-align:center; padding:8px; font-weight:700">✦ 達成。運用益だけで、無収入でも暮らせる水準です。</div>';
+      h+='<div style="font-size:13px; color:'+T.kinLite+'; text-align:center; padding:8px; font-weight:700">✦ 目安に届きました。年4%の運用益で、年間の支出をまかなえる計算です。</div>';
     } else {
       h+='<div style="font-size:12px; color:'+T.washi+'; text-align:center; padding:6px; line-height:1.7">あと <b style="color:'+T.kinLite+'">'+f1(needFI-assets)+'万円</b> 貯えれば、運用益だけで暮らせる計算です。</div>';
     }
@@ -457,6 +457,8 @@ function bindEvents(){
       var panel=document.getElementById('panel'), sum=document.getElementById('summary');
       var sp=panel.innerHTML, ss=sum.innerHTML;
       panel.innerHTML=""; sum.innerHTML="";
+      // グラフに触れたときの小さな札（#tip）にも数が残るので、ここも空にする（戻さない：次に触れたとき入る）
+      var tipEl=document.getElementById('tip'); if(tipEl){ tipEl.textContent=""; tipEl.removeAttribute('style'); }
       var htmlText="<!DOCTYPE html>\n"+document.documentElement.outerHTML;
       panel.innerHTML=sp; sum.innerHTML=ss; bindEvents();
       var blob=new Blob([htmlText],{type:"text/html;charset=utf-8"});
