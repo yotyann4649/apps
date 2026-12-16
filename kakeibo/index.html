@@ -601,6 +601,8 @@ document.getElementById('importBtn').onclick=function(){ document.getElementById
       document.getElementById('summary').innerHTML="";
       document.getElementById('curMonth').innerHTML="";
       document.getElementById('savedtag').innerHTML="";
+      // グラフに触れたときの小さな札（#tip）にも数が残るので、ここも空にする（戻さない：次に触れたとき入る）
+      var tipEl=document.getElementById('tip'); if(tipEl){ tipEl.textContent=""; tipEl.removeAttribute('style'); }
 
       var htmlText="<!DOCTYPE html>\n"+document.documentElement.outerHTML;
 
