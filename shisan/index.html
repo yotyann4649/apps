@@ -192,7 +192,7 @@ var INCOME_CATS = [
   {key:"side",    label:"副収入・事業",   icon:"🌱", def:0}
 ];
 var EXPENSE_CATS = [
-  {key:"housing", label:"住宅ローン",     icon:"🏠", def:6},
+  {key:"housing", label:"住居",           icon:"🏠", def:6},
   {key:"food",    label:"食費",           icon:"🍚", def:3},
   {key:"utility", label:"水道光熱・通信", icon:"💡", def:1.5},
   {key:"daily",   label:"日用・雑費",     icon:"🧺", def:1},
@@ -316,7 +316,7 @@ function compute(){
   var firstFrac=(13-startM)/12; // 開始年の残り月数の割合（1月開始=1.0、6月開始=7/12）
   var firstIdx=true;
   for(var age=p.currentAge; age<=72; age++){
-    var year=2026+(age-p.currentAge);
+    var year=new Date().getFullYear()+(age-p.currentAge); // 開いた年から数える（2026固定だと翌年に1年ずれる）
     var frac=firstIdx?firstFrac:1; // 最初の年だけ残り月数分
     var nisoM = age>=p.nisoSwitchAge2 ? p.nisoMonthly3 : age>=p.nisoSwitchAge1 ? p.nisoMonthly2 : p.nisoMonthly;
     var incThis = age<p.retireAge ? incY : (p.income.pension+p.income.side)*12+specialIncomeYearTotal;
@@ -891,6 +891,8 @@ function applyVal(kind,key,fn){
       var summary=document.getElementById('summary'), miles=document.getElementById('miles'), panel=document.getElementById('panel');
       var savedSummary=summary.innerHTML, savedMiles=miles.innerHTML, savedPanel=panel.innerHTML;
       summary.innerHTML=""; miles.innerHTML=""; panel.innerHTML="";
+      // グラフに触れたときの小さな札（#tip）にも数が残るので、ここも空にする（戻さない：次に触れたとき入る）
+      var tipEl=document.getElementById('tip'); if(tipEl){ tipEl.textContent=""; tipEl.removeAttribute('style'); }
 
       var htmlText="<!DOCTYPE html>\n"+document.documentElement.outerHTML;
 
