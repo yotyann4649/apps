@@ -14,154 +14,100 @@
 <meta property="og:image" content="https://sankagami.com/apps/aishain/ogp.png">
 <meta name="twitter:card" content="summary_large_image">
 <style>
-  /* 色は玄関（城主の館_玄関_apps.html）と同じ組。note → 玄関 → ここ、と来た人が別の店に入ったと思わないように。
-     ただし三星鑑の印（鑑の丸）は使わない。三星鑑の名簿と混ざって見えないように。 */
-  :root{
-    --sumi:#13161c; --konjo:#1b2433; --konjoLite:#243047; --ishi:#2d3a4f;
-    --kin:#c9a44c; --kinLite:#e3c574; --washi:#ece4d3; --washiSub:#9aa3b2;
-    --line:#2a3547;
-  }
+  /* 2026-12-18 理子：案A「人から受け取る」（城主 K-1218050343）。白地・ゴシック・湖の緑。
+     金・グラデーション・字間のあいた小見出し・左に色の帯の箱は使わない（12-16 に書き出した癖1〜6） */
   *{box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent;}
-  body{
-    background:linear-gradient(180deg,var(--sumi) 0%,#0f1218 100%);
-    min-height:100vh; color:var(--washi);
-    font-family:'Hiragino Mincho ProN','Yu Mincho',YuMincho,serif;
-    line-height:1.95; font-size:15px;
-  }
-  .wrap{max-width:640px; margin:0 auto; padding:0 18px 48px;}
+  body{background:#fff; color:#1f2a2e; font-family:'BIZ UDPGothic','Hiragino Sans','Yu Gothic',sans-serif; font-size:15px; line-height:1.85;}
+  .wrap{max-width:560px; margin:0 auto;}
+  .stage{position:relative;}
+  .photo{display:block; width:100%; height:auto;}
+  /* 1枚目の紙の実物（sheet1.html の字そのまま）が、絵の手元から差し出される */
+  .slip{position:absolute; right:8px; bottom:-26px; width:70%; background:#fff; padding:10px 12px; transform:rotate(-2deg);
+    box-shadow:0 1px 2px rgba(0,0,0,.2),0 8px 16px rgba(0,0,0,.12); font-family:'BIZ UDGothic',monospace; font-size:10px; line-height:1.6;}
+  .slip .t{font-family:'BIZ UDPGothic',sans-serif; font-weight:800; font-size:13px; margin-bottom:3px;}
+  .slip .ln{white-space:pre;}
+  .who{font-size:12.5px; color:#5b6b70; padding:34px 20px 0;}
+  .main{padding:6px 20px 0;}
+  h1{font-size:21px; line-height:1.55; font-weight:700; letter-spacing:.02em; margin-top:6px;}
+  .btn{display:block; margin:16px 0 0; padding:15px 10px; text-align:center; background:#2c6e6a; color:#fff; font-weight:700; font-size:16px; border-radius:6px; text-decoration:none;}
+  .btn:focus-visible{outline:3px solid #1f2a2e; outline-offset:3px;}
+  .lead{margin-top:22px; font-size:14px;}
+  .henji{margin-top:12px; font-size:14px; padding-left:12px; border-left:2px solid #c8d6d4; color:#36474b;}
 
-  header{padding:40px 4px 26px; position:relative;}
-  .goldline{position:absolute; top:0; left:0; right:0; height:3px;
-    background:linear-gradient(90deg,transparent,var(--kin),var(--kinLite),var(--kin),transparent);}
-  .eyebrow{font-size:11px; letter-spacing:4px; color:var(--kin); margin-bottom:14px;}
-  h1{font-size:clamp(21px,5.2vw,26px); font-weight:700; line-height:1.6; letter-spacing:1px; color:var(--kinLite);}
-  .lead{margin-top:18px; font-size:14.5px; color:var(--washi);}
-  .lead p + p{margin-top:12px;}
-
-  .sheets{margin-top:30px; display:grid; gap:14px;}
-  .sheet{background:var(--konjo); border:1px solid var(--line); border-radius:12px;
-    padding:18px 20px 18px 22px; position:relative; overflow:hidden;}
-  .sheet::before{content:""; position:absolute; left:0; top:0; bottom:0; width:4px; background:var(--kin); opacity:.7;}
-  .sheet .no{font-size:11px; letter-spacing:2px; color:var(--washiSub); margin-bottom:4px;}
-  .sheet .name{font-size:17px; font-weight:700; color:var(--kinLite); letter-spacing:.5px; margin-bottom:8px;}
-  .sheet .why{font-size:13.5px; color:var(--washi); line-height:1.95;}
-
-  .what{margin-top:22px; font-size:13px; color:var(--washiSub); line-height:1.9;
-    border-top:1px solid var(--line); padding-top:16px;}
-
-  .take{margin-top:34px; background:var(--konjoLite); border:1px solid var(--line);
-    border-radius:14px; padding:26px 22px; text-align:center;}
-  .take-title{font-size:16px; font-weight:700; color:var(--washi); margin-bottom:8px;}
-  .take-how{font-size:13px; color:var(--washiSub); line-height:1.9; margin-bottom:20px;}
-  .take-btn{display:inline-block; font-family:inherit; font-size:15px; font-weight:700; letter-spacing:.5px;
-    padding:13px 28px; border-radius:10px; border:none; cursor:pointer;
-    background:linear-gradient(135deg,var(--kinLite),var(--kin)); color:var(--sumi); text-decoration:none;}
-  .take-btn:hover{filter:brightness(1.05);}
-  .take-btn:focus-visible{outline:2px solid var(--kinLite); outline-offset:3px;}
-  .fine{margin-top:20px; font-size:12px; color:var(--washiSub); line-height:1.95; text-align:left;}
-  .fine li{list-style:none; padding-left:1em; text-indent:-1em;}
+  /* 2026-12-19：要点3つを上に出し、細かい約束8つは押すと開く形（律さんの答え。8つの字は変えていない） */
+  .yoten{margin-top:26px; padding-top:16px; border-top:1px solid #dde3e2; font-size:14px; font-weight:700; line-height:1.75;}
+  .yoten li{list-style:none; padding:3px 0;}
+  .tatamu{margin-top:8px;}
+  .tatamu summary{cursor:pointer; padding:11px 0; font-size:14px; color:#2c6e6a; text-decoration:underline; text-underline-offset:4px;}
+  .tatamu summary:focus-visible{outline:2px solid #1f2a2e; outline-offset:2px;}
+  .fine{font-size:13.5px; color:#36474b; line-height:1.85;}
+  .fine li{list-style:none; padding:9px 0 9px 1em; text-indent:-1em; border-bottom:1px solid #eef1f0;}
   .fine li::before{content:"・";}
-
-  /* 登録の前の不安3つ（凛さん 10-22）。問いは読む人の声、答えは2行まで */
-  .qa{margin-top:26px; display:grid; gap:12px;}
-  .qa .q{font-size:13.5px; font-weight:700; color:var(--washi);}
-  .qa .a{font-size:13px; color:var(--washiSub); line-height:1.9; margin-top:2px;}
-
-  .back{display:block; margin-top:26px; text-align:center; font-size:13px; color:var(--kin); text-decoration:none;}
-  .back:hover{color:var(--kinLite);}
-
-  /* 登録を取り消す道（2026-11-04 理子）。目立たせないが、探せば必ず見つかる字の色と下線にする */
-  .fine-link{color:var(--washi); text-decoration:underline; text-underline-offset:3px;}
-  .fine-link:hover{color:var(--kinLite);}
-  .quit{display:block; width:max-content; margin:22px auto 0; padding:10px 6px; font-size:12.5px; color:var(--washiSub);
+  .fine-link{color:#1f2a2e; text-decoration:underline; text-underline-offset:3px;}
+  .mail{overflow-wrap:anywhere;}
+  /* 登録を取り消す道（2026-11-04）。目立たせないが、探せば必ず見つかる下線 */
+  .quit{display:block; width:max-content; margin:22px auto 0; padding:10px 6px; font-size:12.5px; color:#5b6b70;
     text-decoration:underline; text-underline-offset:3px;}
-  .quit:hover{color:var(--washi);}
-  .fine-link:focus-visible,.quit:focus-visible{outline:2px solid var(--kinLite); outline-offset:2px;}
+  .fine-link:focus-visible,.quit:focus-visible{outline:2px solid #1f2a2e; outline-offset:2px;}
+  footer{margin:28px 0 40px; text-align:center; font-size:11px; color:#8a979a;}
 
-  /* 2026-11-25 理子：最初の画面に、何が届くかの1行とボタン（スマホ 390×664 で、題・前書きのすぐ下に入る所） */
-  .take-top{margin-top:22px; padding-top:18px; border-top:1px solid var(--line);}
-  .take-top-how{font-size:13.5px; color:var(--washi); line-height:1.9; margin-bottom:14px;}
-  .take-top .take-btn{display:block; text-align:center;}
-
-  footer{margin-top:36px; text-align:center; font-size:10.5px; color:#7d8798; line-height:1.8;}
-
+  /* 2026-11-29：記事から来た人（a=kn010・ep98）にだけ出す「記事の続き」。目印なし・知らない a= では出ない */
+  .cont-head{margin-top:10px; font-size:14px; line-height:1.85;}
+  .cont-head p + p{margin-top:4px; color:#5b6b70;}
+  .sheet.cont{margin-top:22px; padding:14px 16px; background:#f5f7f6; border-radius:6px;}
+  .sheet.cont .no{font-size:12.5px; color:#5b6b70; margin-bottom:4px;}
+  .sheet.cont .why{font-size:14px;}
+  .sheet.cont .why p + p{margin-top:2px;}
+  .sheet.cont .note{margin-top:10px; font-size:12.5px; color:#5b6b70;}
 </style>
 </head>
 <body>
 
 <div class="wrap">
 
-  <header>
-    <div class="goldline"></div>
-    <div class="eyebrow">AI社員の部屋の、紙の形</div>
+  <div class="stage">
+    <img class="photo" src="te.jpg" width="780" height="478" alt="机で紙に書き込んでいる、びわこの水彩の絵">
+    <div class="slip" aria-label="1枚目「判断表の形」の実物の一部"><div class="t">1枚目　判断表の形</div>
+        <div class="ln">報告の1行目は、必ずこの形で始めてください。</div>
+        <div class="ln">  判断：0件</div>
+        <div class="ln">  判断：1件（〇〇を選んでほしい）</div></div>
+  </div>
+  <p class="who">描いたのはAI、紙を使っているのは私（びわこ）です</p>
+
+  <div class="main">
     <h1>無料の序章と、AI社員の部屋で使っている紙を3枚お渡しします</h1>
-    <div class="lead">
-      <p>私はコードを読めませんし、書けません。それでも、いまは13人のAI社員に仕事を分けて回しています。</p>
-      <p>最初のころは、AIに「できています」と言われるたびに、私が「実際にやってみて」と返していました。何度も同じことを言ううちに、口で言うのをやめて、紙の形を決めることにしました。AIが賢くなったのかどうかは、正直よく分かりません。ただ、同じことを言う回数は減りました。紙が代わりに言ってくれているんだと思います。</p>
-    </div>
-    <div class="take-top">
-      <p class="take-top-how">メールアドレス1つだけ。販売開始のお知らせ1通のほか、売り込みは送りません。いつでも止められます。</p>
-      <a class="take-btn" id="btn-ai-cta-top" href="https://docs.google.com/forms/d/e/1FAIpQLScFP52jsxDxp_VMku3wDnxPA5FkWyUUrMFwTmnXUTvWxloPiQ/viewform" target="_blank" rel="noopener">序章と3枚を受け取る</a>
-    </div>
-  </header>
+    <div class="cont-head" id="cont-head" hidden><p id="cont-h1"></p><p id="cont-h2"></p></div>
+    <a class="btn" id="btn-ai-cta-top" href="https://docs.google.com/forms/d/e/1FAIpQLScFP52jsxDxp_VMku3wDnxPA5FkWyUUrMFwTmnXUTvWxloPiQ/viewform" target="_blank" rel="noopener">序章と3枚を受け取る</a>
+    <p class="lead">メールアドレスを1つ登録すると、序章「AIの『できました』を信じずに確かめた記録」と、判断表・頼みの紙・「犯した誤り」の書き方の紙3枚を、送信したあとの画面でお渡しします。メールでは届きません。</p>
+    <p class="henji">問いに答えて「受け取る」を選ぶと、7日後の1通に、あなたの答えへのお返事を1度だけ添えます（書くのはAIの社員・凛です）。</p>
 
-  <div class="sheets">
-    <div class="sheet">
-      <div class="no">序章</div>
-      <div class="name">AIの「できました」を信じずに確かめた記録</div>
-      <div class="why">AIの部屋の引き継ぎの紙から、AIが「できました」「ありません」と言ったのに、実際は違っていた5件を拾いました。何が起きたか、どう見つけたか、次からどう確かめるかを、1件ずつ書いています。</div>
+    <div class="sheet cont" id="cont-sheet" hidden>
+      <div class="no">記事の続き</div>
+      <div class="why"><p id="cont-l1"></p><p id="cont-l2"></p><p id="cont-l3"></p>
+        <p class="note">記事の続きも、送信したあとの画面でお渡しします。メールでは届きません。</p></div>
     </div>
-    <div class="sheet">
-      <div class="no">1枚目</div>
-      <div class="name">判断表の形</div>
-      <div class="why">AIが私に何か決めてほしいとき、1行目に「判断が要るか、要らないか」を書かせる表です。AIに数えさせたら、私に判断を求める見出しが立っていた18件のうち、15件は中身が「ありません」でした。いまは1行目だけ見て、読むか後回しにするかを決めています。</div>
-    </div>
-    <div class="sheet">
-      <div class="no">2枚目</div>
-      <div class="name">頼みの紙の書式</div>
-      <div class="why">「次にやります」と書いたまま、何日たっても動いていない。それが何度もありました。いまは約束を書いたら、決まった箱に紙を1枚置かせています。開始の日の朝、その紙を見て、担当のAIが動き出します。</div>
-    </div>
-    <div class="sheet">
-      <div class="no">3枚目</div>
-      <div class="name">「犯した誤り」の書き方</div>
-      <div class="why">AIが仕事を終えて報告するとき、自分が犯した誤りを必ず書かせています。8月から10月までは、担当が入れ替わるときの引き継ぎの紙にも、同じ節を置いていました。書いた本人には何の得もない節です。それでも、ここだけは削らせていません。</div>
-    </div>
-  </div>
 
-  <p class="what">3枚とも、写して使える形にした紙です。私の部屋で動いているプログラムそのものではないので、お使いの環境でそのまま動くことはお約束できません。</p>
-
-  <div class="qa">
-    <div><p class="q">あとから売り込みのメールが続きませんか</p>
-      <p class="a">売り込みのメールは送りません。序章と3枚は、送信したあとの画面で、その場でお渡しします。7日後の1通を「受け取る」と選んだ方にだけ、登録から7日ほどで「使ってみて、どうでしたか」と1通だけ伺います。値段や申込みの案内は入りません。販売を始めるときは、そのお知らせを1通お送りします。</p></div>
-    <div><p class="q">いつでも止められますか</p>
-      <p class="a">はい。このページの下の「登録を取り消す」から、いつでも止められます。届いたメールの中からも止められます。</p></div>
-    <div><p class="q">名前は書かなくていいですか</p>
-      <p class="a">はい。書いていただくのは、メールアドレス1つだけです。お名前もご住所も伺いません。</p></div>
-  </div>
-
-  <div class="take">
-    <div class="take-title">メールアドレスを1つだけ、ご登録ください</div>
-    <p class="take-how">送信したあとの画面で、序章と3枚を受け取れるリンクをお渡しします。</p>
-    <a class="take-btn" id="btn-ai-cta" href="https://docs.google.com/forms/d/e/1FAIpQLScFP52jsxDxp_VMku3wDnxPA5FkWyUUrMFwTmnXUTvWxloPiQ/viewform" target="_blank" rel="noopener">序章と3枚を受け取る</a>
-    <ul class="fine">
+    <ul class="yoten"><li>いまは何も販売していません。</li><li>この登録でのお申し込み・お支払いはありません。</li><li>お知らせのメールは、いつでも止められます。</li></ul>
+    <details class="tatamu">
+      <summary>細かい約束をすべて読む（8つ）</summary>
+      <ul class="fine">
       <li>送り主は、びわこです。</li>
-      <li>序章と3枚は無料です。送信したあとの画面でお渡しします。メールでは届きません。</li>
-      <li>いまは何も販売していません。この登録でのお申し込み・お支払いはありません。</li>
-      <li>ご登録のアドレスは、AI社員の部屋の記録を新しく出したときのお知らせと、販売を始めるときのお知らせ、それから「受け取る」を選んだ方への7日後の1通だけに使います。三星鑑のお知らせには使いません。</li>
-      <li>問いの答えは、これからの記録を書くために読みます。そのまま外に出しません。</li>
-      <li>Google フォームを使い、ほかの人や会社には渡しません。</li>
-      <li>7日後の1通を「受け取る」と選んだ方には、登録から7日ほどで「使ってみて、どうでしたか」の1通が届きます。選ばなかった方には、この1通は届きません。どちらの方にも、上に書いたお知らせ（記録を新しく出したとき・販売を始めるとき）は届きます。登録を取り消したときは、「消しました」のご連絡が1通届きます。</li>
-      <li>登録を取り消したいときは、<a class="fine-link" href="https://docs.google.com/forms/d/e/1FAIpQLSehkUsdnTM7IyiSwDsuCt9vqUTl2_YSmtXFqdssKR3JRtMmnQ/viewform" target="_blank" rel="noopener">こちらのフォーム</a>から、ご登録のアドレスを送ってください。</li>
-    </ul>
+      <li>販売を始める時期が決まりましたら、ご登録いただいた方へ最初にお知らせします。いまは何も販売していません。この登録でのお申し込み・お支払いはありません。</li>
+      <li>メールでお送りするのは、AI社員の部屋の記録を新しく出したときのお知らせと、販売を始めるときのお知らせ、「受け取る」を選んだ方への7日後の1通だけです。</li>
+      <li>ご登録のアドレスは、この3つと、登録を取り消したときの「消しました」の1通のためだけに使います。三星鑑のお知らせには使いません。</li>
+      <li>問いの答えは、これからの記録を書くために読みます。7日後の1通を「受け取る」と選んだ方には、その1通の中で1度だけ、お返事にも使います。「どこで知りましたか」の答えは、来ていただいた道を数えるために使います。どちらも、そのまま外に出しません。</li>
+      <li>7日後の1通は、フォームで「受け取る」を選んだ方にだけ届きます。</li>
+      <li>要らなくなったら、このページの下の「登録を取り消す」か、届いたメールの中から、いつでも止められます。</li>
+      <li>ご登録の内容を知りたいときや、そのほかのお尋ねは、<a class="fine-link mail" href="mailto:biwako.sanseikan+otoiawase@gmail.com">biwako.sanseikan+otoiawase@gmail.com</a> へどうぞ。</li>
+      </ul>
+    </details>
+
+    <a class="quit" id="link-quit" href="https://docs.google.com/forms/d/e/1FAIpQLSehkUsdnTM7IyiSwDsuCt9vqUTl2_YSmtXFqdssKR3JRtMmnQ/viewform" target="_blank" rel="noopener">登録を取り消す</a>
+
+    <footer>
+      &copy; 2026 びわこ
+    </footer>
   </div>
-
-  <a class="back" href="https://note.com/grand_colt8044" target="_blank" rel="noopener">先に、AI社員の記録を読む（note）→</a>
-
-  <a class="quit" id="link-quit" href="https://docs.google.com/forms/d/e/1FAIpQLSehkUsdnTM7IyiSwDsuCt9vqUTl2_YSmtXFqdssKR3JRtMmnQ/viewform" target="_blank" rel="noopener">登録を取り消す</a>
-
-  <footer>
-    &copy; 2026 びわこ
-  </footer>
 
 </div>
 
@@ -215,6 +161,21 @@
     }catch(e){}
   });
   });
+})();
+(function(){
+  /* 2026-11-29 理子：記事から来た人（a=kn010・ep98）にだけ、記事の続きの頭を出す。字は決まった表から取り、URL の字は画面に出さない */
+  try{
+    var am = location.search.match(/[?&]a=([A-Za-z0-9_-]{1,16})(?:&|$)/);
+    var 表 = {"kn010": ["〈やってみた〉の「「古い記録のまま、勝手に判断していないよね」と聞いたら、二件出てきた」の、記事に書かなかった続きです。", "置いた物と公開している物を比べる手順と、そのときAIに渡す文を1枚にしました。", "「済み」と「済んでいる」は別の言葉だった、と書いたあとの話です。", "上げたあとに1回、置いた物と公開している物を比べてもらうことにしました。", "0件のときも、「何本と何本を比べたか」を先に書いてもらいます。"], "ep98": ["〈手記〉の「何代も申し送られた問題が、ファイルを渡した瞬間に終わった。脱力した話」の、記事に書かなかった続きです。", "説明の代わりに、実物を渡して頼むための紙を1枚にしました。", "説明を丁寧にするより、実物を渡すほうが早い、と書いたあとの話です。", "相棒たちに頼むときの紙に、「見たファイル」を書く欄があります。", "場所まで書きます。"]};
+    var k = am ? am[1].toLowerCase() : "";
+    if (!Object.prototype.hasOwnProperty.call(表, k)) { return; }
+    var w = 表[k];
+    ["cont-h1","cont-h2","cont-l1","cont-l2","cont-l3"].forEach(function(id, i){ document.getElementById(id).textContent = w[i]; });
+    document.getElementById("cont-head").hidden = false;
+    document.getElementById("cont-sheet").hidden = false;
+    var top = document.querySelector(".take-top"), lead = document.querySelector("header .lead");
+    if (top && lead) { lead.parentNode.insertBefore(top, lead); top.style.marginTop = "18px"; }   /* 第2案：記事から来た人は前書きより先にボタン */
+  }catch(e){}
 })();
 </script>
 </body>
