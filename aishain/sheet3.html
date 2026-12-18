@@ -71,6 +71,28 @@
   .hitokoto-btn:hover{border-color:var(--kin,#c9a44c); color:var(--kinLite,#e3c574);}
   .hitokoto-btn:focus-visible{outline:2px solid var(--kinLite,#e3c574); outline-offset:3px;}
   .hitokoto-note{margin-top:14px; font-size:12px; color:var(--washiSub,#9aa3b2); line-height:1.9; text-align:left;}
+
+  /* 2026-12-18 理子：登録の頁（案A・K-1218050343）と同じ見た目へ。白地・ゴシック・湖の緑。
+     登録したあと別の店に入ったように見えないように。この塊を消せば黒と金に戻る */
+  :root{--sumi:#ffffff; --konjo:#f5f7f6; --konjoLite:#f5f7f6; --ishi:#c8d6d4;
+    --kin:#2c6e6a; --kinLite:#1f2a2e; --washi:#1f2a2e; --washiSub:#5b6b70; --line:#dde3e2;}
+  body{background:#fff; font-family:'BIZ UDPGothic','Hiragino Sans','Yu Gothic',sans-serif;}
+  .goldline{display:none;}
+  .eyebrow{font-size:12.5px; letter-spacing:.02em; color:#5b6b70;}
+  h1{color:#1f2a2e; letter-spacing:.02em;}
+  main h2{color:#1f2a2e; border-left:none; padding-left:0; letter-spacing:0;}
+  main h3{color:#2c6e6a;}
+  hr.kugiri{background:#c8d6d4; opacity:1;}
+  .mokuji a{color:#2c6e6a;}
+  .copy{background:#2c6e6a; color:#fff; border-radius:6px;}
+  .done{color:#2c6e6a;}
+  .learned li::before{color:#2c6e6a;}
+  nav a{background:#fff; color:#2c6e6a; border-radius:6px;}
+  nav .here{border-radius:6px;}
+  .hitokoto{border-radius:6px;}
+  .hitokoto-btn{border-radius:6px; border-color:#2c6e6a; color:#2c6e6a;}
+  .hitokoto-btn:hover{border-color:#1f2a2e; color:#1f2a2e;}
+  footer{color:#8a979a;}
 </style>
 </head>
 <body>
