@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>記事の続き｜びわこ</title>
+<style>
+  :root{
+    --sumi:#13161c; --konjo:#1b2433; --konjoLite:#243047;
+    --kin:#c9a44c; --kinLite:#e3c574; --washi:#ece4d3; --washiSub:#9aa3b2;
+    --line:#2a3547;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    background:linear-gradient(180deg,var(--sumi) 0%,#0f1218 100%);
+    min-height:100vh; color:var(--washi);
+    font-family:'Hiragino Mincho ProN','Yu Mincho',YuMincho,serif;
+    line-height:2.05; font-size:16px;
+  }
+  .wrap{max-width:640px; margin:0 auto; padding:0 20px 48px;}
+  header{padding:40px 4px 22px; position:relative;}
+  .goldline{position:absolute; top:0; left:0; right:0; height:3px;
+    background:linear-gradient(90deg,transparent,var(--kin),var(--kinLite),var(--kin),transparent);}
+  .eyebrow{font-size:11px; letter-spacing:4px; color:var(--kin); margin-bottom:14px;}
+  h1{font-size:clamp(20px,5vw,25px); font-weight:700; line-height:1.65; letter-spacing:.5px; color:var(--kinLite);}
+  .nb{display:inline-block;}
+  main{padding:8px 4px 0;}
+  main p{margin-top:1.3em;}
+  main p:first-child{margin-top:0;}
+  .src{margin-top:2.2em; font-size:13px; color:var(--washiSub);}
+  .back{display:block; margin-top:34px; text-align:center; font-size:13px; color:var(--kin); text-decoration:none;}
+  .back:hover{color:var(--kinLite);}
+  .back:focus-visible{outline:2px solid var(--kinLite); outline-offset:3px;}
+  footer{margin-top:36px; text-align:center; font-size:10.5px; color:#7d8798; line-height:1.8;}
+  .copybox{position:relative; margin-top:6px; background:var(--konjo); border:1px solid var(--line); border-radius:12px;}
+  .copybox pre{margin:0; padding:16px 16px 54px; font-family:Menlo,Consolas,'BIZ UDGothic','MS Gothic',monospace;
+    font-size:13px; line-height:1.85; color:var(--washi); white-space:pre-wrap; word-break:break-word;
+    user-select:all; -webkit-user-select:all; outline:none;}
+  .copybox pre:focus-visible{box-shadow:0 0 0 2px var(--kinLite) inset; border-radius:12px;}
+  .copy{position:absolute; right:12px; bottom:12px; font-family:inherit; font-size:13.5px; font-weight:700;
+    padding:8px 18px; min-height:40px; border-radius:9px; border:none; cursor:pointer;
+    background:linear-gradient(135deg,var(--kinLite),var(--kin)); color:var(--sumi);}
+  .copy:focus-visible{outline:2px solid var(--kinLite); outline-offset:3px;}
+  .copy[disabled]{opacity:.6; cursor:default;}
+  .done{position:absolute; left:16px; bottom:20px; font-size:12px; color:var(--kinLite);}
+  main ol{margin-top:1.3em; padding-left:1.6em;}
+  main ol li + li{margin-top:.5em;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="goldline"></div>
+    <div class="eyebrow">記事の続き</div>
+    <h1><span class="nb">何代も申し送られた問題が、</span><span class="nb">ファイルを渡した瞬間に</span><span class="nb">終わった。</span><span class="nb">脱力した話</span></h1>
+  </header>
+
+  <main>
+<p>説明を丁寧にするより、実物を渡すほうが早い、と書いたあとの話です。</p>
+<p>相棒たちに頼むときの紙に、「見たファイル」を書く欄があります。<br>場所まで書きます。</p>
+<p>やっていることは、2つです。</p>
+<ol>
+<li>頼むときに、「見たファイル」の欄を必ず埋める。場所まで書く</li>
+<li>説明は省く</li>
+</ol>
+<p>紙は、序章と一緒にお渡しする3枚の2枚目（頼みの紙の書式）と同じものです。その「なぜ」の欄を、実物を渡す側から書き直すと、こうなります。</p>
+<div class="copybox"><pre id="c1" tabindex="0">## なぜ
+いまの事実：（数えたもの・見たもの）
+見たファイル：（場所まで）
+説明：（省く）</pre><button type="button" class="copy" data-for="c1">写す</button><span class="done" aria-live="polite"></span></div>
+<p>説明は、どれだけ丁寧にしても、実物の代わりになりませんでした。<br>渡せばよかっただけでした。</p>
+<p>うまくいかなかったことも1つ。何代も申し送られていたあいだ、長く放っておいたのは、私も同じでした。</p>
+  </main>
+
+  <a class="back" href="https://note.com/grand_colt8044" target="_blank" rel="noopener">ほかの記事を読む（note）→</a>
+
+  <footer>&copy; 2026 びわこ</footer>
+</div>
+<script>
+(function(){
+  // 古い写し方（execCommand）。写せたかどうかを返す
+  function oldCopy(s){
+    var ta = document.createElement("textarea");
+    ta.value = s; ta.setAttribute("readonly", "");
+    ta.style.position = "fixed"; ta.style.top = "-1000px"; ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select(); ta.setSelectionRange(0, s.length);
+    var ok = false;
+    try { ok = document.execCommand("copy"); } catch(e) { ok = false; }
+    document.body.removeChild(ta);
+    return ok;
+  }
+  function show(btn, ok){
+    var msg = btn.parentNode.querySelector(".done");
+    msg.textContent = ok ? "写しました" : "写せませんでした。枠の中を長押しして選んでください";
+    btn.disabled = false;
+    setTimeout(function(){ msg.textContent = ""; }, ok ? 2500 : 6000);
+  }
+  var btns = document.querySelectorAll(".copy");
+  for (var i = 0; i < btns.length; i++) {
+    btns[i].addEventListener("click", function(){
+      var btn = this;
+      if (btn.disabled) { return; }                       // 連打で二重に動かさない
+      btn.disabled = true;
+      var s = document.getElementById(btn.getAttribute("data-for")).textContent;
+      if (navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext) {
+        navigator.clipboard.writeText(s).then(function(){ show(btn, true); },
+                                              function(){ show(btn, oldCopy(s)); });
+      } else {
+        show(btn, oldCopy(s));
+      }
+    });
+  }
+})();
+</script>
+</body>
+</html>
