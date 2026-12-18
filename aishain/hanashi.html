@@ -79,6 +79,50 @@
   .fine-link:focus-visible,.quit:focus-visible{outline:2px solid var(--kinLite); outline-offset:2px;}
 
   footer{margin-top:36px; text-align:center; font-size:10.5px; color:#7d8798; line-height:1.8;}
+
+  /* 2026-12-18 理子：登録の頁（案A・K-1218050343）と同じ見た目へ。白地・ゴシック・湖の緑。
+     登録したあと別の店に入ったように見えないように。この塊を消せば黒と金に戻る */
+  :root{--sumi:#ffffff; --konjo:#f5f7f6; --konjoLite:#f5f7f6; --ishi:#c8d6d4;
+    --kin:#2c6e6a; --kinLite:#1f2a2e; --washi:#1f2a2e; --washiSub:#5b6b70; --line:#dde3e2;}
+  body{background:#fff; font-family:'BIZ UDPGothic','Hiragino Sans','Yu Gothic',sans-serif;}
+  .goldline{display:none;}
+  .eyebrow{font-size:12.5px; letter-spacing:.02em; color:#5b6b70;}
+  h1{color:#1f2a2e; letter-spacing:.02em;}
+  main h2{color:#1f2a2e; border-left:none; padding-left:0; letter-spacing:0;}
+  main h3{color:#2c6e6a;}
+  hr.kugiri{background:#c8d6d4; opacity:1;}
+  .mokuji a{color:#2c6e6a;}
+  .copy{background:#2c6e6a; color:#fff; border-radius:6px;}
+  .done{color:#2c6e6a;}
+  .learned li::before{color:#2c6e6a;}
+  nav a{background:#fff; color:#2c6e6a; border-radius:6px;}
+  nav .here{border-radius:6px;}
+  .hitokoto{border-radius:6px;}
+  .hitokoto-btn{border-radius:6px; border-color:#2c6e6a; color:#2c6e6a;}
+  .hitokoto-btn:hover{border-color:#1f2a2e; color:#1f2a2e;}
+  footer{color:#8a979a;}
+  /* 2026-12-19 理子：hanashi の分。登録の頁と同じ幅・押す所・約束の字の大きさ。左の色の帯と箱は使わない */
+  .wrap{max-width:560px; padding:0 20px 40px;}
+  header{padding:28px 0 0;}
+  .eyebrow{margin-bottom:6px;}
+  h1{font-size:21px; line-height:1.55;}
+  @media (max-width:350px){h1{font-size:18.5px; letter-spacing:0;}}
+  .lead{margin-top:12px; font-size:15px; line-height:1.85;}
+  .sheet{margin-top:20px; border:none; border-radius:6px; padding:14px 16px;}
+  .sheet::before{display:none;}
+  .sheet .no{font-size:12.5px; letter-spacing:0;}
+  .sheet .name{font-size:16px; letter-spacing:0; line-height:1.65;}
+  .sheet .why{font-size:14px; line-height:1.85;}
+  .qa .q{font-size:14px;}
+  .qa .a{font-size:14px; color:#36474b;}
+  .take{margin-top:28px; background:none; border:none; border-top:1px solid #dde3e2; border-radius:0; padding:22px 0 0; text-align:left;}
+  .take-how{font-size:14px; color:#36474b; margin-bottom:0;}
+  .take-btn{display:block; margin-top:16px; padding:15px 10px; text-align:center; font-size:16px; letter-spacing:0;
+    background:#2c6e6a; color:#fff; border-radius:6px;}
+  .take-btn:focus-visible{outline:3px solid #1f2a2e; outline-offset:3px;}
+  .fine{font-size:13.5px; color:#36474b; line-height:1.85;}
+  .fine li{padding:9px 0 9px 1em; border-bottom:1px solid #eef1f0;}
+  .back{text-decoration:underline; text-underline-offset:3px;}
 </style>
 </head>
 <body>
