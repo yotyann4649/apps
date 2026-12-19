@@ -360,10 +360,10 @@ function renderPanel(incY,expY,balY,rate){
 
     // ① 4%ルール（永続）
     h+='<div style="height:18px"></div>';
-    h+='<div class="sectitle" style="border-color:'+T.kin+'44"><div><span class="l" style="color:'+T.kinLite+'">① 運用で永続する道</span><span class="s">4%ルール</span></div></div>';
+    h+='<div class="sectitle" style="border-color:'+T.kin+'44"><div><span class="l" style="color:'+T.kinLite+'">① 運用益でまかなう道</span><span class="s">4%ルール</span></div></div>';
     h+='<div style="font-size:11px; color:'+T.washiSub+'; margin:6px 0 10px; line-height:1.7">資産を投資で運用し、その運用益（年4%）だけで暮らすという考え方です。運用益は年によって上下するので、目安として見てください。</div>';
     h+='<div style="background:'+T.sumi+'; border:1px solid '+T.line+'; border-radius:10px; padding:16px; text-align:center; margin-bottom:10px">'+
-      '<div style="font-size:11px; color:'+T.washiSub+'">永続に必要な資産（年間支出の25倍）</div>'+
+      '<div style="font-size:11px; color:'+T.washiSub+'">運用益でまかなうのに要る資産の目安（年間支出の25倍）</div>'+
       '<div style="font-size:26px; font-weight:700; color:'+T.kinLite+'; font-family:serif; margin:4px 0">'+f1(needFI)+'<span style="font-size:13px; color:'+T.washi+'"> 万円</span></div>'+
       '<div style="font-size:10px; color:'+T.ishi+'">年間支出 '+f1(expY)+'万  × 25</div></div>';
     // 達成率バー
@@ -390,7 +390,7 @@ function renderPanel(incY,expY,balY,rate){
         '<div style="font-size:10px; color:'+T.ishi+'">貯え '+f1(assets)+'万 ÷ 年間支出 '+f1(expY)+'万</div>';
     }
     h+='</div>';
-    h+='<div style="margin-top:14px; font-size:10px; color:'+T.ishi+'; text-align:center; line-height:1.7">※ あくまで概算です。インフレ・税・運用成績の変動は含みません。<br>4%ルールは米国の研究を簡略化した目安です。</div>';
+    h+='<div style="margin-top:14px; font-size:10px; color:'+T.washiSub+'; text-align:center; line-height:1.7">※ あくまで概算です。インフレ・税・運用成績の変動は含みません。<br>4%ルールは米国の研究を簡略化した目安です。</div>';
     return h;
   }
   return "";
