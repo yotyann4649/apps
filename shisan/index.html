@@ -657,7 +657,7 @@ function renderPanel(c){
       {l:"現在の総資産", v:c.totalNow.toLocaleString()+"万", col:T.washi, s:"三資産の合計"},
       {l:"月の貯蓄力（平均）", v:c.monthlyBalanceAvg.toFixed(1)+"万/月", col:c.monthlyBalanceAvg>=0?T.matsu:T.beni, s:"年"+(c.monthlyBalanceAvg*12).toFixed(0)+"万"},
       {l:"退き際（"+p.retireAge+"歳）", v:c.retire.total.toLocaleString()+"万", col:T.kinLite, s:"NISA"+c.retire.nisa.toLocaleString()+"万含む"},
-      {l:"4%取崩し", v:Math.round(c.retire.total*0.04/12)+"万/月", col:T.kin, s:"生涯の月収"}
+      {l:"4%取崩し", v:Math.round(c.retire.total*0.04/12)+"万/月", col:T.kin, s:"取り崩しの目安"}
     ];
     h+='<div class="grid2">'+stats.map(function(it){
       return '<div class="stat"><div class="l">'+it.l+'</div><div class="v" style="color:'+it.col+'">'+it.v+'</div><div class="s">'+it.s+'</div></div>';
@@ -674,7 +674,7 @@ function renderPanel(c){
     // ①4%ルール（必要資産とFI到達年齢）
     h+='<div style="font-size:11px; color:'+T.washiSub+'; margin:8px 0 8px; line-height:1.7">① 運用益（年4%）だけで暮らす「経済的自由」の水準です。</div>';
     h+='<div style="background:'+T.sumi+'; border:1px solid '+T.kin+'44; border-radius:10px; padding:16px; text-align:center; margin-bottom:10px">'+
-      '<div style="font-size:11px; color:'+T.washiSub+'">永続に必要な資産（年間支出 '+fmt(expY)+'万 ×25）</div>'+
+      '<div style="font-size:11px; color:'+T.washiSub+'">運用益でまかなうのに要る資産の目安<br>（年間支出 '+fmt(expY)+' ×25）</div>'+
       '<div style="font-size:24px; font-weight:700; color:'+T.kinLite+'; font-family:serif; margin:4px 0">'+c.needFI.toLocaleString()+'<span style="font-size:13px; color:'+T.washi+'"> 万円</span></div></div>';
     if(c.fiAge!==null){
       var fromNow=c.fiAge-p.currentAge;
@@ -697,12 +697,12 @@ function renderPanel(c){
     if(expY>0){
       var yi=Math.floor(nowYears), mo=Math.round((nowYears-yi)*12);
       h+='<div style="font-size:26px; font-weight:700; color:'+T.ai+'; font-family:serif; margin:4px 0">約 '+yi+'<span style="font-size:13px; color:'+T.washi+'"> 年</span>'+(mo>0?' '+mo+'<span style="font-size:13px; color:'+T.washi+'">ヶ月</span>':'')+'</div>'+
-        '<div style="font-size:10px; color:'+T.ishi+'">総資産 '+fmt(nowAssets)+'万 ÷ 年間支出 '+fmt(expY)+'万</div>';
+        '<div style="font-size:10px; color:'+T.ishi+'">総資産 '+fmt(nowAssets)+' ÷ 年間支出 '+fmt(expY)+'</div>';
     } else {
       h+='<div style="font-size:16px; color:'+T.washiSub+'; margin:6px 0">支出を入力してください</div>';
     }
     h+='</div>';
-    h+='<div style="margin-top:14px; font-size:10px; color:'+T.ishi+'; text-align:center; line-height:1.7">※ 概算です。インフレ・税・運用変動は含みません。4%ルールは目安です。</div>';
+    h+='<div style="margin-top:14px; font-size:10px; color:'+T.washiSub+'; text-align:center; line-height:1.7">※ 概算です。インフレ・税・運用変動は含みません。4%ルールは目安です。</div>';
     return h;
   }
   if(tab==="table"){
@@ -746,20 +746,20 @@ function renderPanel(c){
     h+='<div style="background:'+T.sumi+'; border:1px solid '+T.beni+'55; border-radius:10px; padding:16px; text-align:center">'+
       '<div style="font-size:11px; color:'+T.washiSub+'">無収入でもちこたえられる年数</div>'+
       '<div style="font-size:30px; font-weight:700; color:'+T.beni+'; font-family:serif; margin:4px 0">約 '+yf+'<span style="font-size:14px; color:'+T.washi+'"> 年</span>'+(mf>0?' '+mf+'<span style="font-size:14px; color:'+T.washi+'">ヶ月</span>':'')+'</div>'+
-      '<div style="font-size:10px; color:'+T.ishi+'">貯え'+Math.round(assets).toLocaleString()+'万 ÷ 年間支出'+fmt(c.expenseYearTotal)+'万</div></div>';
+      '<div style="font-size:10px; color:'+T.ishi+'">貯え'+Math.round(assets).toLocaleString()+'万 ÷ 年間支出'+fmt(c.expenseYearTotal)+'</div></div>';
 
     // パターン②年金・副収入を残す
     h+='<div style="height:20px"></div>';
     h+='<div class="sectitle" style="border-bottom:1px solid '+T.matsu+'44"><div><span class="l" style="color:'+T.matsu+'">② 年金・副収入は残す</span><span class="s">現実的な想定</span></div></div>';
-    h+='<div style="font-size:11px; color:'+T.washiSub+'; margin:8px 0; line-height:1.7">給与・賞与は無いが、年金や副収入（年'+fmt(c.pensionYear)+'万）は続く場合。</div>';
+    h+='<div style="font-size:11px; color:'+T.washiSub+'; margin:8px 0; line-height:1.7">給与・賞与は無いが、年金や副収入（年'+fmt(c.pensionYear)+'）は続く場合。</div>';
     h+='<div style="background:'+T.sumi+'; border:1px solid '+T.matsu+'55; border-radius:10px; padding:16px; text-align:center">';
     if(sv.partInfinite){
-      h+='<div style="font-size:13px; color:'+T.matsu+'; font-weight:700; line-height:1.7">✦ 年金・副収入だけで支出をまかなえます。<br>貯えを減らさず、ずっと暮らせる計算です。</div>';
+      h+='<div style="font-size:13px; color:'+T.matsu+'; font-weight:700; line-height:1.7">✦ 年金・副収入で支出をまかなえる計算です。<br>いまの数のままなら、取り崩しは要りません。</div>';
     } else {
       var yp=Math.floor(sv.part), mp=Math.round((sv.part-yp)*12);
       h+='<div style="font-size:11px; color:'+T.washiSub+'">もちこたえられる年数</div>'+
         '<div style="font-size:30px; font-weight:700; color:'+T.matsu+'; font-family:serif; margin:4px 0">約 '+yp+'<span style="font-size:14px; color:'+T.washi+'"> 年</span>'+(mp>0?' '+mp+'<span style="font-size:14px; color:'+T.washi+'">ヶ月</span>':'')+'</div>'+
-        '<div style="font-size:10px; color:'+T.ishi+'">貯え'+Math.round(assets).toLocaleString()+'万 ÷ 差額'+fmt(Math.max(0,c.expenseYearTotal-c.pensionYear))+'万/年</div>';
+        '<div style="font-size:10px; color:'+T.ishi+'">貯え'+Math.round(assets).toLocaleString()+'万 ÷ 差額'+fmt(Math.max(0,c.expenseYearTotal-c.pensionYear))+'/年</div>';
     }
     h+='</div>';
 
@@ -780,7 +780,7 @@ function renderPanel(c){
     h+=lozenge("5年",age5,T.kin);
     h+='</div>';
 
-    h+='<div style="margin-top:16px; font-size:10px; color:'+T.ishi+'; text-align:center; line-height:1.7">※ 概算です。事業が軌道に乗るまでの生活費の目安として。<br>インフレ・税・相場変動・独立後の初期費用は含みません。</div>';
+    h+='<div style="margin-top:16px; font-size:10px; color:'+T.washiSub+'; text-align:center; line-height:1.7">※ 概算です。事業が軌道に乗るまでの生活費の目安として。<br>インフレ・税・相場変動・独立後の初期費用は含みません。</div>';
     return h;
   }
   return "";
