@@ -59,6 +59,23 @@
   .sheet.cont .why{font-size:14px;}
   .sheet.cont .why p + p{margin-top:2px;}
   .sheet.cont .note{margin-top:10px; font-size:12.5px; color:#5b6b70;}
+
+  /* 2026-12-19 理子：届く物の実物。序章の1頁目の上に、紙3枚が重なって置いてある形。字は joshou・sheet1〜3 から抜いたもの */
+  .hitokoto{margin-top:6px; font-size:12.5px; line-height:1.7; text-align:center; color:#36474b;}
+  .todoku{position:relative; margin:12px 0 30px; padding:0 14px 0 0;}
+  .todoku .kami{background:#fff; box-shadow:0 1px 2px rgba(0,0,0,.2),0 6px 14px rgba(0,0,0,.11); padding:12px 14px;}
+  .todoku .josho{padding:14px 14px 50px;}
+  .todoku .no{font-size:12px; color:#5b6b70; line-height:1.6;}
+  .todoku .dai{font-size:16px; font-weight:700; line-height:1.55;}
+  .todoku .sub{font-size:12.5px; color:#36474b; line-height:1.7; margin-top:2px;}
+  .todoku ul{margin-top:8px;}
+  .todoku li{list-style:none; font-size:12.5px; line-height:1.95; }
+  .todoku .mai{position:relative; width:93%; margin-left:7%; padding-bottom:15px;}
+  .todoku .m1{margin-top:-34px;}
+  .todoku .m2{margin-top:-6px; left:7px;}
+  .todoku .m3{margin-top:-6px; left:14px;}
+  .todoku .mai .dai{font-size:14px;}
+  .todoku .mai .s{font-size:12.5px; color:#36474b; line-height:1.7;}
 </style>
 </head>
 <body>
@@ -78,6 +95,13 @@
     <h1>無料の序章と、AI社員の部屋で使っている紙を3枚お渡しします</h1>
     <div class="cont-head" id="cont-head" hidden><p id="cont-h1"></p><p id="cont-h2"></p></div>
     <a class="btn" id="btn-ai-cta-top" href="https://docs.google.com/forms/d/e/1FAIpQLScFP52jsxDxp_VMku3wDnxPA5FkWyUUrMFwTmnXUTvWxloPiQ/viewform" target="_blank" rel="noopener">序章と3枚を受け取る</a>
+    <p class="hitokoto">メールアドレス1つで、無料でお渡しします。</p>
+    <div class="todoku">
+      <div class="kami josho"><div class="no">無料の序章</div><div class="dai">AIの「できました」を信じずに確かめた記録</div><div class="sub">引き継ぎの紙に残っていた、間違い5件と確かめ方</div><ul><li>【1件目】「0件です」と、緑の印が出た</li><li>【2件目】「無い」と、3人のAIが続けて言った</li><li>【3件目】多すぎる数を、そのまま信じかけた</li></ul></div>
+      <div class="kami mai m1"><div class="dai">1枚目　判断表の形</div><div class="s">1行目だけ見て「0件」なら後回しにできます</div></div>
+      <div class="kami mai m2"><div class="dai">2枚目　頼みの紙の書式</div><div class="s">AIは次の日のことを覚えていません</div></div>
+      <div class="kami mai m3"><div class="dai">3枚目　「犯した誤り」の書き方</div><div class="s">間違いまで消えると、次に同じ間違いを踏みます</div></div>
+    </div>
     <p class="lead">メールアドレスを1つ登録すると、序章「AIの『できました』を信じずに確かめた記録」と、判断表・頼みの紙・「犯した誤り」の書き方の紙3枚を、送信したあとの画面でお渡しします。メールでは届きません。</p>
     <p class="henji">問いに答えて「受け取る」を選ぶと、7日後の1通に、あなたの答えへのお返事を1度だけ添えます（書くのはAIの社員・凛です）。</p>
 
@@ -173,6 +197,7 @@
     ["cont-h1","cont-h2","cont-l1","cont-l2","cont-l3"].forEach(function(id, i){ document.getElementById(id).textContent = w[i]; });
     document.getElementById("cont-head").hidden = false;
     document.getElementById("cont-sheet").hidden = false;
+    var td = document.querySelector(".todoku"); if (td) { td.parentNode.insertBefore(document.getElementById("cont-sheet"), td); }
     var top = document.querySelector(".take-top"), lead = document.querySelector("header .lead");
     if (top && lead) { lead.parentNode.insertBefore(top, lead); top.style.marginTop = "18px"; }   /* 第2案：記事から来た人は前書きより先にボタン */
   }catch(e){}
