@@ -94,7 +94,7 @@
     border:1px solid var(--ishi); border-radius:8px; color:var(--washiSub);
     font-size:12px; cursor:pointer; font-family:inherit; letter-spacing:1px;}
   .savedtag{text-align:center; font-size:10px; color:var(--matsu); margin-top:10px; height:14px;}
-  .foot{font-size:10px; color:var(--ishi); text-align:center; margin-top:14px; line-height:1.6;}
+  .foot{font-size:10px; color:var(--washiSub); text-align:center; margin-top:14px; line-height:1.6;}
 
   .toolbar{display:flex; gap:8px; padding:0 14px; margin-top:14px;}
   .toolbar button{flex:1; padding:9px; font-size:11px; font-family:inherit; cursor:pointer;
@@ -104,7 +104,7 @@
     border-radius:6px; font-size:12px; color:var(--washi); padding:6px 10px; opacity:0; transition:opacity .1s;
     z-index:50; white-space:nowrap;}
   .scroll{overflow-x:auto;}
-  .empty{padding:24px; text-align:center; font-size:12px; color:var(--ishi);
+  .empty{padding:24px; text-align:center; font-size:12px; color:var(--washiSub);
     border:1px dashed var(--line); border-radius:8px;}
   input[type=number]{-moz-appearance:textfield;}
   input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none; margin:0;}
@@ -495,7 +495,7 @@ function renderPanel(m, incT, expT, bal){
         '<td style="color:'+T.beni+'">'+fmt(e)+'</td>'+
         '<td style="color:'+(b>=0?T.kinLite:T.beni)+'; font-weight:700">'+(b>=0?"":"▲")+fmt(Math.abs(b))+'</td></tr>';
     });
-    h+='</tbody></table><div style="margin-top:8px; font-size:10px; color:'+T.ishi+'; text-align:right">単位：万円　行をタップでその月へ　◀＝表示中の月</div></div>';
+    h+='</tbody></table><div style="margin-top:8px; font-size:10px; color:'+T.washiSub+'; text-align:right">単位：万円　行をタップでその月へ　◀＝表示中の月</div></div>';
     return h;
   }
   return "";
