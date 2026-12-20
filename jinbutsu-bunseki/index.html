@@ -1072,7 +1072,9 @@ function sizhu(date, lonDeg, tzHours){
   const h = 真地方.getUTCHours() + 真地方.getUTCMinutes()/60;
   const 時支 = Math.floor((h + 1) / 2) % 12;
   const 日干 = 日柱 % 10;
-  const 時干 = ((((日干 % 5)*2 + 時支) % 10) + 10) % 10;
+  //   2026-12-20 零〔機関室〕：日柱は0時で替わるが、23時台（夜の子の刻）の時柱の天干は翌日の日干から起こす
+  const 時の日干 = 真地方.getUTCHours() >= 23 ? (日干 + 1) % 10 : 日干;
+  const 時干 = ((((時の日干 % 5)*2 + 時支) % 10) + 10) % 10;
   let 時柱 = 0; for (let i=0;i<60;i++){ if (i%10===時干 && i%12===時支){ 時柱 = i; break; } }
 
   return { year: 年柱, month: 月柱, day: 日柱, hour: 時柱, 補正分: 補正分 };
