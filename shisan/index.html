@@ -118,12 +118,12 @@
   .stat{background:var(--sumi); border:1px solid var(--line); border-radius:8px; padding:12px 13px;}
   .stat .l{font-size:10px; color:var(--washiSub);}
   .stat .v{font-size:18px; font-weight:700; margin:3px 0; font-family:serif;}
-  .stat .s{font-size:9px; color:var(--ishi);}
+  .stat .s{font-size:9px; color:var(--washiSub);}
 
   .resetbtn{margin-top:18px; width:100%; padding:11px; background:transparent;
     border:1px solid var(--ishi); border-radius:8px; color:var(--washiSub);
     font-size:12px; cursor:pointer; font-family:inherit; letter-spacing:1px;}
-  .foot{font-size:10px; color:var(--ishi); text-align:center; margin-top:14px; line-height:1.6;}
+  .foot{font-size:10px; color:var(--washiSub); text-align:center; margin-top:14px; line-height:1.6;}
 
   /* SVG tooltip */
   #tip{position:fixed; pointer-events:none; background:var(--sumi); border:1px solid rgba(201,164,76,0.33);
@@ -569,7 +569,7 @@ function renderPanel(c){
       '<span>最も軽い月 '+minM.toFixed(1)+'万</span><span style="color:'+T.kinLite+'">最も重い月 '+maxM.toFixed(1)+'万</span></div></div>';
     h+='<div style="font-size:11px; color:'+T.washiSub+'; margin-bottom:8px">臨時の出費（月・項目・金額）</div>';
     if(p.specials.length===0){
-      h+='<div style="padding:16px; text-align:center; font-size:12px; color:'+T.ishi+'; border:1px dashed '+T.line+'; border-radius:8px">まだ登録がありません。下の「＋ 臨時出費を足す」から追加できます。</div>';
+      h+='<div style="padding:16px; text-align:center; font-size:12px; color:'+T.washiSub+'; border:1px dashed '+T.line+'; border-radius:8px">まだ登録がありません。下の「＋ 臨時出費を足す」から追加できます。</div>';
     }
     p.specials.slice().sort(function(a,b){return a.month-b.month;}).forEach(function(s){
       var opts=MONTHS.map(function(m,i){return '<option value="'+(i+1)+'" '+(s.month===i+1?'selected':'')+'>'+m+'</option>';}).join('');
@@ -590,7 +590,7 @@ function renderPanel(c){
     h+='<div style="font-size:11px; color:'+T.washiSub+'; margin:4px 0 8px">ボーナス以外の臨時収入（還付金・祝い金・副業の単発収入など）を月ごとに足せます。</div>';
     var sinc=(p.specialIncomes||[]);
     if(sinc.length===0){
-      h+='<div style="padding:16px; text-align:center; font-size:12px; color:'+T.ishi+'; border:1px dashed '+T.line+'; border-radius:8px">まだ登録がありません。下の「＋ 臨時収入を足す」から追加できます。</div>';
+      h+='<div style="padding:16px; text-align:center; font-size:12px; color:'+T.washiSub+'; border:1px dashed '+T.line+'; border-radius:8px">まだ登録がありません。下の「＋ 臨時収入を足す」から追加できます。</div>';
     }
     sinc.slice().sort(function(a,b){return a.month-b.month;}).forEach(function(s){
       var opts=MONTHS.map(function(m,i){return '<option value="'+(i+1)+'" '+(s.month===i+1?'selected':'')+'>'+m+'</option>';}).join('');
@@ -697,7 +697,7 @@ function renderPanel(c){
     if(expY>0){
       var yi=Math.floor(nowYears), mo=Math.round((nowYears-yi)*12);
       h+='<div style="font-size:26px; font-weight:700; color:'+T.ai+'; font-family:serif; margin:4px 0">約 '+yi+'<span style="font-size:13px; color:'+T.washi+'"> 年</span>'+(mo>0?' '+mo+'<span style="font-size:13px; color:'+T.washi+'">ヶ月</span>':'')+'</div>'+
-        '<div style="font-size:10px; color:'+T.ishi+'">総資産 '+fmt(nowAssets)+' ÷ 年間支出 '+fmt(expY)+'</div>';
+        '<div style="font-size:10px; color:'+T.washiSub+'">総資産 '+fmt(nowAssets)+' ÷ 年間支出 '+fmt(expY)+'</div>';
     } else {
       h+='<div style="font-size:16px; color:'+T.washiSub+'; margin:6px 0">支出を入力してください</div>';
     }
@@ -720,7 +720,7 @@ function renderPanel(c){
         '<td style="color:'+T.ai+'">'+r.cash.toLocaleString()+'</td>'+
         '<td style="color:'+T.murasaki+'">'+r.ideco.toLocaleString()+'</td></tr>';
     });
-    h+='</tbody></table><div style="margin-top:8px; font-size:10px; color:'+T.ishi+'; text-align:right">単位：万円　⬥ 大台到達　紅行 = 退き際　「初年」＝開始月からの残り月数で計算</div></div>';
+    h+='</tbody></table><div style="margin-top:8px; font-size:10px; color:'+T.washiSub+'; text-align:right">単位：万円　⬥ 大台到達　紅行 = 退き際　「初年」＝開始月からの残り月数で計算</div></div>';
     return h;
   }
   if(tab==="indep"){
@@ -746,7 +746,7 @@ function renderPanel(c){
     h+='<div style="background:'+T.sumi+'; border:1px solid '+T.beni+'55; border-radius:10px; padding:16px; text-align:center">'+
       '<div style="font-size:11px; color:'+T.washiSub+'">無収入でもちこたえられる年数</div>'+
       '<div style="font-size:30px; font-weight:700; color:'+T.beni+'; font-family:serif; margin:4px 0">約 '+yf+'<span style="font-size:14px; color:'+T.washi+'"> 年</span>'+(mf>0?' '+mf+'<span style="font-size:14px; color:'+T.washi+'">ヶ月</span>':'')+'</div>'+
-      '<div style="font-size:10px; color:'+T.ishi+'">貯え'+Math.round(assets).toLocaleString()+'万 ÷ 年間支出'+fmt(c.expenseYearTotal)+'</div></div>';
+      '<div style="font-size:10px; color:'+T.washiSub+'">貯え'+Math.round(assets).toLocaleString()+'万 ÷ 年間支出'+fmt(c.expenseYearTotal)+'</div></div>';
 
     // パターン②年金・副収入を残す
     h+='<div style="height:20px"></div>';
@@ -759,7 +759,7 @@ function renderPanel(c){
       var yp=Math.floor(sv.part), mp=Math.round((sv.part-yp)*12);
       h+='<div style="font-size:11px; color:'+T.washiSub+'">もちこたえられる年数</div>'+
         '<div style="font-size:30px; font-weight:700; color:'+T.matsu+'; font-family:serif; margin:4px 0">約 '+yp+'<span style="font-size:14px; color:'+T.washi+'"> 年</span>'+(mp>0?' '+mp+'<span style="font-size:14px; color:'+T.washi+'">ヶ月</span>':'')+'</div>'+
-        '<div style="font-size:10px; color:'+T.ishi+'">貯え'+Math.round(assets).toLocaleString()+'万 ÷ 差額'+fmt(Math.max(0,c.expenseYearTotal-c.pensionYear))+'/年</div>';
+        '<div style="font-size:10px; color:'+T.washiSub+'">貯え'+Math.round(assets).toLocaleString()+'万 ÷ 差額'+fmt(Math.max(0,c.expenseYearTotal-c.pensionYear))+'/年</div>';
     }
     h+='</div>';
 
