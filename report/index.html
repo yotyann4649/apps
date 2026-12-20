@@ -342,7 +342,7 @@ footer{text-align:center;margin-top:40px;padding-top:22px;border-top:1px solid v
       <div class="num-card" data-n=""><div class="num-label">ソウル — 内なる欲求</div><div class="num-def">名前の母音部分から算出。心の奥にある、静かな願いを示します。</div><div class="num-val" id="v-sn">—</div><div class="num-kw" id="k-sn">—</div><div class="num-desc" id="d-sn">—</div></div>
       <div class="num-card" data-n=""><div class="num-label">パーソナリティ — 外面</div><div class="num-def">名前の子音部分から算出。周囲に見せる、外向きの顔を示します。</div><div class="num-val" id="v-pn">—</div><div class="num-kw" id="k-pn">—</div><div class="num-desc" id="d-pn">—</div></div>
       <div class="num-card" data-n=""><div class="num-label">マチュリティ — 晩年</div><div class="num-def">ライフパスとディスティニーを足して算出。人生後半に向かうテーマを示します。</div><div class="num-val" id="v-mn">—</div><div class="num-kw" id="k-mn">—</div><div class="num-desc" id="d-mn">—</div></div>
-      <div class="num-card" data-n=""><div class="num-label">パーソナルイヤー '26</div><div class="num-def">生年月日と今年の年数から算出。今年1年のテーマを示します。</div><div class="num-val" id="v-py">—</div><div class="num-kw" id="k-py">—</div><div class="num-desc" id="d-py">—</div></div>
+      <div class="num-card" data-n=""><div class="num-label" id="l-py">パーソナルイヤー '26</div><div class="num-def">生年月日と今年の年数から算出。今年1年のテーマを示します。</div><div class="num-val" id="v-py">—</div><div class="num-kw" id="k-py">—</div><div class="num-desc" id="d-py">—</div></div>
     </div>
   </div>
 
@@ -713,6 +713,9 @@ function buildPlanetInputs() {
 // ════════════════════════════════════════════
 //  NUMEROLOGY
 // ════════════════════════════════════════════
+// 今年の数字・見出し「◯年、あなたを包む流れ」・数の札「パーソナルイヤー '◯◯」は、レポートを作った日の年を使う
+const THIS_YEAR = new Date().getFullYear();
+(()=>{ const el = document.getElementById('l-py'); if (el) el.textContent = "パーソナルイヤー '" + String(THIS_YEAR).slice(-2); })();
 function calcNums(birth, name) {
   const digits = [...birth.replace(/\D/g,'')].map(Number);
   const lp = reduce(digits.reduce((a,b)=>a+b, 0));
@@ -724,7 +727,7 @@ function calcNums(birth, name) {
   }
   const mn = reduce(lp + reduce(dn));
   const bp = birth.split('-');
-  const py = reduce([...String(2026),...String(bp[1]),...String(bp[2])].map(Number).reduce((a,b)=>a+b,0));
+  const py = reduce([...String(THIS_YEAR),...String(bp[1]),...String(bp[2])].map(Number).reduce((a,b)=>a+b,0));
   return { lp, dn:reduce(dn), sn:reduce(sn), pn:reduce(pn), mn, py };
 }
 
@@ -1103,7 +1106,7 @@ ${(uranus&&uranus.sign)||(neptune&&neptune.sign)||(pluto&&pluto.sign)?`<div clas
 <p>「${mn.kw||''}」という果実を信じて今日も一歩ずつ歩んでいきましょう。あなたという人は時間をかけてこそ本当の輝きを増していきます。</p>`;
 
   phaseTexts[4] = `
-<h3>✦ 2026年、あなたを包む流れ</h3>
+<h3>✦ ${THIS_YEAR}年、あなたを包む流れ</h3>
 <p>今年のパーソナルイヤーは「<strong>${S.py}番・${py.kw||''}」</strong>。${numMatchText('パーソナルイヤー',S.py,py.kw,py.desc,[{label:'ライフパス',value:S.lp},{label:'ディスティニー',value:S.dn},{label:'ソウル',value:S.sn},{label:'マチュリティ',value:S.mn}])}</p>
 <p>${getPYStory(S.py, S.name)}</p>
 <p>焦らなくて大丈夫です。三つの分析アプローチが示す、あなた自身の本質を信じてください。あなたのペースで、あなたの道を歩んでください。</p>`;
