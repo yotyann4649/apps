@@ -82,6 +82,8 @@ details.op-adv[open] summary{color:var(--gold)}
 .ov-select{width:auto;padding:6px 9px;font-size:12px}
 .ov-auto-val{font-family:'Noto Serif JP',serif;font-size:20px;color:var(--gold);font-weight:700}
 .ov-hint{font-size:9.5px;color:var(--ink3);line-height:1.6;margin-top:9px}
+.re-note span{display:block;margin-top:10px;padding:9px 12px;border-left:3px solid var(--seal);background:var(--paper2);color:var(--ink);font-size:13px;line-height:1.7;word-break:auto-phrase;text-wrap:balance}
+.re-note span[hidden]{display:none}
 .ov-input{width:auto;max-width:90px;padding:6px 9px;font-size:13px}
 
 /* ===== cover ===== */
@@ -266,6 +268,7 @@ footer{text-align:center;margin-top:40px;padding-top:22px;border-top:1px solid v
 <div class="fld"><label>経度（東経＝プラス）</label><input id="inp-lon" class="fi" type="number" step="0.0001" placeholder="例：135.5023"></div>
 </div>
 <button id="autofill-btn" class="senj-btn" type="button">✦ ★まずこちら：自動入力（生年月日・時刻・生まれた場所から）</button>
+<div class="re-note" role="status"><span hidden>入力が変わりました。<br>もう一度、自動入力を押してください。</span></div>
 <div class="senj-note">生年月日・出生時刻・生まれた場所から、10天体とASC・四柱・五行をこの画面の中だけで計算します。外部サイトは使いません。出生時刻は「手動で調整」の中で入れられます（空でも、ASC以外は計算します）。</div>
 <button id="senjutsu-btn" class="senj-btn" type="button">✦ senjutsu取込（★JSONをお持ちのときだけ）</button>
     <input id="senjutsu-file" type="file" accept="application/json,.json" style="display:none">
@@ -294,7 +297,8 @@ footer{text-align:center;margin-top:40px;padding-top:22px;border-top:1px solid v
           </div>
           <div style="margin-left:auto;text-align:right"><div class="ov-auto-lbl">日柱</div><div class="ov-auto-val" id="calc-kan">—</div></div>
         </div>
-        <div class="ov-hint">※日柱が変わるのは主に23時〜深夜（子の刻）生まれの場合。節入り前後の方は下で上書きを。</div>
+        <div class="re-note" role="status"><span hidden>入力が変わりました。<br>もう一度、自動入力を押してください。</span></div>
+        <div class="ov-hint">※日柱は、生まれた土地の太陽の時刻で日が変わります。23時〜1時ごろ生まれの方は、場所も確かめてください。節入り前後の方は下で上書きを。</div>
         <div style="margin-top:10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap">
           <span style="font-size:10px;color:var(--ink3)">日柱を直接入力：</span>
           <input id="inp-pillar-override" class="ov-input" type="text" placeholder="例：甲午" maxlength="2" oninput="onOverrideInput()">
@@ -732,14 +736,40 @@ const MANNEN = {"1940":39,"1941":45,"1942":50,"1943":55,"1944":0,"1945":6,"1946"
 const KANSHI60 = [];
 (()=>{ const k=['甲','乙','丙','丁','戊','己','庚','辛','壬','癸'], s=['子','丑','寅','卯','辰','巳','午','未','申','酉','戌','亥']; for(let i=0;i<60;i++) KANSHI60.push(k[i%10]+s[i%12]); })();
 
-function calcPillarAuto(birth, hour) {
+// 2026-12-19 零〔機関室〕：日が変わるのは「生まれた土地の真太陽時の0時」にそろえた（前は23時で翌日に繰り上げていた）
+//   時刻と場所がそろっていれば、自動入力のボタンと同じ sizhu() の日柱を使う（押しても押さなくても同じ答え）
+//   どちらかが空なら、暦の日付のまま（無料診断と同じ）
+function pillarBySolarTime(birth, hour, min) {
+  if (hour === '' || hour === null || hour === undefined) return null;
+  if (typeof window.currentBirthPlace !== 'function' || typeof sizhu !== 'function') return null;
+  const place = window.currentBirthPlace();
+  const a = String(birth).split('-').map(Number), hh = parseInt(hour, 10), mm = parseInt(min, 10) || 0;
+  if (!place || a.length !== 3 || a.some(isNaN) || isNaN(hh)) return null;
+  try {
+    const pillar = KANSHI60[sizhu(new Date(Date.UTC(a[0], a[1]-1, a[2], hh - 9, mm, 0)), place.lon, 9).day];
+    return pillar ? { kan: pillar[0], shi: pillar[1], pillar, solar: true } : null;
+  } catch(e) { return null; }
+}
+// 自動で入れた日柱だけを空にする（手で打った日柱は残す）
+//   入力の印：data-auto = 'fill'（自動入力のボタン）／'senj'（senjutsu取込）
+//   取込は時刻と場所を欄に入れないので、生年月日が変わったときだけ空にする
+// 2026-12-20 理子〔舷門〕：自動の日柱が空になったら「もう一度、自動入力を」と知らせる（10天体と五行は前の人のままなので）
+function showRefillNote(on) {
+  document.querySelectorAll('.re-note span').forEach(s => { s.hidden = !on; });
+}
+function clearAutoPillar(birthChanged) {
+  const o = document.getElementById('inp-pillar-override');
+  if (!o || !o.dataset.auto) return;
+  if (o.dataset.auto === 'senj' && !birthChanged) return;
+  if (o.value) showRefillNote(true);   // クリアで先に空になっているときは出さない
+  o.value = ''; delete o.dataset.auto;
+}
+
+function calcPillarAuto(birth, hour, min) {
+  const solar = pillarBySolarTime(birth, hour, min);
+  if (solar) return solar;
   const parts = birth.split('-');
-  let y = parseInt(parts[0]), m = parseInt(parts[1]), d = parseInt(parts[2]);
-  // 子の刻（23時〜）は翌日の干支
-  if (hour !== '' && hour !== null && hour !== undefined && parseInt(hour) === 23) {
-    const next = new Date(y, m-1, d+1);
-    y = next.getFullYear(); m = next.getMonth()+1; d = next.getDate();
-  }
+  const y = parseInt(parts[0]), m = parseInt(parts[1]), d = parseInt(parts[2]);
   const offset = MANNEN[String(y)];
   if (offset === undefined) return { kan:'—', shi:'—', pillar:'（範囲外）' };
   const doy = Math.round((new Date(y,m-1,d) - new Date(y,0,1)) / 86400000);
@@ -777,6 +807,7 @@ function loadPreset(name, alpha, birth, hour, min, planetsObj) {
       if (sel && inp && d) { sel.value = d.sign||''; inp.value = d.deg||''; }
     });
   }
+  clearAutoPillar(true);
   updatePillarDisplay();
   runAnalysis();
 }
@@ -791,6 +822,7 @@ function clearAll() {
   document.getElementById('inp-min').value  = '';
   document.getElementById('inp-pillar-override').value = '';
   document.getElementById('calc-kan').textContent = '—';
+  showRefillNote(false);
 }
 
 function onOverrideInput() {
@@ -808,7 +840,9 @@ function updatePillarDisplay() {
   const hour = document.getElementById('inp-hour').value;
   const min  = document.getElementById('inp-min').value;
   const p = calcPillarAuto(birth, hour, min);
-  document.getElementById('calc-kan').textContent = p.pillar;
+  const ov = (document.getElementById('inp-pillar-override').value||'').trim();
+  document.getElementById('calc-kan').textContent =
+    (ov.length >= 1 && '甲乙丙丁戊己庚辛壬癸'.includes(ov[0])) ? ov.slice(0, 2) : p.pillar;
 }
 
 // ════════════════════════════════════════════
@@ -1269,7 +1303,7 @@ async function runAnalysis() {
   // 日柱（出生時刻対応・万年暦ベース）
   const hour = document.getElementById('inp-hour').value;
   const min  = document.getElementById('inp-min').value;
-  const pilAuto = calcPillarAuto(birth, hour);
+  const pilAuto = calcPillarAuto(birth, hour, min);
   // 上書き入力があれば優先
   const ovRaw = (document.getElementById('inp-pillar-override').value||'').trim();
   let kanFinal = pilAuto.kan, shiFinal = pilAuto.shi, pillarDisplay = pilAuto.pillar;
@@ -1279,7 +1313,7 @@ async function runAnalysis() {
     pillarDisplay = ovRaw.slice(0, 2);
   }
   document.getElementById('calc-kan').textContent = pillarDisplay;
-  addLog('CALC','ok',`日柱: ${pillarDisplay}${ovRaw ? ' (手動上書き)' : hour !== '' ? ` (${hour}時)` : ' (時刻未入力)'}`);
+  addLog('CALC','ok',`日柱: ${pillarDisplay}${ovRaw ? (document.getElementById('inp-pillar-override').dataset.auto ? ' (自動入力)' : ' (手動上書き)') : hour !== '' ? ` (${hour}時${pilAuto.solar ? '・生まれた土地の太陽の時刻' : '・場所が空なので暦の日付'})` : ' (時刻未入力)'}`);
 
   // 天体
   const planets = readPlanets();
@@ -1398,7 +1432,7 @@ function convertSenjutsu(j){
   Object.keys(MAP).forEach(id=>{ const lon=lons[MAP[id]]; if(lon!=null){ const s=sjSign(lon); const sel=document.getElementById('ps-'+id), inp=document.getElementById('pd-'+id); if(sel&&inp){ sel.value=s.sign; inp.value=s.deg; filled++; } } });
   if(w.ascDeg!=null){ const s=sjSign(w.ascDeg); const sel=document.getElementById('ps-asc'), inp=document.getElementById('pd-asc'); if(sel&&inp){ sel.value=s.sign; inp.value=s.deg; filled++; } }
   const bz=(j.sizhu_bazi||{}).dingqi||{};
-  if(bz.day&&bz.day.gzStr){ const o=document.getElementById('inp-pillar-override'); if(o) o.value=bz.day.gzStr.slice(0,2); }
+  if(bz.day&&bz.day.gzStr){ const o=document.getElementById('inp-pillar-override'); if(o){ o.value=bz.day.gzStr.slice(0,2); o.dataset.auto='senj'; showRefillNote(false); } }
   if(bz.year){ const cnt={'木':0,'火':0,'土':0,'金':0,'水':0}; ['year','month','day','hour'].forEach(k=>{ const gz=bz[k]&&bz[k].gzStr; if(gz&&gz.length>=2){ if(SJ_T5[gz[0]])cnt[SJ_T5[gz[0]]]++; if(SJ_C5[gz[1]])cnt[SJ_C5[gz[1]]]++; } }); window.SENJUTSU_GOGYO=['木','火','土','金','水'].map(k=>k+cnt[k]).join(' '); }
   const inp=j.input||{}; if(inp.date){ const b=document.getElementById('inp-birth'); if(b) b.value=inp.date; }
   return filled;
@@ -1446,8 +1480,14 @@ window.addEventListener('DOMContentLoaded', () => {
   buildPlanetInputs();
   // 生年月日・時刻変更時に日柱をリアルタイム更新
   ['inp-birth','inp-hour','inp-min'].forEach(id => {
-    document.getElementById(id)?.addEventListener('change', updatePillarDisplay);
+    document.getElementById(id)?.addEventListener('change', () => { clearAutoPillar(id === 'inp-birth'); updatePillarDisplay(); });
   });
+  // 場所が変わったとき（経度で日柱が変わる）
+  ['inp-place','inp-lat','inp-lon'].forEach(id => {
+    document.getElementById(id)?.addEventListener('change', () => { clearAutoPillar(false); updatePillarDisplay(); });
+  });
+  // 手で打ち始めたら、自動の印を外す（手で打った値は消さない）
+  document.getElementById('inp-pillar-override')?.addEventListener('input', e => { delete e.target.dataset.auto; });
   runAnalysis();
 });
 
@@ -2479,7 +2519,9 @@ function sizhu(date, lonDeg, tzHours){
   const h = 真地方.getUTCHours() + 真地方.getUTCMinutes()/60;
   const 時支 = Math.floor((h + 1) / 2) % 12;
   const 日干 = 日柱 % 10;
-  const 時干 = ((((日干 % 5)*2 + 時支) % 10) + 10) % 10;
+  //   2026-12-20 零〔機関室〕：日柱は0時で替わるが、23時台（夜の子の刻）の時柱の天干は翌日の日干から起こす
+  const 時の日干 = 真地方.getUTCHours() >= 23 ? (日干 + 1) % 10 : 日干;
+  const 時干 = ((((時の日干 % 5)*2 + 時支) % 10) + 10) % 10;
   let 時柱 = 0; for (let i=0;i<60;i++){ if (i%10===時干 && i%12===時支){ 時柱 = i; break; } }
 
   return { year: 年柱, month: 月柱, day: 日柱, hour: 時柱, 補正分: 補正分 };
@@ -2631,6 +2673,8 @@ const PREFS = [
     return null;
   }
 
+  window.currentBirthPlace = currentLatLon;   // 2026-12-19 零：日柱の計算（calcPillarAuto）が同じ場所を使う
+
   // ── ★本体：自動入力 ────────────────────────────
   function autoFill(){
     var btn = el('autofill-btn');
@@ -2695,7 +2739,7 @@ const PREFS = [
         var sz = sizhu(date, place.lon, TZ);
         var gz = function(i){ return SIKAN[((i%10)+10)%10] + SISHI[((i%12)+12)%12]; };
         var o = el('inp-pillar-override');
-        if (o){ o.value = gz(sz.day); filled++; }
+        if (o){ o.value = gz(sz.day); o.dataset.auto = 'fill'; filled++; showRefillNote(false); }
         var cnt = {'木':0,'火':0,'土':0,'金':0,'水':0};
         [sz.year, sz.month, sz.day, sz.hour].forEach(function(v){
           var g = gz(v);
