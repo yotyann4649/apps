@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Trinity ImageForge</title>
+<style>
+:root{--sumi:#13161c;--konjo:#1b2433;--konjoLite:#243047;--ishi:#2d3a4f;--kin:#c9a44c;--washi:#ece4d3;--washiSub:#9aa3b2;--line:#2a3547}
+*{box-sizing:border-box}[hidden],.hidden{display:none!important}
+body{margin:0;background:var(--konjo);color:var(--washi);font:15px/1.8 'Hiragino Mincho ProN','Yu Mincho',YuMincho,serif}
+button,textarea,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--kin);outline-offset:2px}
+.app{max-width:1240px;margin:0 auto;padding:18px 24px 40px}
+header{display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin-bottom:14px}
+h1{font-size:21px;margin:0;font-weight:600}header span{font-size:13px;color:var(--washiSub)}
+.two{display:grid;grid-template-columns:330px minmax(0,1fr);gap:30px}
+.q{font-size:17px;display:block;margin-bottom:6px}
+textarea,select,.in{width:100%;background:var(--konjoLite);border:1px solid var(--ishi);border-radius:8px;min-width:0}
+textarea{padding:10px 12px;resize:vertical}select{padding:5px 8px;font-size:14px}.in{padding:6px 12px}
+option,optgroup{background:var(--konjoLite)}
+.row{display:grid;grid-template-columns:84px minmax(0,1fr);align-items:center;margin-top:11px}.row>span,.row>label{font-size:13px;color:var(--washiSub)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}.seg button{background:none;border:1px solid var(--ishi);border-radius:8px;padding:3px 11px;font-size:14px;cursor:pointer;color:var(--washiSub)}
+.seg button[aria-pressed=true]{border-color:var(--washi);color:var(--washi);background:var(--konjoLite)}
+.main{width:100%;margin-top:18px;background:var(--kin);color:var(--sumi);border:0;border-radius:8px;padding:11px;font-size:16px;cursor:pointer}
+.main:disabled,.btn:disabled,.in:disabled{opacity:.45;cursor:default}
+details{margin-top:14px}summary{font-size:13px;color:var(--washiSub);cursor:pointer}summary:hover{color:var(--washi)}
+.btn{background:none;border:1px solid var(--washiSub);border-radius:8px;padding:6px 14px;cursor:pointer;font-size:14px;display:inline-block}
+.small{font-size:13px;color:var(--washiSub);margin:6px 0 0;line-height:1.7}.small a{color:var(--washi)}
+.cand{display:block;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:10px 4px;cursor:pointer}
+.cand:last-child{border-bottom:1px solid var(--line)}.cand:hover,.cand[aria-pressed=true]{background:var(--konjoLite)}.cand:disabled{cursor:default}
+.cand small{display:block;font-size:13px;color:var(--washiSub);line-height:1.6}
+#cands:not(:empty){margin-bottom:14px}
+.stage{position:relative;aspect-ratio:16/9;max-height:78vh;margin:0 auto;background:var(--sumi);border-radius:8px;overflow:hidden}
+#result{width:100%;height:100%;object-fit:contain;display:block}
+#result.cut{background:repeating-conic-gradient(#2d3a4f 0 25%,#243047 0 50%) 0 0/28px 28px}
+.empty{position:absolute;inset:0;display:grid;place-items:center;color:var(--washiSub);text-align:center;padding:20px}
+#loading{background:rgba(19,22,28,.78);color:var(--washi)}
+.fix{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:12px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.say{font-size:14px;color:var(--washiSub);min-height:25px;margin:10px 0 0}.say.bad{color:var(--washi);border-left:3px solid var(--kin);padding-left:10px}
+.strip{display:flex;gap:8px;overflow-x:auto;margin-top:12px;padding:3px}.strip button{flex:none;width:92px;height:58px;padding:0;border:1px solid var(--ishi);border-radius:6px;overflow:hidden;background:var(--sumi);cursor:pointer}
+.strip button[aria-pressed=true]{border-color:var(--washi)}.strip img{width:100%;height:100%;object-fit:cover;display:block}
+.refs{margin-top:12px;border-top:1px solid var(--line);padding-top:12px}
+.ref{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:8px;align-items:center;margin-top:8px;font-size:13px}.ref img{width:52px;height:52px;object-fit:cover;border-radius:6px}
+.ref .in{font-size:14px;padding:4px 8px}.ref .btn{font-size:12px;padding:2px 8px}
+.chk{display:flex;gap:8px;align-items:flex-start;font-size:13px;margin-top:8px;color:var(--washiSub)}.chk input{margin-top:6px}
+@media(max-width:820px){.two{grid-template-columns:minmax(0,1fr);gap:22px}.app{padding:14px 16px 32px}header{display:block}textarea,select,.in{font-size:16px}.seg button{padding:7px 12px}.btn{padding:9px 14px}}
+</style></head><body>
+<main class="app">
+<header><h1>Trinity ImageForge</h1><span>単語から一瞬を考えて、1枚ずつ焼く</span></header>
+<div class="two">
+<div>
+ <label class="q" for="thumbWords" id="wordsLabel">どんな一瞬？</label>
+ <textarea id="thumbWords" rows="3" placeholder="朝のベランダ、洗濯物、湯気の立つマグカップ"></textarea>
+ <div class="row"><span>どこに出す</span><div class="seg" data-for="thumbDest"><button data-v="note">note の見出し</button><button data-v="shorts">縦の動画</button><button data-v="lips">喋らせる顔</button><button data-v="cut">切り抜き</button></div></div>
+ <div class="row" data-off="lips cut"><span>言葉を置く側</span><div class="seg" data-for="thumbSide"><button data-v="left">左</button><button data-v="right">右</button><button data-v="bottom">下</button></div></div>
+ <div class="row" data-off="lips cut"><span>明るさ</span><div class="seg" data-for="thumbLight"><button data-v="light">明るめ</button><button data-v="dark">暗め</button></div></div>
+ <div class="row" data-off="lips cut"><span>絵の感じ</span><div class="seg" id="useSeg"><button data-v="photo">写真</button><button data-v="sketch">水彩</button></div></div>
+ <div class="row" data-off="cut"><label for="thumbWho">人</label><select id="thumbWho">
+  <option value="free">おまかせ（1人）</option><option value="f20">20代の女性</option><option value="m20">20代の男性</option><option value="m30">30代の男性</option><option value="teenM">10代の男子学生</option><option value="teenF">10代の女子学生</option><option value="two">2人</option>
+  <option value="riko" data-lips>理子（黒髪ボブ・紺の浴衣）</option><option value="senri" data-lips>千里（黒髪ストレート）</option><option value="yui" data-lips>結（やわらかいアップ）</option>
+  <option value="faces">顔の絵を添える（14枚まで）</option><option value="nobody">人は入れない</option></select></div>
+ <div id="refBox" class="refs" hidden>
+  <button class="btn" type="button" data-pick="refImage">絵を選ぶ</button> <button class="btn" type="button" data-pick="refFolder">フォルダごと</button> <button class="btn" id="refClear" type="button">全部はずす</button>
+  <input type="file" id="refImage" accept="image/*" multiple hidden><input type="file" id="refFolder" webkitdirectory multiple hidden>
+  <div id="refList"></div><p class="small" id="refNote"></p>
+ </div>
+ <button class="main" id="think" type="button">一瞬を3つ考える</button>
+ <details id="more"><summary>表情・髪型・型・大きさ・鍵</summary>
+  <div class="row"><label for="apikey">鍵</label><input class="in" type="password" id="apikey" autocomplete="off" placeholder="AIza… を貼る"></div>
+  <p class="small">鍵はこの頁を閉じると消えます。<a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener">鍵をつくる</a></p>
+  <div class="row"><label for="thumbFace">表情</label><select id="thumbFace"><option value="none">場面におまかせ</option><option value="calm">おだやかな笑顔</option><option value="straight">まっすぐ見ている</option><option value="think">考えこんでいる</option><option value="tired">疲れている</option><option value="relief">ほっとしている</option><option value="holdlaugh">笑いをこらえている</option><option value="aha">驚いて、腑に落ちた</option><option value="shy">少し照れている</option><option value="faraway">遠くを見ている</option><option value="serious">真剣</option></select></div>
+  <div class="row"><label for="thumbHair">髪型</label><select id="thumbHair"><option value="none">おまかせ</option>
+   <optgroup label="男性" data-sex="m"><option value="m_short">さっぱりした短髪</option><option value="m_twoblock">ツーブロック</option><option value="m_perm">ゆるいパーマ</option><option value="m_center">センター分け</option><option value="m_mash">前髪のあるマッシュ</option><option value="m_messy">無造作な髪</option></optgroup>
+   <optgroup label="女性" data-sex="f"><option value="f_bob">ボブ</option><option value="f_short">ショート</option><option value="f_long">おろしたロング</option><option value="f_low">低めのひとつ結び</option><option value="f_pony">ポニーテール</option><option value="f_bangs">ぱっつん前髪</option><option value="f_wavy">ゆるい巻き髪</option><option value="f_bun">おだんご</option></optgroup></select></div>
+  <div class="row"><label for="thumbWidth">言葉の幅</label><select id="thumbWidth"><option value="auto">自動</option><option value="30">3割（1段4字ほど）</option><option value="40" selected>4割（1段5〜6字）</option><option value="60">6割（1段8〜9字）</option></select></div>
+  <div class="row"><label for="aspectPhoto">形</label><select id="aspectPhoto"><option value="note_header">note の見出し 1920×1006</option><option value="16:9">横長 16:9</option><option value="9:16">縦長 9:16</option><option value="1:1">正方形 1:1</option><option value="4:5">縦 4:5</option></select></div>
+  <div class="row"><label for="genModelSel">型</label><select id="genModelSel"><option value="gemini-nano-banana-3" selected>3（ふだん）</option><option value="gemini-nano-banana-2.1">2.1（3 が止まったとき・同じ値段）</option><option value="gemini-3-pro-image">Pro（値段は約2倍）</option></select></div>
+  <div class="row"><label for="imgSize">大きさ</label><select id="imgSize"><option value="2K" selected>2K（ふだん）</option><option value="1K">1K（試し）</option><option value="4K">4K</option></select></div>
+ </details>
+ <details id="own"><summary>自分で文を書いて焼く</summary>
+  <label class="small" for="refPrompt">頼む文（ここに書くと、この文だけを送ります）</label>
+  <textarea id="refPrompt" rows="5" placeholder="添えた絵と同じ人のまま、表情と手だけを変えて1枚描いてください。"></textarea>
+  <div class="row"><label for="refAspect">返す形</label><select id="refAspect"><option value="ref" selected>1枚目の絵と同じ</option><option value="ui">上の「形」のとおり</option></select></div>
+  <label class="chk"><input type="checkbox" id="refTips"><span>集合の絵のコツを添える（人数・髪・眼鏡）</span></label>
+  <label class="chk"><input type="checkbox" id="refNoteHeader"><span>note のヘッダーの型（人は小さめ・横一列・文字は左）</span></label>
+  <label class="chk"><input type="checkbox" id="refPhoto"><span>写真らしさのコツを添える</span></label>
+  <p><button class="btn" type="button" data-pick="refImage">絵を添える</button> <button class="btn" id="ownGo" type="button">この文で焼く</button></p>
+ </details>
+</div>
+<div>
+ <div id="cands"></div>
+ <div class="stage" id="stage">
+  <img id="result" alt="" class="hidden">
+  <div class="empty" id="ph">金のボタンを押すと、<br>絵にする前の「一瞬」が日本語で3つ並びます</div>
+  <div class="empty" id="loading" hidden></div>
+ </div>
+ <div class="fix"><input class="in" id="fixText" aria-label="どこを、どう直すか。切り抜くときは残す物の名" placeholder="カップを紺色に" disabled><button class="btn" id="fix" type="button" disabled>そこだけ直す</button></div>
+ <div class="acts"><button class="btn" id="cut" type="button" disabled>これだけ切り抜く</button><button class="btn" id="big" type="button" disabled>大きくする</button><button class="btn" id="dlNote1920" type="button" disabled>note の大きさで保存</button><button class="btn" id="dl" type="button" disabled>そのまま保存</button><button class="btn" id="back" type="button" disabled>1つ前へ</button></div>
+ <p class="say" id="msg" role="status" aria-live="polite"></p>
+ <div class="strip" id="strip" aria-label="この頁で焼いた絵"></div>
+ <details id="sent"><summary>送る文を見る・写す</summary>
+  <textarea id="pos" rows="8" aria-label="送る文"></textarea>
+  <p><button class="btn" id="copy" type="button">文を写す</button> <button class="btn" id="posGo" type="button">この文で焼く</button></p>
+ </details>
+</div></div>
+<!-- 画面の選びの値。id とボタンの字は替えない -->
+<div hidden>
+ <select id="thumbDest"><option value="note" selected>note</option><option value="shorts">shorts</option><option value="lips">lips</option><option value="cut">cut</option><option value="youtube">youtube</option><option value="insta">insta</option><option value="none">none</option></select>
+ <select id="thumbSide"><option value="left" selected>left</option><option value="right">right</option><option value="bottom">bottom</option><option value="none">none</option></select>
+ <select id="thumbLight"><option value="light" selected>light</option><option value="dark">dark</option><option value="none">none</option></select>
+ <select id="thumbPeople"><option value="one" selected>one</option><option value="two">two</option><option value="none">none</option><option value="asis">asis</option></select>
+ <select id="thumbAge"><option value="none" selected>none</option><option value="15">15</option><option value="18">18</option><option value="20">20</option><option value="30">30</option><option value="40">40</option></select>
+ <select id="sketchLight"><option value="morning" selected>morning</option><option value="lamp">lamp</option><option value="noon">noon</option></select>
+ <select id="aspectSketch"><option value="note_header">note_header</option><option value="16:9">16:9</option><option value="9:16">9:16</option><option value="1:1">1:1</option><option value="4:5">4:5</option></select>
+ <select id="lens"><option value="85mm portrait">85mm portrait</option></select>
+ <textarea id="thumbText"></textarea>
+ <button id="usePhoto" type="button">📷 実写モード（動画素材・DomoAI用）</button>
+ <button id="useSketch" type="button">🎨 水彩スケッチモード（note見出し用）</button>
+ <button id="modeB" type="button">⚡ 道B：その場で生成（APIキー必要）</button>
+ <button id="thumbGo" type="button">この単語から、サムネ向きの絵にする</button>
+ <button id="genBtn" type="button">⚡ この設定で画像を生成</button>
+</div>
+</main>
+<script>
+'use strict';
+const $ = i => document.getElementById(i), 値 = i => $(i).value;
+const 口 = 'https://generativelanguage.googleapis.com/v1beta/';
+const 文の型 = 'gemini-3.8-flash', 型3 = 'gemini-nano-banana-3', 型21 = 'gemini-nano-banana-2.1';
+/* 名を替えない */
+const API_ASPECT = { 'note_header':'16:9', '16:9':'16:9', '9:16':'9:16', '1:1':'1:1', '4:5':'4:5' };
+var use = 'photo', generating = false;
+function currentAspect(){ return 値(use === 'photo' ? 'aspectPhoto' : 'aspectSketch'); }
+
+/* ── 値段の見当（1ドル160円。型3・2.1 は絵のトークン＋考える分の平均。Pro は公式の1枚の値段） ── */
+function 一枚の円(型, 大){ return 型.includes('pro') ? (大 === '4K' ? 40 : 22) : ({ '1K':8, '2K':11, '4K':18 })[大] || 8; }
+const 考える円 = () => Date.now() >= Date.UTC(2026, 11, 31, 15) ? 4 : 2;   // 文の型は 2027-01-01 から倍の値段
+
+/* ── 文の部品 ── */
+const 人の表 = {
+ f20:{ ja:'20代の日本人女性1人（大人）', sex:'f' }, m20:{ ja:'20代の日本人男性1人（大人）', sex:'m' }, m30:{ ja:'30代の日本人男性1人', sex:'m' },
+ teenM:{ ja:'10代の日本人の男子学生1人（無地の制服）', sex:'m', 学生:1 }, teenF:{ ja:'10代の日本人の女子学生1人（無地の制服）', sex:'f', 学生:1 },
+ two:{ ja:'単語に合う日本人2人（大人）', 数:2 },
+ riko:{ ja:'25歳の日本人女性1人。短く整った黒髪のボブ。知的で少し自信のある表情に、温かく誠実な笑顔。紺色の幾何学模様の浴衣', sex:'f' },
+ senri:{ ja:'25歳の日本人女性1人。整った黒髪のストレート。澄んだ鋭い瞳で、知的な顔立ち', sex:'f' },
+ yui:{ ja:'25歳の日本人女性1人。黒髪のやわらかいアップ。瞳が大きく、温かく迎え入れる表情', sex:'f' }
+};
+const 年の表 = { '15':'15歳くらいの日本人の学生1人（無地の制服）', '18':'18歳くらいの日本人の学生1人（無地の制服）', '20':'20代の日本人1人（大人）', '30':'30代の日本人男性1人', '40':'40代の日本人1人' };
+const 光の水彩 = { morning:'朝のやわらかい日差しが入り、全体が淡く明るい。', noon:'昼の窓辺の白い光で、全体が明るい。', lamp:'夕方のランプのあたたかい色の光が、人の手元を照らしている。' };
+
+function 人を読む(){
+  const w = 値('thumbWho'), p = 値('thumbPeople'), 枚 = forgeRefCount();
+  if(w === 'nobody' || (w === 'free' && p === 'none')) return { 無し:1 };
+  if(w === 'faces' && 枚) return { 絵:枚 };
+  if(人の表[w]) return 人の表[w];
+  if(p === 'two') return 人の表.two;
+  const a = 値('thumbAge');
+  if(p === 'one' && 年の表[a]) return { ja:年の表[a], 学生:(a === '15' || a === '18') };
+  return { ja:'場面の単語に合う日本人1人（単語に年や性別が無ければ20代の大人。30代にするなら男性）' };
+}
+function 髪の文(m){
+  const h = $('thumbHair'), v = h.value;
+  return v === 'none' || m.無し || m.絵 || (m.sex && v[0] !== m.sex) ? '' : '。髪型は' + h.selectedOptions[0].text;
+}
+function 幅を決める(){
+  const v = 値('thumbWidth'); if(v !== 'auto') return +v;
+  const 段 = 値('thumbText').split(/\n/).map(s => s.trim()).filter(Boolean);
+  return 段.length >= 4 || 段.some(s => s.length > 12) ? 60 : 40;
+}
+function 頼む文(m){
+  const 写 = use === 'photo', f = $('thumbFace'), 行 = [];
+  行.push('・3つは、していることがはっきり違う。1つ目は、手の動きがいちばん目に留まるもの');
+  if(!m.無し) 行.push('・手は、物をしっかり持つ・あごや髪に触れる・道具を使うなど、ひと目で何をしているか分かる動きにする');
+  行.push('・「文」は5文か6文。語の羅列はしない。評価の語（美しい・リアル・高品質・シネマティックなど）と、カメラの機種の名は書かない');
+  if(m.無し){
+    行.push('・1文目：どこに、何があり、どんな途中か。さっきまで誰かがいた跡を1つ入れる。人は登場しない');
+    行.push('・2文目と3文目：置いてある物の色・手ざわり・使い込み具合');
+  }else{
+    行.push('・1文目：誰が、どこで、何をしている途中か。手か口の動きを1つ入れ、気持ちは2つが混ざった形で書く');
+    行.push('・2文目：目と口元がどうなっているか');
+    行.push(m.絵 ? '・3文目：着ている物の色と着古し具合。顔立ち・髪型・眼鏡は渡した絵のとおりなので書かない' : '・3文目：着ている物の名・色・着古し具合と、髪の様子');
+  }
+  行.push(写 ? '・次の文：撮った人がどこに立ち、何メートル離れ、どこまで写り、カメラがどの高さか。構えていない1枚で、水平がほんの少し傾き、奥の物までくっきり写っている' : '・次の文：どこから見た絵で、どこまで描かれているか');
+  行.push('・次の文：光が何の明かりで、どちらから当たっているか。材料の明るさに合わせる');
+  if(写 && !m.無し) 行.push('・最後の文：肌は、その人のふだんの肌がそのまま写っている');
+  行.push('・「〜しない」「〜なし」は使わず、ほしい形で書く。人の数は材料どおり。本や紙や画面は、字が読めない向きと遠さに置く');
+  if(m.学生) 行.push('・学生のことは、年齢・無地の制服・健康そうな様子・していることだけを書く');
+  行.push('・主役の置き場と余白のことは「文」に書かない（道具が足す）');
+  const 明 = 値('thumbLight');
+  return (写 ? 'あなたは、写真を言葉で頼む係です。' : 'あなたは、水彩の絵を言葉で頼む係です。') + '下の材料から、同じ場面の違う一瞬を3つ考え、それぞれを1枚の説明にしてください。\n\n' + 行.join('\n')
+   + '\n\n出力は JSON だけ：\n{"案":[{"名":"していることを20字までで","添":"気持ち・着ている物・見ている距離を45字までで","文":"…","平ら":"その場所にもともとある、大きくて平らな物の名を1つ（台所の壁、朝の空 など）"},…3つ]}'
+   + '\n\n材料\n場面の単語：' + 値('thumbWords').trim()
+   + '\n人：' + (m.無し ? '写らない' : m.絵 ? '渡した絵の' + m.絵 + '人（大人・全員が写る）' + 名の列() : m.ja + 髪の文(m))
+   + (m.無し ? '' : '\n気持ち：' + (f.value === 'none' ? '場面に合うもの' : f.selectedOptions[0].text))
+   + '\n明るさ：' + (明 === 'dark' ? '暗め' : 明 === 'light' ? '明るめ' : '場面に合うもの');
+}
+/* 一瞬だけを AI が書き、置き場・余白・明るさは、ここで決まった文を足す */
+function 仕上げる(文, 平ら, m){
+  const 側 = 値('thumbSide'), 幅 = 幅を決める(), 主 = m.無し ? '主役の物' : '人', 明 = 値('thumbLight'), L = [];
+  L.push(use === 'photo' ? (明 === 'dark' ? '明かりを落とした暗い部屋や夜の場所で撮った、暗い写真。' : '写真。') + 文.trim() : '水彩と色鉛筆の絵。手で引いたやわらかい線で、紙のざらつきと絵の具のにじみが残っている。' + 文.trim());
+  if(m.絵) L.push('写っているのは、渡した絵の' + m.絵 + '人でちょうど全員。それぞれの絵の顔立ち・髪型・眼鏡をそのまま使い、1人ずつ見分けられる。' + 名の列());
+  const 面 = 平ら || '同じ壁';
+  if(側 === 'bottom') L.push(主 + 'は画面の上7割に収まっている。画面の下' + (幅 === 60 ? 4 : 3) + '割は、' + 面 + 'だけが端まで平らに続いている。');
+  else if(側 !== 'none'){
+    const 空 = 側 === 'left' ? '左' : '右', 寄 = 側 === 'left' ? '右' : '左';
+    L.push(主 + 'は画面の' + 寄 + (幅 === 60 ? '端の3分の1' : 幅 === 30 ? '寄りの半分' : m.絵 > 2 || m.数 ? '寄りの6割' : '寄り3分の1') + 'に収まっている。画面の' + 空 + 幅 / 10 + '割は、' + 面 + 'だけが端まで平らに続いていて、物はすべて' + (m.無し ? '反対' : '人') + 'の側に寄っている。');
+  }
+  if(use !== 'photo') L.push(光の水彩[値('sketchLight')] || '');
+  else if(明 === 'dark') L.push('画面全体は暗めで、明かりが届いているのは' + (m.無し ? '主役の物' : '人の顔と手元') + 'のまわりだけ。' + (側 === 'none' ? '' : 面 + 'は明かりから遠い濃い影の中にあり、端まで墨色に近い暗さで続いている。'));
+  else if(明 === 'light') L.push('画面全体は明るく、空いた側は淡く明るい色が続いている。');
+  return L.filter(Boolean).join('\n');
+}
+function 控えの文(m){   // 一瞬を考えられなかったとき。単語だけから道具が組む
+  const 語 = 値('thumbWords').split(/[\n、,・／\/]+/).map(s => s.trim()).filter(Boolean).join('、'), f = $('thumbFace');
+  return 仕上げる(m.無し ? 語 + 'がある場所。さっきまで誰かがいたように、物が少しだけ動いている。'
+    : (m.絵 ? '渡した絵の人' : m.ja + 髪の文(m)) + '。場面は、' + 語 + '。' + (f.value === 'none' ? '' : f.selectedOptions[0].text + '顔で、') + '手を動かしている途中。', '', m);
+}
+function 顔の文(m){   // 喋らせる顔
+  const 語 = 値('thumbWords').trim();
+  return '写真。' + (m.絵 ? '渡した絵の人1人。顔立ち・髪型・眼鏡はその絵のまま' : m.ja + 髪の文(m)) + '。' + (語 ? 語 + '。' : '')
+   + '\n正面を向いて、レンズをまっすぐ見ている。胸から上が写り、顔は画面の真ん中にある。口は軽く閉じ、両肩が見えている。'
+   + '\n光はやわらかく均一で、顔の左右が同じ明るさ。背景は無地の壁。肌は、その人のふだんの肌がそのまま写り、色むらが少ない。';
+}
+
+/* ── 送る ── */
+class 止まった extends Error { constructor(m, 種){ super(m); this.種 = 種; } }
+function 鍵を読む(){ const k = 値('apikey').replace(/\s+/g, ''); $('apikey').value = k; return k; }
+async function 送る(道, 体){
+  const c = new AbortController(), t = setTimeout(() => c.abort(), 240000); let r, s = '';
+  try{
+    /* Api-Revision の頭は付けない：ブラウザからだと、向こうが受け取らず届かない */
+    r = await fetch(口 + 道, { method:'POST', headers:{ 'Content-Type':'application/json', 'x-goog-api-key':鍵を読む() }, body:JSON.stringify(体), signal:c.signal });
+    s = await r.text();
+  }catch(e){ throw new 止まった(String(e), c.signal.aborted ? '遅い' : '網'); }finally{ clearTimeout(t); }
+  if(r.ok) return JSON.parse(s);
+  const 細 = r.status + ' ' + s.slice(0, 500);
+  if(r.status === 401 || r.status === 403 || /API.?key/i.test(s)) throw new 止まった(細, '鍵');
+  if(r.status === 429) throw new 止まった(細, '回数');
+  throw new 止まった(細, r.status >= 500 ? '混雑' : '断り');
+}
+const 言い方 = { 鍵:'鍵が通りませんでした。「表情・髪型・型・大きさ・鍵」の鍵を確かめてください。', 回数:'回数か月の上限に当たっています。少しおくか、AI Studio の上限を見てください。', 混雑:'向こうが混んでいます。少し待つと通ることが多いです。', 網:'ネットに届いていません。つながりを確かめてください。', 遅い:'4分待っても返事がありませんでした。もう一度押してください。', 断り:'この内容は受け付けてもらえませんでした。言い回しか大きさを変えてみてください。', 空:'絵が返ってきませんでした。言い回しを少し変えてみてください。' };
+const 待つ = ms => new Promise(r => setTimeout(r, ms));
+/* 選んだ型で2回、だめなら同じ値段の型で2回。高い型へは落とさない */
+async function 描いてもらう(型, parts, 比, 大){
+  const 控 = 型 === 型3 ? 型21 : 型3, 順 = [型, 型, 控, 控]; let 最後, 断った = {};
+  for(let i = 0; i < 4; i++){
+    const g = 順[i]; if(断った[g]) continue;
+    try{
+      const j = await 送る('models/' + g + ':generateContent', { contents:[{ parts }], generationConfig:{ responseModalities:['IMAGE'], imageConfig:{ aspectRatio:比, imageSize:大 } } });
+      const p = ((((j.candidates || [])[0] || {}).content || {}).parts || []).find(p => p.inlineData && p.inlineData.data && !p.thought);
+      if(p) return { b64:p.inlineData.data, mime:p.inlineData.mimeType || 'image/png', 型:g };
+      断った[g] = 1; throw new 止まった('絵なし ' + JSON.stringify((j.candidates || [])[0] || j.promptFeedback || {}).slice(0, 200), '空');
+    }catch(e){
+      最後 = e; if(e.種 === '鍵') break;
+      if(e.種 === '断り') 断った[g] = 1; else if(e.種 !== '空') await 待つ([2000, 5000, 4000, 0][i]);
+    }
+  }
+  throw 最後;
+}
+async function 絵の口(input, 形, 足す){   // 透明・拡大
+  const j = await 送る('interactions', { model:型3, input, response_format:{ type:'image', ...形 }, ...足す });
+  let d; (function 探す(o){ if(d || !o || typeof o !== 'object') return; if(o.type === 'image' && o.data) d = o; else Object.values(o).forEach(探す); })(j.steps || j.outputs || j);
+  if(!d) throw new 止まった('絵なし ' + JSON.stringify(j).slice(0, 200), '空');
+  return { b64:d.data, mime:d.mime_type || 'image/png', 型:型3 };
+}
+
+/* ── 画面 ── */
+let 履 = [], 今 = -1, 時計, 考え中 = null, 考えの知らせ = '';
+function 知らせ(s, 悪){ $('msg').textContent = s; $('msg').classList.toggle('bad', !!悪); }
+function 鍵が要る(){ if(鍵を読む()) return false; $('more').open = true; $('apikey').focus(); 知らせ('先に鍵を貼ってください。左の欄を開いておきました。', 1); return true; }
+function 仕事中(字){
+  generating = !!字; clearInterval(時計); $('loading').hidden = !字; $('ph').classList.toggle('hidden', !!字 || 今 >= 0);
+  if(字){ const t = Date.now(), f = () => $('loading').textContent = 字 + '　' + Math.round((Date.now() - t) / 1000) + '秒'; f(); 時計 = setInterval(f, 1000); }
+  $('genBtn').textContent = 字 ? '⏳ 処理中…' : '⚡ この設定で画像を生成'; 押せる();
+}
+function 押せる(){
+  const 有 = 今 >= 0 && !generating, 抜 = 有 && 履[今].透;
+  for(const i of ['fixText', 'fix', 'cut', 'big', 'dl']) $(i).disabled = !有;
+  $('dlNote1920').disabled = !有 || 抜; $('big').disabled = !有 || 抜 || 履[今].W > 3000 || 履[今].H > 3000;
+  $('back').disabled = !有 || 履[今].親 < 0; for(const i of ['genBtn', 'think', 'ownGo', 'posGo']) $(i).disabled = generating;
+  document.querySelectorAll('.cand').forEach(b => b.disabled = generating);
+}
+function 名札(){
+  const 型 = 値('genModelSel'), 大 = 値('imgSize') || '1K', 円 = 一枚の円(型, 大), d = 値('thumbDest'), 直 = d === 'lips' || d === 'cut';
+  $('think').textContent = d === 'lips' ? 'この顔を焼く（約' + 円 + '円）' : d === 'cut' ? '切り抜きの絵を焼く（約' + 一枚の円(型3, 大) + '円）' : '一瞬を3つ考える（約' + 考える円() + '円）';
+  $('wordsLabel').textContent = d === 'lips' ? '服や背景（空でもよい）' : d === 'cut' ? '何を1つ描く？' : 'どんな一瞬？';
+  $('thumbWords').placeholder = d === 'lips' ? '白いシャツ、木の壁' : d === 'cut' ? '湯気の立つマグカップ' : '朝のベランダ、洗濯物、湯気の立つマグカップ';
+  const o = 今 >= 0 ? 履[今] : null, 今大 = o ? 大きさの名(o) : 大;
+  $('fix').textContent = 'そこだけ直す（約' + 一枚の円(型3, 今大) + '円）'; $('cut').textContent = 'これだけ切り抜く（約' + 一枚の円(型3, '1K') + '円）';
+  $('big').textContent = '大きくする（約' + 一枚の円(型3, 今大 === '1K' ? '2K' : '4K') + '円）';
+  document.querySelectorAll('[data-off]').forEach(e => e.hidden = e.dataset.off.split(' ').includes(d));
+  document.querySelectorAll('[data-lips]').forEach(e => { e.hidden = e.disabled = d !== 'lips'; });
+  if(d !== 'lips' && 値('thumbWho') in { riko:1, senri:1, yui:1 }) $('thumbWho').value = 'free';
+  document.querySelectorAll('.seg[data-for]').forEach(g => [...g.children].forEach(b => b.setAttribute('aria-pressed', b.dataset.v === 値(g.dataset.for))));
+  [...$('useSeg').children].forEach(b => b.setAttribute('aria-pressed', b.dataset.v === use));
+  $('refBox').hidden = d === 'cut' || !(値('thumbWho') === 'faces' || forgeRefCount());
+  const s = (人の表[値('thumbWho')] || {}).sex; $('thumbHair').querySelectorAll('optgroup').forEach(g => g.hidden = g.disabled = !!s && g.dataset.sex !== s);
+  if(s && 値('thumbHair') !== 'none' && 値('thumbHair')[0] !== s) $('thumbHair').value = 'none';
+  押せる();
+}
+const 大きさの名 = o => { const l = Math.max(o.W, o.H); return l > 3000 ? '4K' : l > 1500 ? '2K' : '1K'; };
+function 見せる(i){
+  今 = i; const o = 履[i], r = $('result');
+  r.src = o.src; r.alt = '焼いた絵'; r.classList.remove('hidden'); r.classList.toggle('cut', !!o.透);
+  $('ph').classList.add('hidden'); $('stage').style.aspectRatio = o.W + '/' + o.H; $('stage').style.maxWidth = 'calc(78vh * ' + o.W / o.H + ')';
+  $('strip').replaceChildren(...履.map((x, k) => { const b = document.createElement('button'), m = new Image(); m.src = x.src; m.alt = (k + 1) + '枚目'; b.append(m); b.setAttribute('aria-pressed', k === i); b.onclick = () => { if(!generating){ 見せる(k); 知らせ(x.言); } }; return b; }));
+  名札();
+}
+async function 受け取る(g, 言, 添){
+  const src = 'data:' + g.mime + ';base64,' + g.b64, m = new Image(); m.src = src; await m.decode().catch(() => {});
+  const o = { src, 言, 親:今, W:m.naturalWidth || 16, H:m.naturalHeight || 9, ...添 };
+  o.言 = (言 + ' ').trimStart() + o.W + '×' + o.H + '。モデル ' + g.型 + ' で焼きました。';
+  履.push(o); if(履.length > 12){ 履.shift(); 履.forEach(x => x.親 = Math.max(-1, x.親 - 1)); }
+  見せる(履.length - 1); return o;
+}
+async function 働く(字, f){   // 二重に押しても1回。失敗しても画面は元のまま
+  if(generating || 鍵が要る()) return false;
+  仕事中(字); 知らせ('');
+  try{ const o = await f(); 仕事中(''); 知らせ(o.言); return true; }
+  catch(e){ 仕事中(''); 知らせ((言い方[e.種] || 'うまくいきませんでした。もう一度押してください。') + '（' + e.message.slice(0, 160) + '）', 1); return false; }
+}
+
+/* ── 焼く ── */
+/* 道具の口も同じ所を通る。文＝渡した文（無ければ「頼む文」→「送る文」の順） */
+function generate(文, 形は画面){
+  return 働く('焼いています', async () => {
+    if(考え中) await 考え中;
+    const 型 = 値('genModelSel') || 型3; let 大 = 値('imgSize') || '1K'; if(大 === '512px') 大 = '1K';
+    const r = await forgeRefBuild(文 || (値('refPrompt').trim() || 値('pos')), !!文);
+    if(!r.文) throw new 止まった('文が空です', '断り');
+    const 比 = (!形は画面 && r.aspect) || API_ASPECT[currentAspect()] || '16:9', g = await 描いてもらう(型, r.parts, 比, 大);
+    const 出 = await 受け取る(g, (考えの知らせ || '') + (g.型 !== 型 ? '選んだ型では通らなかったので、替わりの型を使いました。' : '') + (r.count ? '添えた絵 ' + r.count + '枚。' : ''), {});
+    考えの知らせ = ''; return 出;
+  });
+}
+async function 考える(m){
+  const j = await 送る('models/' + 文の型 + ':generateContent', { contents:[{ parts:[{ text:頼む文(m) }] }], generationConfig:{ responseMimeType:'application/json' } });
+  const t = ((((j.candidates || [])[0] || {}).content || {}).parts || []).filter(p => !p.thought).map(p => p.text || '').join('');
+  let a; try{ a = JSON.parse(t.slice(t.indexOf('{'), t.lastIndexOf('}') + 1)).案; }catch(e){}
+  a = (Array.isArray(a) ? a : []).filter(x => x && typeof x.文 === 'string' && x.文.length > 30);
+  if(!a.length) throw new 止まった('一瞬が読めませんでした', '空');
+  return a.slice(0, 3);
+}
+$('think').onclick = async () => {
+  const d = 値('thumbDest'), 語 = 値('thumbWords').trim();
+  if(!語 && d !== 'lips'){ $('thumbWords').focus(); 知らせ('思いつく単語を、1つでも書いてから押してください。', 1); return; }
+  if(値('thumbWho') === 'faces' && !forgeRefCount() && d !== 'cut'){ 知らせ('「絵を選ぶ」から、顔の絵を1枚でも入れてください。', 1); return; }
+  const m = 人を読む();
+  if(d === 'lips'){ $('pos').value = 顔の文(m.無し ? { ja:'20代の日本人1人（大人）' } : m); return generate(値('pos'), true); }
+  if(d === 'cut') return 働く('焼いています', async () => {
+    $('pos').value = 語 + '。1つだけを、全体が画面の中に収まる大きさで、やわらかい光の写真として。背景は透明。';
+    return 受け取る(await 絵の口([{ type:'text', text:値('pos') }], { background:'transparent', mime_type:'image/png', aspect_ratio:'1:1', image_size:値('imgSize') || '1K' }), '背景が透けた絵です。', { 透:1 });
+  });
+  if(鍵が要る() || generating) return;
+  仕事中('一瞬を考えています'); 知らせ('');
+  try{
+    const 案 = await 考える(m); 仕事中('');
+    $('cands').replaceChildren(...案.map(a => {
+      const b = document.createElement('button'), s = document.createElement('small'); b.type = 'button'; b.className = 'cand'; b.textContent = a.名 || a.文.slice(0, 20); s.textContent = a.添 || ''; b.append(s);
+      b.onclick = () => { if(generating) return; [...$('cands').children].forEach(x => x.setAttribute('aria-pressed', x === b)); $('pos').value = 仕上げる(a.文, a.平ら, m); generate(値('pos'), true); };
+      return b; }));
+    知らせ('押した一瞬を焼きます（1枚 約' + 一枚の円(値('genModelSel'), 値('imgSize')) + '円）。違えば、もう一度考えさせても約' + 考える円() + '円です。');
+    if(innerWidth <= 820) $('cands').scrollIntoView({ block:'start' });   // 縦に積んだ画面では、並んだ所まで送る
+    if(今 < 0) $('ph').textContent = '上の3つから、1つ押してください';
+  }catch(e){ 仕事中(''); 知らせ((言い方[e.種] || '') + '（' + e.message.slice(0, 160) + '）', 1); }
+};
+/* 道具の口：単語 → 一瞬を考えて1つ目を使う。考えられなければ道具の文で続ける */
+function thumbBuild(){
+  if(!値('thumbWords').trim()){ 知らせ('単語を1つ以上 並べてください。', 1); return; }
+  const m = 人を読む(); $('pos').value = 控えの文(m); 考えの知らせ = '';
+  if(!鍵を読む()) return;
+  const p = 考え中 = 考える(m).then(a => { if(考え中 === p){ $('pos').value = 仕上げる(a[0].文, a[0].平ら, m); 考えの知らせ = '一瞬「' + (a[0].名 || '') + '」。'; } }, () => { 考えの知らせ = '一瞬を考えられなかったので、単語から組みました。'; }).then(() => { if(考え中 === p) 考え中 = null; });
+}
+
+/* ── 焼いたあと ── */
+const 元の絵 = () => { const [, mime, b64] = /^data:([^;]+);base64,(.*)$/.exec(履[今].src); return { mime, b64 }; };
+$('fix').onclick = () => {
+  const t = 値('fixText').trim(); if(!t){ $('fixText').focus(); 知らせ('どこを、どう直すかを書いてください（例：カップを紺色に）。', 1); return; }
+  const o = 履[今];
+  働く('直しています', async () => {
+    const e = await 軽くする(元の絵());
+    if(o.透) return 受け取る(await 絵の口([{ type:'image', mime_type:e.mime, data:e.b64 }, { type:'text', text:'この絵を1か所だけ直す：' + t + '。ほかの形も色も元のまま。背景は透明。' }], { background:'transparent', mime_type:'image/png', aspect_ratio:近い比率(o.W, o.H), image_size:大きさの名(o) }), '「' + t + '」を直しました。', { 透:1 });
+    return 受け取る(await 描いてもらう(型3, [{ inlineData:{ mimeType:e.mime, data:e.b64 } }, { text:'この絵を1か所だけ直してください：' + t + '。ほかは、人も顔も手も背景も光も、元の絵とまったく同じまま。' }], 近い比率(o.W, o.H), 大きさの名(o)), '「' + t + '」を直しました。', {});
+  });
+};
+$('cut').onclick = () => {
+  const t = 値('fixText').trim(); if(!t){ $('fixText').focus(); 知らせ('上の欄に、残す物の名を書いてから押してください（例：カップ）。', 1); return; }
+  働く('切り抜いています', async () => { const e = await 軽くする(元の絵());
+    return 受け取る(await 絵の口([{ type:'image', mime_type:e.mime, data:e.b64 }, { type:'text', text:'この絵の「' + t + '」だけを、形も色もそのまま残す。重なっていた所は自然につなげて、全体が見えるようにする。背景は透明。' }], { background:'transparent', mime_type:'image/png', aspect_ratio:'1:1', image_size:'1K' }), '「' + t + '」だけを切り抜きました。', { 透:1 }); });
+};
+$('big').onclick = () => { const o = 履[今];
+  働く('大きくしています', async () => { const e = await 軽くする(元の絵());
+    return 受け取る(await 絵の口([{ type:'image', mime_type:e.mime, data:e.b64 }], { image_size:大きさの名(o) === '1K' ? '2K' : '4K', mime_type:'image/png' }, { generation_config:{ image_config:{ task:'upscale' } } }), '大きくしました。', {}); });
+};
+$('back').onclick = () => { const p = 履[今].親; if(p >= 0){ 見せる(p); 知らせ(履[p].言); } };
+function 落とす(url, 名){ const a = document.createElement('a'); a.download = 名; a.href = url; document.body.append(a); a.click(); a.remove(); }
+const 時の名 = () => new Date().toISOString().replace(/[:.]/g, '-');
+function downloadImg(){ if(今 < 0) return; const s = 履[今].src, e = /^data:image\/(\w+)/.exec(s)[1].replace('jpeg', 'jpg'); 落とす(s, (use === 'photo' ? 'Photo_' : 'Sketch_') + 時の名() + '.' + e); }
+$('dl').onclick = downloadImg;
+/* 1920×1006：真ん中から同じ比で切る。大きく縮めるときは半分ずつ */
+window.forgeNoteHeader1920 = async function(){
+  if(!$('result').getAttribute('src')) return null;
+  const im = new Image(); im.src = $('result').src; await im.decode();
+  const W = im.naturalWidth, H = im.naturalHeight, r = 1920 / 1006; let w = W, h = Math.round(W / r); if(h > H){ h = H; w = Math.round(H * r); }
+  let 元 = im, x = Math.round((W - w) / 2), y = Math.round((H - h) / 2), a = w, b = h;
+  const 板 = (p, q) => { const c = document.createElement('canvas'); c.width = p; c.height = q; const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(元, x, y, a, b, 0, 0, p, q); return c; };
+  while(a >= 3840 && b >= 2012){ 元 = 板(Math.round(a / 2), Math.round(b / 2)); x = y = 0; a = 元.width; b = 元.height; }
+  return { url:板(1920, 1006).toDataURL('image/jpeg', .93), W, H, cw:w, ch:h, 広げた:w < 1920 };
+};
+window.forgeSaveNoteHeader = async function(){
+  const r = await forgeNoteHeader1920(); if(!r) return null; const 名 = 'note_header_1920x1006_' + 時の名() + '.jpg'; 落とす(r.url, 名);
+  知らせ('1920×1006 で保存しました。' + (r.広げた ? '元の絵が小さいので、少し引き伸ばしています。気になるときは「大きくする」を先に押してください。' : ''));
+  return { name:名, from:r.W + 'x' + r.H, enlarged:r.広げた };
+};
+$('dlNote1920').onclick = () => forgeSaveNoteHeader();
+
+/* ── 添える絵 ── */
+let refs = [];
+window.forgeRefCount = () => refs.length;
+function 近い比率(w, h){ const r = Math.log(w / h), d = s => { const [a, b] = s.split(':'); return Math.abs(Math.log(a / b) - r); }; return ['1:1','2:3','3:2','3:4','4:3','4:5','5:4','9:16','16:9','21:9'].sort((a, b) => d(a) - d(b))[0]; }
+const 名の列 = () => { const n = refs.map((x, i) => x.label.trim() && (i + 1) + '枚目＝' + x.label.trim()).filter(Boolean); return n.length ? '（' + n.join('／') + '）' : ''; };
+async function 軽くする(o, 必ず){   // 重い絵は、長いほう 2048 までの JPEG にして送る（透けた絵はそのまま）
+  if(!必ず && o.b64.length < 14e6) return o;
+  try{ const im = new Image(); im.src = 'data:' + o.mime + ';base64,' + o.b64; await im.decode(); const k = Math.min(1, 2048 / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas'); c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k);
+    const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(im, 0, 0, c.width, c.height); return { mime:'image/jpeg', b64:c.toDataURL('image/jpeg', .92).split(',')[1] }; }catch(e){ return o; }
+}
+async function 絵を足す(list){
+  const all = [...list], fs = all.filter(f => /^image\//.test(f.type) || /\.(png|jpe?g|webp|heic|heif)$/i.test(f.name)), 言 = [];
+  if(fs.some(f => f.webkitRelativePath)) fs.sort((a, b) => a.webkitRelativePath.localeCompare(b.webkitRelativePath, 'ja'));   // フォルダのときだけ名の順
+  if(all.length > fs.length) 言.push('絵ではない ' + (all.length - fs.length) + ' 個は入れていません。');
+  for(const f of fs){
+    if(refs.length >= 14){ 言.push('一度に見てもらえるのは14枚までなので、残りは入れていません。'); break; }
+    const s = await new Promise(ok => { const r = new FileReader(); r.onload = () => ok(String(r.result)); r.onerror = () => ok(''); r.readAsDataURL(f); }), m = /^data:([^;]*);base64,(.*)$/.exec(s); if(!m) continue;
+    const im = new Image(); im.src = s; await im.decode().catch(() => {});
+    refs.push({ name:f.name, label:'', mime:m[1].startsWith('image/') ? m[1] : 'image/png', b64:m[2], w:im.naturalWidth, h:im.naturalHeight });
+  }
+  並べる(言.join(''));
+}
+function 並べる(言){
+  $('refList').replaceChildren(...refs.map((x, i) => {
+    const d = document.createElement('div'), m = new Image(), n = document.createElement('input'), w = document.createElement('div'), b = (t, f, off) => { const e = document.createElement('button'); e.type = 'button'; e.className = 'btn'; e.textContent = t; e.disabled = !!off; e.onclick = f; return e; };
+    d.className = 'ref'; m.src = 'data:' + x.mime + ';base64,' + x.b64; m.alt = x.name; n.className = 'in'; n.id = 'refName' + (i + 1); n.value = x.label; n.placeholder = (i + 1) + '枚目の名と目印（丸い眼鏡）'; n.setAttribute('aria-label', (i + 1) + '枚目の名と目印'); n.oninput = () => x.label = n.value;
+    w.append(b('前へ', () => { [refs[i - 1], refs[i]] = [refs[i], refs[i - 1]]; 並べる(); }, !i), ' ', b('はずす', () => { refs.splice(i, 1); 並べる(); })); d.append(m, n, w); return d; }));
+  $('refNote').textContent = (言 || '') + (refs.length ? refs.length + '枚。上から1枚目・2枚目として渡します。' : '顔の絵を入れると、その人のまま描きます。'); 名札();
+}
+/* 送る形に組む。渡した文のときは、名の列だけを頭に足す */
+window.forgeRefBuild = async function(文, 組んだ文){
+  文 = String(文 || '').trim(); const on = i => !組んだ文 && $(i).checked, 型あり = on('refNoteHeader');
+  if(文 && 名の列() && !組んだ文) 文 = '渡した絵：' + 名の列().slice(1, -1) + '。\n' + 文;
+  if(文 && on('refTips') && refs.length > 1) 文 += '\n・描き終えたら人数を数え、ちょうど' + refs.length + '人であることを確かめる。人を足さない・減らさない。2人を1人に混ぜない。\n・服が同じでも、髪・眼鏡・ひげで1人ずつ見分けられるように描く。\n・文字は頼んだ1か所だけ。ほかの札・ポスター・2つ目の看板は描かない。';
+  if(文 && 型あり) 文 = '【構図（いちばん大事。横長の帯に切って使う絵です）】\n・人は小さめに描く。1人の背の高さ（頭から足元まで）は、画面の高さの4割ほど。頭の上にも足元にも、壁と床の余白をたっぷり残す（ゆとりを持たせ、圧迫感を出さない）。\n・人が何人もいるときは横一列に並べる（後ろの列は作らない）。列は画面の横幅の真ん中より少し右に寄せ、横幅の6〜7割に収める。左右の端には人を置かない。\n・全員の顔の高さが、画面の上下のちょうど真ん中に来る。\n・ロゴと文字を描くときは、列の左側の余白に、顔と同じ高さで置く（列の上には置かない）。文字はそこ1か所だけ。\n\n' + 文 + '\n・（構図は最初に書いたとおり：人は小さめ・左右と上下に余白・ロゴと文字は列の左で顔の高さ）';
+  if(文 && on('refPhoto')) 文 += '\n・写真として撮ったように描く。一眼レフで、50mm の標準レンズ、人の目の高さから。\n・光は自然光（窓や外のやわらかい光）。強い縁取りの光や、作りものの照明にしない。\n・肌・髪・服・壁に本物の質感を。CG・3D・イラスト・つるつるの肌の質感は出さない（しわやしみを強めることもしない）。\n・ピントは顔に合わせ、背景はほんの少しぼける程度に。';
+  const 渡す = 組んだ文 && 値('thumbWho') !== 'faces' ? [] : refs, 重い = 渡す.reduce((a, x) => a + x.b64.length, 0) > 20e6, parts = [];
+  for(const x of 渡す){ const e = await 軽くする(x, 重い); parts.push({ inlineData:{ mimeType:e.mime, data:e.b64 } }); }
+  parts.push({ text:文 });
+  return { parts, 文, count:渡す.length, aspect:型あり ? '16:9' : refs.length && 値('refAspect') === 'ref' && refs[0].w ? 近い比率(refs[0].w, refs[0].h) : null };
+};
+for(const i of ['refImage', 'refFolder']) $(i).onchange = async e => { const l = [...e.target.files]; e.target.value = ''; await 絵を足す(l); };
+document.querySelectorAll('[data-pick]').forEach(b => b.onclick = () => $(b.dataset.pick).click());
+$('refClear').onclick = () => { refs = []; 並べる(); };
+
+/* ── つなぐ ── */
+function 出し先(){   // どこに出すかで、形を合わせる
+  const a = { note:'note_header', youtube:'16:9', shorts:'9:16', lips:'9:16', insta:'1:1', cut:'1:1' }[値('thumbDest')]; if(a) $('aspectPhoto').value = $('aspectSketch').value = a; 名札();
+}
+function setUse(u){ use = u; 名札(); }
+const 変えた = i => $(i).dispatchEvent(new Event('change', { bubbles:true }));
+document.querySelectorAll('.seg[data-for]').forEach(g => g.onclick = e => { const v = e.target.dataset.v; if(!v) return; const i = g.dataset.for; $(i).value = v; 変えた(i);
+  if(i === 'thumbDest'){ if(v === 'shorts' || v === 'note'){ $('thumbSide').value = v === 'shorts' ? 'bottom' : 'left'; 名札(); } if(v === 'lips' || v === 'cut') setUse('photo'); } });
+$('useSeg').onclick = e => e.target.dataset.v && setUse(e.target.dataset.v);
+$('thumbDest').onchange = 出し先; $('aspectPhoto').onchange = () => { $('aspectSketch').value = 値('aspectPhoto'); };
+$('thumbLight').onchange = () => { $('sketchLight').value = 値('thumbLight') === 'dark' ? 'lamp' : 'morning'; 名札(); };
+for(const i of ['thumbSide', 'thumbWho', 'genModelSel', 'imgSize']) $(i).onchange = 名札;
+$('refAspect').onchange = () => { if(値('refAspect') === 'ref') 出し先(); };   // 道具が片づけたあと、形を元へ戻す
+$('usePhoto').onclick = () => setUse('photo'); $('useSketch').onclick = () => setUse('sketch');
+$('thumbGo').onclick = thumbBuild; $('genBtn').onclick = () => generate();
+$('ownGo').onclick = () => { if(!値('refPrompt').trim()){ $('refPrompt').focus(); 知らせ('頼む文を書いてから押してください。', 1); return; } generate(); };
+$('posGo').onclick = () => { if(!値('pos').trim()){ 知らせ('まだ送る文がありません。先に一瞬を考えるか、ここに書いてください。', 1); return; } generate(値('pos'), true); };
+$('fixText').onkeydown = e => { if(e.key === 'Enter' && !e.isComposing) $('fix').click(); };
+$('copy').onclick = async () => { let ok = false; try{ await navigator.clipboard.writeText(値('pos')); ok = true; }catch(e){ $('pos').select(); ok = document.execCommand('copy'); } $('copy').textContent = ok ? '写しました' : '選んで写してください'; setTimeout(() => $('copy').textContent = '文を写す', 1800); };
+出し先(); 並べる();
+</script></body></html>
