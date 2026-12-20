@@ -81,13 +81,13 @@
   .resetbtn{margin-top:18px; width:100%; padding:11px; background:transparent;
     border:1px solid var(--ishi); border-radius:8px; color:var(--washiSub);
     font-size:12px; cursor:pointer; font-family:inherit; letter-spacing:1px;}
-  .foot{font-size:10px; color:var(--ishi); text-align:center; margin-top:14px; line-height:1.6;}
+  .foot{font-size:10px; color:var(--washiSub); text-align:center; margin-top:14px; line-height:1.6;}
   .saveapp{padding:0 14px; margin-top:16px;}
   .saveapp button{width:100%; padding:13px; background:linear-gradient(180deg,rgba(201,164,76,0.18),rgba(201,164,76,0.06));
     border:1px solid rgba(201,164,76,0.45); border-radius:10px; color:var(--kinLite); font-size:13px; cursor:pointer; font-family:inherit; letter-spacing:1px;}
   #tip{position:fixed; pointer-events:none; background:var(--sumi); border:1px solid rgba(201,164,76,0.33);
     border-radius:6px; font-size:12px; color:var(--washi); padding:6px 10px; opacity:0; transition:opacity .1s; z-index:50; white-space:nowrap;}
-  .empty{padding:20px; text-align:center; font-size:12px; color:var(--ishi); border:1px dashed var(--line); border-radius:8px;}
+  .empty{padding:20px; text-align:center; font-size:12px; color:var(--washiSub); border:1px dashed var(--line); border-radius:8px;}
   input[type=number]{-moz-appearance:textfield;}
   input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none; margin:0;}
 </style>
@@ -328,9 +328,9 @@ function renderPanel(incY,expY,balY,rate){
 
     // 三つの数字
     h+='<div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin-top:16px">'+
-      '<div style="background:'+T.sumi+'; border:1px solid '+T.line+'; border-radius:8px; padding:12px; text-align:center"><div style="font-size:10px;color:'+T.washiSub+'">収入合計</div><div style="font-size:16px;color:'+T.matsu+';font-weight:700;font-family:serif">'+f1(incY)+'万</div><div style="font-size:9px;color:'+T.ishi+'">月'+f1(incY/12)+'万</div></div>'+
-      '<div style="background:'+T.sumi+'; border:1px solid '+T.line+'; border-radius:8px; padding:12px; text-align:center"><div style="font-size:10px;color:'+T.washiSub+'">支出合計</div><div style="font-size:16px;color:'+T.beni+';font-weight:700;font-family:serif">'+f1(expY)+'万</div><div style="font-size:9px;color:'+T.ishi+'">月'+f1(expY/12)+'万</div></div>'+
-      '<div style="background:'+T.sumi+'; border:1px solid '+(rate>=0?T.kin:T.beni)+'55; border-radius:8px; padding:12px; text-align:center"><div style="font-size:10px;color:'+T.washiSub+'">貯蓄率</div><div style="font-size:16px;color:'+(rate>=0?T.kinLite:T.beni)+';font-weight:700;font-family:serif">'+(rate>=0?"":"▲")+Math.abs(Math.round(rate))+'%</div><div style="font-size:9px;color:'+T.ishi+'">収入に対し</div></div></div>';
+      '<div style="background:'+T.sumi+'; border:1px solid '+T.line+'; border-radius:8px; padding:12px; text-align:center"><div style="font-size:10px;color:'+T.washiSub+'">収入合計</div><div style="font-size:16px;color:'+T.matsu+';font-weight:700;font-family:serif">'+f1(incY)+'万</div><div style="font-size:9px;color:'+T.washiSub+'">月'+f1(incY/12)+'万</div></div>'+
+      '<div style="background:'+T.sumi+'; border:1px solid '+T.line+'; border-radius:8px; padding:12px; text-align:center"><div style="font-size:10px;color:'+T.washiSub+'">支出合計</div><div style="font-size:16px;color:'+T.beni+';font-weight:700;font-family:serif">'+f1(expY)+'万</div><div style="font-size:9px;color:'+T.washiSub+'">月'+f1(expY/12)+'万</div></div>'+
+      '<div style="background:'+T.sumi+'; border:1px solid '+(rate>=0?T.kin:T.beni)+'55; border-radius:8px; padding:12px; text-align:center"><div style="font-size:10px;color:'+T.washiSub+'">貯蓄率</div><div style="font-size:16px;color:'+(rate>=0?T.kinLite:T.beni)+';font-weight:700;font-family:serif">'+(rate>=0?"":"▲")+Math.abs(Math.round(rate))+'%</div><div style="font-size:9px;color:'+T.washiSub+'">収入に対し</div></div></div>';
 
     // ひとこと評価
     var msg, mcol;
@@ -356,7 +356,7 @@ function renderPanel(incY,expY,balY,rate){
     h+='<div class="frow" style="grid-template-columns:1fr 96px 76px; border-bottom:1px solid '+T.line+'">'+
       '<span class="nm" style="color:'+T.washi+'">💰 いまの貯え（総資産）</span>'+
       '<div class="yrwrap"><input class="yr" type="number" min="0" step="10" value="'+assets+'" data-asset="1" style="color:'+T.kinLite+'; border-color:'+T.kin+'88"><span class="yru">万</span></div>'+
-      '<div class="mo" style="color:'+T.ishi+'">現金＋投資<br>などの合計</div></div>';
+      '<div class="mo" style="color:'+T.washiSub+'">現金＋投資<br>などの合計</div></div>';
 
     // ① 4%ルール（永続）
     h+='<div style="height:18px"></div>';
@@ -365,7 +365,7 @@ function renderPanel(incY,expY,balY,rate){
     h+='<div style="background:'+T.sumi+'; border:1px solid '+T.line+'; border-radius:10px; padding:16px; text-align:center; margin-bottom:10px">'+
       '<div style="font-size:11px; color:'+T.washiSub+'">運用益でまかなうのに要る資産の目安（年間支出の25倍）</div>'+
       '<div style="font-size:26px; font-weight:700; color:'+T.kinLite+'; font-family:serif; margin:4px 0">'+f1(needFI)+'<span style="font-size:13px; color:'+T.washi+'"> 万円</span></div>'+
-      '<div style="font-size:10px; color:'+T.ishi+'">年間支出 '+f1(expY)+'万  × 25</div></div>';
+      '<div style="font-size:10px; color:'+T.washiSub+'">年間支出 '+f1(expY)+'万  × 25</div></div>';
     // 達成率バー
     h+='<div style="font-size:11px; color:'+T.washiSub+'; display:flex; justify-content:space-between"><span>達成度</span><span style="color:'+(fiRate>=100?T.kinLite:T.washi)+'; font-weight:700">'+Math.round(fiRate)+'%</span></div>';
     h+='<div style="height:14px; border-radius:7px; overflow:hidden; background:'+T.line+'; margin:4px 0 6px"><div style="width:'+Math.min(100,fiRate)+'%; height:100%; background:linear-gradient(90deg,'+T.kin+','+T.kinLite+')"></div></div>';
@@ -387,7 +387,7 @@ function renderPanel(incY,expY,balY,rate){
       h+='<div style="font-size:18px; color:'+T.washiSub+'; margin:6px 0">支出を入力してください</div>';
     } else {
       h+='<div style="font-size:26px; font-weight:700; color:'+T.ai+'; font-family:serif; margin:4px 0">約 '+Math.floor(years)+'<span style="font-size:13px; color:'+T.washi+'"> 年</span>'+(monthsExtra>0?' '+monthsExtra+'<span style="font-size:13px; color:'+T.washi+'">ヶ月</span>':'')+'</div>'+
-        '<div style="font-size:10px; color:'+T.ishi+'">貯え '+f1(assets)+'万 ÷ 年間支出 '+f1(expY)+'万</div>';
+        '<div style="font-size:10px; color:'+T.washiSub+'">貯え '+f1(assets)+'万 ÷ 年間支出 '+f1(expY)+'万</div>';
     }
     h+='</div>';
     h+='<div style="margin-top:14px; font-size:10px; color:'+T.washiSub+'; text-align:center; line-height:1.7">※ あくまで概算です。インフレ・税・運用成績の変動は含みません。<br>4%ルールは米国の研究を簡略化した目安です。</div>';
