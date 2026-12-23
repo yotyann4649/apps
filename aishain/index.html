@@ -14,7 +14,7 @@
 <meta property="og:image" content="https://sankagami.com/apps/aishain/ogp.png">
 <meta name="twitter:card" content="summary_large_image">
 <style>
-  /* 2026-12-18 理子：案A「人から受け取る」（城主 K-1218050343）。白地・ゴシック・湖の緑。
+  /* 2026-12-18 理子：案A「人から受け取る」。白地・ゴシック・湖の緑。
      金・グラデーション・字間のあいた小見出し・左に色の帯の箱は使わない（12-16 に書き出した癖1〜6） */
   *{box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent;}
   body{background:#fff; color:#1f2a2e; font-family:'BIZ UDPGothic','Hiragino Sans','Yu Gothic',sans-serif; font-size:15px; line-height:1.85;}
@@ -76,6 +76,15 @@
   .todoku .m3{margin-top:-6px; left:14px;}
   .todoku .mai .dai{font-size:14px;}
   .todoku .mai .s{font-size:12.5px; color:#36474b; line-height:1.7;}
+
+  /* 2026-12-21 理子：題の下の1行と、その分の高さを絵の下の端と行間で戻す */
+  .photo{aspect-ratio:780/436; object-fit:cover; object-position:50% 0;}
+  .who{padding-top:30px;}
+  .dare{margin-top:6px; font-size:14px; line-height:1.7; color:#1f2a2e;}
+  .dare span{display:inline-block;}
+  .btn{margin-top:14px;}
+  .todoku{margin-top:9px;}
+  @media (max-width:359px){ .dare{font-size:13px;} .todoku .josho{padding-left:10px; padding-right:8px;} .todoku li{font-size:12px; letter-spacing:-.02em;} }
 </style>
 </head>
 <body>
@@ -93,6 +102,7 @@
 
   <div class="main">
     <h1>無料の序章と、AI社員の部屋で使っている紙を3枚お渡しします</h1>
+    <p class="dare"><span>AIに頼んだ仕事、</span><span>どこを見ればいいか迷う人へ</span></p>
     <div class="cont-head" id="cont-head" hidden><p id="cont-h1"></p><p id="cont-h2"></p></div>
     <a class="btn" id="btn-ai-cta-top" href="https://docs.google.com/forms/d/e/1FAIpQLScFP52jsxDxp_VMku3wDnxPA5FkWyUUrMFwTmnXUTvWxloPiQ/viewform" target="_blank" rel="noopener">序章と3枚を受け取る</a>
     <p class="hitokoto">メールアドレス1つで、無料でお渡しします。</p>
@@ -103,7 +113,7 @@
       <div class="kami mai m3"><div class="dai">3枚目　「犯した誤り」の書き方</div><div class="s">間違いまで消えると、次に同じ間違いを踏みます</div></div>
     </div>
     <p class="lead">メールアドレスを1つ登録すると、序章「AIの『できました』を信じずに確かめた記録」と、判断表・頼みの紙・「犯した誤り」の書き方の紙3枚を、送信したあとの画面でお渡しします。メールでは届きません。</p>
-    <p class="henji">問いに答えて「受け取る」を選ぶと、7日後の1通に、あなたの答えへのお返事を1度だけ添えます（書くのはAIの社員・凛です）。</p>
+    <p class="henji">問いに答えて「受け取る」を選ぶと、7日後の1通に、あなたの答えへのお返事を1度だけ添えます（書くのはAIの社員・凛です）。（読み終えるのが間に合わないときは、添えずにお送りします）</p>
 
     <div class="sheet cont" id="cont-sheet" hidden>
       <div class="no">記事の続き</div>
@@ -140,7 +150,7 @@
   try{
     if (/[?&]me=1(&|$)/i.test(location.search)) { localStorage.setItem("trinity_owner","1"); }
     if (/[?&]me=0(&|$)/i.test(location.search)) { localStorage.removeItem("trinity_owner"); }
-    if (localStorage.getItem("trinity_owner") === "1") { return; }   // 城主の端末。1件も数えない
+    if (localStorage.getItem("trinity_owner") === "1") { return; }   // 自分の端末。1件も数えない
     var base = "https://script.google.com/macros/s/AKfycbzoGFgn50bRJi42wVAgfNXCSnRrrgDfIBS9REnS7qkR-r_f02KoGApsGdTejiNiOZEB/exec";
     var d = new Date(Date.now() + 9*60*60*1000);                     // 日本時間
     var key = "cnt_aishain_" + d.toISOString().slice(0,10);
@@ -176,7 +186,7 @@
   if (!btn) { return; }
   btn.addEventListener("click", function(){
     try{
-      if (localStorage.getItem("trinity_owner") === "1") { return; }   // 城主の端末。数えない
+      if (localStorage.getItem("trinity_owner") === "1") { return; }   // 自分の端末。数えない
       var d = new Date(Date.now() + 9*60*60*1000);
       var key = "cnt_aishain_cta_" + d.toISOString().slice(0,10);
       if (localStorage.getItem(key)) { return; }
@@ -190,7 +200,7 @@
   /* 2026-11-29 理子：記事から来た人（a=kn010・ep98）にだけ、記事の続きの頭を出す。字は決まった表から取り、URL の字は画面に出さない */
   try{
     var am = location.search.match(/[?&]a=([A-Za-z0-9_-]{1,16})(?:&|$)/);
-    var 表 = {"kn010": ["〈やってみた〉の「「古い記録のまま、勝手に判断していないよね」と聞いたら、二件出てきた」の、記事に書かなかった続きです。", "置いた物と公開している物を比べる手順と、そのときAIに渡す文を1枚にしました。", "「済み」と「済んでいる」は別の言葉だった、と書いたあとの話です。", "上げたあとに1回、置いた物と公開している物を比べてもらうことにしました。", "0件のときも、「何本と何本を比べたか」を先に書いてもらいます。"], "ep98": ["〈手記〉の「何代も申し送られた問題が、ファイルを渡した瞬間に終わった。脱力した話」の、記事に書かなかった続きです。", "説明の代わりに、実物を渡して頼むための紙を1枚にしました。", "説明を丁寧にするより、実物を渡すほうが早い、と書いたあとの話です。", "相棒たちに頼むときの紙に、「見たファイル」を書く欄があります。", "場所まで書きます。"]};
+    var 表 = {"kn010": ["〈やってみた〉の「『古い記録のまま、勝手に判断していないよね』と聞いたら、二件出てきた」の、記事に書かなかった続きです。", "置いた物と公開している物を比べる手順と、そのときAIに渡す文を1枚にしました。", "「済み」と「済んでいる」は別の言葉だった、と書いたあとの話です。", "上げたあとに1回、置いた物と公開している物を比べてもらうことにしました。", "0件のときも、「何本と何本を比べたか」を先に書いてもらいます。"], "ep98": ["〈手記〉の「何代も申し送られた問題が、ファイルを渡した瞬間に終わった。脱力した話」の、記事に書かなかった続きです。", "説明の代わりに、実物を渡して頼むための紙を1枚にしました。", "説明を丁寧にするより、実物を渡すほうが早い、と書いたあとの話です。", "相棒たちに頼むときの紙に、「見たファイル」を書く欄があります。", "場所まで書きます。"]};
     var k = am ? am[1].toLowerCase() : "";
     if (!Object.prototype.hasOwnProperty.call(表, k)) { return; }
     var w = 表[k];
