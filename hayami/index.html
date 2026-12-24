@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>三星鑑の早見｜これからの12か月を、1枚に</title>
+<meta name="description" content="生年月日を入れると、これからの12か月の向きが1枚の表で出ます。入れた日付はどこにも送りません。">
+<!--
+  三星鑑の早見（2026-12-23）
+  ・無料診断（apps/free）は「どんな人か」と「今年の流れ」。この頁は「これからの12か月、月ごとの向き」だけを出す
+  ・今年の数は無料診断の getPY と同じ数え方（暦の年＋生まれた月日）。月の数は、今年の数を1桁にして月を足し、1桁にする
+  ・生年月日は画面の中だけで使い、どこにも送らない。数える仕掛けは入れていない
+-->
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap');
+:root{
+  --paper:#f6efe1;--paper2:#fdfaf3;--panel:#fbf6ea;
+  --ink:#241c12;--ink2:#5d5141;--ink3:#8e7f66;
+  --gold:#9a7b2e;--gold2:#b8923a;--gold-soft:#cbab74;--line:#e4d9c0;--line2:#efe6d2;
+  --seal:#8a3b2e;--teal:#2f6157;
+  /* 影だけ無料診断と同じものを足した（free の :root にある --shadow をそのまま） */
+  --shadow:0 1px 3px rgba(90,70,30,.07),0 10px 30px -18px rgba(90,70,30,.22);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--paper);color:var(--ink);font-family:'Noto Serif JP',serif;font-size:16px;line-height:1.9;-webkit-font-smoothing:antialiased}
+body.locked{overflow:hidden}
+a{color:var(--gold)}
+.wrap{max-width:680px;margin:0 auto;padding:0 20px}
+
+/* 頭：ロゴと店の名だけ */
+.hdr{display:flex;align-items:center;gap:10px;padding:16px 0 0}
+.mark{width:30px;height:30px;border-radius:50%;border:1.5px solid var(--gold);color:var(--gold);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px}
+.shop{font-weight:700;letter-spacing:.12em;font-size:15px}
+.who{margin-left:auto;font-family:'Noto Sans JP',sans-serif;font-size:12px;color:var(--ink2)}
+
+/* 最初の1画面：題・誰が・入れる所・押す所1つ */
+.lead{padding:30px 0 6px}
+.lead h1{font-size:clamp(24px,6.4vw,32px);font-weight:700;line-height:1.5;letter-spacing:.02em}
+.lead p{margin-top:10px;font-size:15px;color:var(--ink2);line-height:1.85}
+.form{margin-top:22px;display:flex;flex-direction:column;gap:12px}
+.form label{font-family:'Noto Sans JP',sans-serif;font-size:13px;color:var(--ink2);font-weight:500}
+.date{width:100%;font:500 17px 'Noto Sans JP',sans-serif;color:var(--ink);background:var(--paper2);border:1px solid var(--line);border-radius:12px;padding:13px 14px}
+.date:focus{outline:none;border-color:var(--gold-soft);box-shadow:0 0 0 3px rgba(154,123,46,.14)}
+.go{font:700 16px 'Noto Sans JP',sans-serif;color:var(--paper2);background:var(--gold);border:0;border-radius:12px;padding:15px;cursor:pointer;letter-spacing:.06em}
+.go:disabled{opacity:.55;cursor:default}
+.go:focus-visible,.save:focus-visible,.close:focus-visible{outline:3px solid var(--gold-soft);outline-offset:2px}
+.note{font-family:'Noto Sans JP',sans-serif;font-size:12px;color:var(--ink2);line-height:1.7}
+.err{font-family:'Noto Sans JP',sans-serif;font-size:13px;color:var(--seal);min-height:1em}
+
+/* 結果：1枚の表 */
+#result{display:none;margin:30px 0 10px}
+#result.show{display:block}
+.sheet{background:var(--paper2);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:22px 18px 16px}
+.sheet-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;border-bottom:1px solid var(--line);padding-bottom:10px}
+.sheet-h b{font-size:18px}
+.sheet-h span{font-family:'Noto Sans JP',sans-serif;font-size:12px;color:var(--ink2);white-space:nowrap}
+.rows{list-style:none}
+.rows li{display:grid;grid-template-columns:3.6em 1.6em 1fr;gap:0 10px;align-items:baseline;padding:9px 2px;border-bottom:1px solid var(--line2)}
+.rows li:last-child{border-bottom:0}
+.m{font-family:'Noto Sans JP',sans-serif;font-size:13px;color:var(--ink2)}
+.m small{display:block;font-size:12px;color:var(--ink3);line-height:1.2}
+.n{font-family:'Noto Sans JP',sans-serif;font-weight:700;font-size:15px;color:var(--gold);text-align:center}
+.t b{font-size:15px}
+.t span{display:block;font-size:14px;color:var(--ink2);line-height:1.7}
+.rows li.now{background:var(--panel);border-radius:8px;border-bottom-color:transparent;outline:1px solid var(--gold-soft)}
+.rows li.now .m::after{content:"今月";display:block;font-size:12px;color:var(--seal);font-weight:700;line-height:1.3}
+.how{margin-top:12px;font-family:'Noto Sans JP',sans-serif;font-size:12px;color:var(--ink2);line-height:1.75}
+
+.after{margin:20px 0 40px;display:flex;flex-direction:column;gap:14px}
+.save{font:700 15px 'Noto Sans JP',sans-serif;color:var(--gold);background:var(--paper2);border:1.5px solid var(--gold);border-radius:12px;padding:13px;cursor:pointer}
+.after p{font-size:15px;color:var(--ink2);line-height:1.85}
+.after a{font-family:'Noto Sans JP',sans-serif;font-size:14px;font-weight:500}
+
+footer{padding:26px 0 34px;border-top:1px solid var(--line);font-family:'Noto Sans JP',sans-serif;font-size:12px;color:var(--ink3)}
+
+/* 画像の窓（背面ロック・Esc で閉じる・中でフォーカスを回す） */
+.veil{position:fixed;inset:0;background:rgba(36,28,18,.62);display:none;align-items:center;justify-content:center;padding:18px;z-index:10}
+.veil.show{display:flex}
+.box{background:var(--paper);border-radius:14px;max-width:440px;width:100%;max-height:92vh;overflow:auto;padding:16px}
+.box img{width:100%;height:auto;border-radius:8px;border:1px solid var(--line);display:block}
+.box p{font-family:'Noto Sans JP',sans-serif;font-size:13px;color:var(--ink2);margin:10px 0}
+.box .row{display:flex;gap:10px}
+.box .row a,.close{flex:1;text-align:center;font:700 14px 'Noto Sans JP',sans-serif;border-radius:10px;padding:11px;text-decoration:none;cursor:pointer}
+.box .row a{background:var(--gold);color:var(--paper2)}
+.close{background:var(--paper2);color:var(--ink2);border:1px solid var(--line)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hdr"><div class="mark">三</div><div class="shop">三星鑑</div><div class="who">作っている人　びわこ</div></header>
+
+  <section class="lead">
+    <h1>これからの12か月を、<br>1枚の表に。</h1>
+    <p>何月に始めて、何月に休むか。</p>
+    <form class="form" id="f" novalidate>
+      <label for="birth">生年月日</label>
+      <input class="date" type="date" id="birth" min="1900-01-01" required>
+      <div class="err" id="err" role="alert"></div>
+      <button class="go" id="go" type="submit">12か月を出す</button>
+      <p class="note">日付はこの画面の中だけで使い、送りません。</p>
+    </form>
+  </section>
+
+  <section id="result" aria-live="polite">
+    <div class="sheet" id="sheet">
+      <div class="sheet-h"><b id="range"></b><span id="bday"></span></div>
+      <ol class="rows" id="rows"></ol>
+      <p class="how">月の数は、その年の数（無料診断の「今年の流れ」と同じ数え方）に月を足して出しています。占いの当たり外れより、予定を決めるときの目安としてお使いください。</p>
+    </div>
+    <div class="after">
+      <button class="save" id="save" type="button">この表を画像にして保存する</button>
+      <p>月の向きではなく、あなたがどんな人かのほうは、無料診断で読めます。<br><a href="https://yotyann4649.github.io/apps/free/?a=hayami">無料診断へ →</a></p>
+    </div>
+  </section>
+
+  <footer>© 2026 三星鑑（さんせいかん）／作っている人：びわこ</footer>
+</div>
+
+<div class="veil" id="veil" role="dialog" aria-modal="true" aria-label="保存用の画像">
+  <div class="box">
+    <img id="pic" alt="これからの12か月の早見表">
+    <p>スマホは画像を長く押すと保存できます。パソコンは下の「保存」で。</p>
+    <div class="row"><a id="dl" download="三星鑑の早見.png">保存</a><button class="close" id="close" type="button">閉じる</button></div>
+  </div>
+</div>
+
+<script>
+// ── 数え方（無料診断 apps/free の reduce・getPY と同じ）──
+function reduce(n,master=true){
+  while(n>9){
+    if(master&&(n===11||n===22||n===33))return n;
+    n=[...String(n)].reduce((a,c)=>a+parseInt(c),0);
+  }
+  return n;
+}
+function yearNum(year,birth){            // 無料診断の getPY と同じ。年だけ引数にした
+  const bp=birth.split('-');
+  return reduce([...String(year),...String(bp[1]),...String(bp[2])].map(Number).reduce((a,b)=>a+b,0));
+}
+function monthNum(year,month,birth){     // 今年の数を1桁にして、月を足して1桁に
+  return reduce(reduce(yearNum(year,birth),false)+month,false);
+}
+
+// ── 月の向き（1〜9）。無料診断の「今年の流れ」の9つと同じ向きにそろえた ──
+const MONTH={
+  1:{w:'始める月',   d:'先送りしていたことに、最初の一手だけ打つ。'},
+  2:{w:'合わせる月', d:'返事を急がない。相手の話を最後まで聞いてから決める。'},
+  3:{w:'見せる月',   d:'書いたもの・作ったものを、身近な1人に見せる。'},
+  4:{w:'固める月',   d:'朝の決まりごとを1つ作る。机と書類を片づける。'},
+  5:{w:'動く月',     d:'行ったことのない道・店・集まりを1つ選んで行く。'},
+  6:{w:'人の月',     d:'家族や近い人に時間を回す。約束を1つ果たす。'},
+  7:{w:'静かな月',   d:'予定を1つ減らす。1冊を最後まで読む。'},
+  8:{w:'実る月',     d:'お金と数字を見直す。言いにくい頼みも、この月に。'},
+  9:{w:'しまう月',   d:'使わない物、続かない約束を1つ手放す。'}
+};
+
+// ── 12か月を組む（開いた月から）──
+let rowsData=[], rangeText='';
+function build(birth){
+  const now=new Date(), y0=now.getFullYear(), m0=now.getMonth()+1;
+  rowsData=[];
+  for(let i=0;i<12;i++){
+    const t=m0-1+i, y=y0+Math.floor(t/12), m=t%12+1;
+    const n=monthNum(y,m,birth);
+    rowsData.push({y,m,n,now:i===0,first:i===0||m===1});
+  }
+  const last=rowsData[11];
+  rangeText=`${y0}年${m0}月 〜 ${last.y}年${last.m}月`;
+  document.getElementById('range').textContent=rangeText;
+  const b=birth.split('-');
+  document.getElementById('bday').textContent=`${Number(b[1])}月${Number(b[2])}日生まれ`;
+  const ol=document.getElementById('rows');
+  ol.innerHTML='';
+  rowsData.forEach(r=>{
+    const li=document.createElement('li');
+    if(r.now)li.className='now';
+    const k=MONTH[r.n];
+    li.innerHTML=`<div class="m">${r.m}月${r.first?`<small>${r.y}年</small>`:''}</div><div class="n">${r.n}</div><div class="t"><b></b><span></span></div>`;
+    li.querySelector('b').textContent=k.w;
+    li.querySelector('span').textContent=k.d;
+    ol.appendChild(li);
+  });
+}
+
+// ── 入れる・押す（二重押しを止める。入れ間違いは責めずに言い直す）──
+const f=document.getElementById('f'), go=document.getElementById('go'), err=document.getElementById('err');
+f.addEventListener('submit',e=>{
+  e.preventDefault();
+  if(go.disabled)return;
+  const v=document.getElementById('birth').value;
+  const ok=/^\d{4}-\d{2}-\d{2}$/.test(v)&&v>='1900-01-01'&&new Date(v)<=new Date();
+  if(!ok){err.textContent=v?'今日より前の日付を入れてください。':'生年月日を入れると、表が出ます。';return;}
+  err.textContent='';
+  go.disabled=true;
+  build(v);
+  const r=document.getElementById('result');
+  r.classList.add('show');
+  r.scrollIntoView({behavior:'smooth',block:'start'});
+  setTimeout(()=>{go.disabled=false;},600);
+});
+
+// ── 画像にする（画面の中で描く。どこにも送らない）──
+async function draw(){
+  const W=1080, pad=72, rowH=128, top=300, H=top+rowH*12+190;
+  const c=document.createElement('canvas'); c.width=W; c.height=H;
+  const x=c.getContext('2d');
+  const css=getComputedStyle(document.documentElement), v=k=>css.getPropertyValue(k).trim();
+  try{await Promise.all(['700 40px "Noto Serif JP"','400 30px "Noto Serif JP"','700 30px "Noto Sans JP"','400 26px "Noto Sans JP"'].map(s=>document.fonts.load(s)));}catch(e){}
+  const serif='"Noto Serif JP",serif', sans='"Noto Sans JP",sans-serif';
+  // 幅に収まらない字は、字を小さくして収める（端で切らない）
+  const fit=(t,px,fam,fx,fy,max)=>{let z=px;do{x.font=`400 ${z}px ${fam}`;}while(x.measureText(t).width>max&&--z>18);x.fillText(t,fx,fy);};
+  x.fillStyle=v('--paper'); x.fillRect(0,0,W,H);
+  x.strokeStyle=v('--gold-soft'); x.lineWidth=2; x.strokeRect(36,36,W-72,H-72);
+  x.fillStyle=v('--gold'); x.font=`700 30px ${serif}`; x.fillText('三星鑑の早見',pad,120);
+  x.fillStyle=v('--ink'); x.font=`700 52px ${serif}`; x.fillText(rangeText,pad,196);
+  x.fillStyle=v('--ink2'); x.font=`400 28px ${sans}`; x.fillText(document.getElementById('bday').textContent,pad,246);
+  rowsData.forEach((r,i)=>{
+    const y=top+i*rowH;
+    if(r.now){x.fillStyle=v('--panel');x.fillRect(pad-16,y,W-2*pad+32,rowH);x.strokeStyle=v('--gold-soft');x.strokeRect(pad-16,y,W-2*pad+32,rowH);}
+    else if(i>0){x.strokeStyle=v('--line2');x.beginPath();x.moveTo(pad,y);x.lineTo(W-pad,y);x.stroke();}
+    const k=MONTH[r.n];
+    x.fillStyle=v('--ink2'); x.font=`400 30px ${sans}`; x.fillText(`${r.m}月`,pad,y+56);
+    if(r.first){x.fillStyle=v('--ink3');x.font=`400 22px ${sans}`;x.fillText(`${r.y}年`,pad,y+90);}
+    x.fillStyle=v('--gold'); x.font=`700 36px ${sans}`; x.fillText(String(r.n),pad+120,y+58);
+    x.fillStyle=v('--ink'); x.font=`700 34px ${serif}`; x.fillText(k.w,pad+180,y+54);
+    x.fillStyle=v('--ink2'); fit(k.d,29,serif,pad+180,y+102,W-pad-(pad+180));
+  });
+  x.fillStyle=v('--ink3'); x.font=`400 22px ${sans}`;
+  x.fillText('月の数は、その年の数に月を足して出しています。予定を決めるときの目安に。',pad,H-110);
+  x.fillText('三星鑑（さんせいかん）／作っている人：びわこ',pad,H-72);
+  return c.toDataURL('image/png');
+}
+
+const veil=document.getElementById('veil'), closeBtn=document.getElementById('close'), saveBtn=document.getElementById('save');
+let back=null;
+saveBtn.addEventListener('click',async()=>{
+  if(saveBtn.disabled||!rowsData.length)return;
+  saveBtn.disabled=true; const label=saveBtn.textContent; saveBtn.textContent='画像を作っています…';
+  try{
+    const url=await draw();
+    document.getElementById('pic').src=url;
+    document.getElementById('dl').href=url;
+    back=document.activeElement;
+    veil.classList.add('show'); document.body.classList.add('locked');
+    closeBtn.focus();
+  }finally{saveBtn.disabled=false; saveBtn.textContent=label;}
+});
+function shut(){veil.classList.remove('show');document.body.classList.remove('locked');if(back)back.focus();}
+closeBtn.addEventListener('click',shut);
+veil.addEventListener('click',e=>{if(e.target===veil)shut();});
+document.addEventListener('keydown',e=>{
+  if(!veil.classList.contains('show'))return;
+  if(e.key==='Escape'){shut();return;}
+  if(e.key==='Tab'){                       // 窓の中でフォーカスを回す
+    const items=[document.getElementById('dl'),closeBtn], i=items.indexOf(document.activeElement);
+    e.preventDefault(); items[(i+(e.shiftKey?-1:1)+items.length)%items.length].focus();
+  }
+});
+</script>
+</body>
+</html>
