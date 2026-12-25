@@ -79,7 +79,7 @@ header{position:sticky;top:0;z-index:50;background:rgba(246,239,225,.9);backdrop
 .id-card{background:linear-gradient(160deg,#fdfaf2,#f0e6cf);border:1px solid var(--gold-soft);border-radius:18px;padding:34px 28px;text-align:center;margin:24px 0 18px;position:relative;overflow:hidden}
 .id-card::before{content:"";position:absolute;inset:9px;border:1px solid var(--line);border-radius:12px;pointer-events:none}
 .id-eyebrow{font-size:11px;letter-spacing:.28em;color:var(--gold);font-weight:600;margin-bottom:14px}
-.id-title{font-family:'Noto Serif JP',serif;font-size:27px;font-weight:700;color:var(--ink);letter-spacing:.03em;line-height:1.4;margin-bottom:8px}
+.id-title{font-family:'Noto Serif JP',serif;font-size:clamp(22px,7vw,27px);font-weight:700;color:var(--ink);letter-spacing:.03em;line-height:1.4;margin-bottom:8px}
 .id-sub{font-size:13px;color:var(--ink2);margin-bottom:18px}
 .id-cusp{font-size:12px;color:var(--ink2);line-height:1.8;max-width:420px;margin:-8px auto 18px;text-align:left}
 .id-badges{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:18px}
@@ -105,7 +105,7 @@ header{position:sticky;top:0;z-index:50;background:rgba(246,239,225,.9);backdrop
 .s-card-header{display:flex;align-items:center;gap:13px;margin-bottom:13px}
 .s-card-icon{width:42px;height:42px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:21px;background:#fff;border:1px solid var(--line);flex-shrink:0}
 .s-card-label{font-size:10px;letter-spacing:.12em;color:var(--ink3);font-weight:700}
-.s-card-num{font-family:'Noto Serif JP',serif;font-size:18px;font-weight:700;color:var(--gold);line-height:1.2}
+.s-card-num{font-family:'Noto Serif JP',serif;font-size:18px;font-weight:700;color:var(--gold);line-height:1.2;white-space:nowrap}
 .s-card-kw{font-family:'Noto Serif JP',serif;font-size:16px;font-weight:700;color:var(--ink)}
 .s-card-body{font-size:13.5px;color:var(--ink);line-height:1.95}
 .s-card-desc{color:var(--ink2);margin-bottom:8px}
@@ -194,7 +194,7 @@ footer{text-align:center;padding:36px 22px;margin-top:40px;border-top:1px solid 
     <input type="date" id="inp-birth" class="date-input">
 
     <button class="run-btn" id="btn-run" onclick="runAnalysis()">✦ わたしの性格分析を見る</button>
-    <p class="ic-note">入力した情報はサーバーに送信されません。ブラウザ内のみで動作します。</p>
+    <p class="ic-note">生年月日は、どこにも送られません。結果はこの画面の中だけで計算します。</p>
 
     <!-- 日柱上書き（ボタンの下へ・閉じておく。中身と id は前のまま） -->
     <details class="po-details">
