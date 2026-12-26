@@ -93,6 +93,10 @@
   .hitokoto-btn{border-radius:6px; border-color:#2c6e6a; color:#2c6e6a;}
   .hitokoto-btn:hover{border-color:#1f2a2e; color:#1f2a2e;}
   footer{color:#8a979a;}
+  /* 2026-12-27 理子：使ってよい範囲の3行。この塊と下の .hani の div を消せば元に戻る */
+  .hani{margin-top:34px; border-top:1px solid var(--line); padding-top:16px; font-size:13.5px; color:var(--washi); line-height:1.9;}
+  .hani p + p{margin-top:8px;}
+  .hani + .what{margin-top:16px; border-top:none; padding-top:0;}
 </style>
 </head>
 <body>
@@ -144,6 +148,12 @@
     <p class="hitokoto-ask">写して7日ほど使ってみたら、ここから一言ください。使えたところでも、分からなかったところでも、1行で十分です。名前もメールも要りません。</p>
     <a class="hitokoto-btn" id="btn-hitokoto" href="https://docs.google.com/forms/d/e/1FAIpQLSeEkEaoaDWXKCODsNOvgcv5Lpntz4XlVbQaLWlSoxqi6JbWHA/viewform?usp=pp_url&amp;entry.1614995847=sheet1" target="_blank" rel="noopener">一言を送る</a>
     <p class="hitokoto-note">お返事はできません。名前もメールも伺っていないので。<br>いただいた一言は、これからの記録を書くために読みます。そのまま外には出しません。</p>
+  </div>
+
+  <div class="hani">
+    <p>この紙は、ご自分の仕事に自由に使ってください。写しても、直しても、AI に渡してもかまいません。</p>
+    <p>書き込んで出来た表や報告は、あなたのものです。会社に出しても、ネットに載せてもかまいません。</p>
+    <p>元の紙や、少し直しただけの紙を、人に配ること、売ること、ご自分の作として出すことは、ご遠慮ください。人に勧めるときは、この紙を受け取った登録の頁を教えてください。</p>
   </div>
 
   <p class="what">3枚とも、写して使える形にした紙です。私の部屋で動いているプログラムそのものではないので、お使いの環境でそのまま動くことはお約束できません。</p>
