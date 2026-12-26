@@ -351,26 +351,36 @@ function compute(){
     for(var i=0;i<rows.length;i++){ if(rows[i].age===a) return rows[i].total; }
     return rows[rows.length-1].total;
   }
+  function idecoAt(a){
+    for(var i=0;i<rows.length;i++){ if(rows[i].age===a) return rows[i].ideco; }
+    return rows[rows.length-1].ideco;
+  }
+  // 貯えが何年もつか。iDeCo は原則60歳まで引き出せないので、60歳に届くまでは入れずに数え、届いたら足す
+  function lasts(a, total, ideco, burn){
+    var free=total-ideco, open=a>=60 || (burn>0 && a+free/burn>=60);
+    var used=open ? total : free;
+    return {used:used, open:open, years: burn>0 ? Math.max(0, used/burn) : 999};
+  }
   // 指定年齢で独立した場合の耐久年数（2パターン）
   function survivalYears(a){
-    var assets=assetsAtAge(a);
-    var burnFull=expenseYearTotal;                         // 収入ゼロ：支出まるごと取り崩し
+    var assets=assetsAtAge(a), ideco=idecoAt(a);
     var burnPart=Math.max(0, expenseYearTotal-pensionYear);// 年金等のみ残す：差額だけ取り崩し
     return {
-      assets:assets,
-      full: burnFull>0 ? assets/burnFull : 999,
-      part: burnPart>0 ? assets/burnPart : 999,
+      assets:assets, ideco:ideco,
+      full: lasts(a,assets,ideco,expenseYearTotal),        // 収入ゼロ：支出まるごと取り崩し
+      part: lasts(a,assets,ideco,burnPart),
       partInfinite: burnPart<=0   // 年金等だけで支出を賄える＝無限
     };
   }
   // 「N年耐える」のに必要な独立年齢（収入ゼロ基準）を逆算
   function ageToSurvive(years){
-    var need=expenseYearTotal*years;
-    for(var i=0;i<rows.length;i++){ if(rows[i].total>=need) return rows[i].age; }
+    for(var i=0;i<rows.length;i++){
+      if(lasts(rows[i].age,rows[i].total,rows[i].ideco,expenseYearTotal).years>=years) return rows[i].age;
+    }
     return null;
   }
 
-  return {incomeTotal:incomeTotal, baseExpense:baseExpense, investMonthly:investMonthly,
+  return {lasts:lasts, incomeTotal:incomeTotal, baseExpense:baseExpense, investMonthly:investMonthly,
     totalNow:totalNow, specialYearTotal:specialYearTotal, expenseYearTotal:expenseYearTotal,
     specialIncomeYearTotal:specialIncomeYearTotal, incomeYearTotal:incomeYearTotal, incomeMonthAvg:incomeMonthAvg,
     expenseMonthAvg:expenseMonthAvg, monthlyBalanceAvg:monthlyBalanceAvg,
@@ -521,6 +531,10 @@ function render(){
   // パネル
   document.getElementById('panel').innerHTML = renderPanel(c);
 
+  // 開いている札が横に隠れないように寄せる
+  var nv=document.getElementById('nav'), on=nv.querySelector('.active');
+  if(on){ var nr=nv.getBoundingClientRect(), or=on.getBoundingClientRect(); nv.scrollLeft+=or.left-nr.left-(nr.width-or.width)/2; }
+
   bindEvents(c);
   saveState();
 }
@@ -667,7 +681,8 @@ function renderPanel(c){
     var expY=c.expenseYearTotal;
     var nowAssets=c.totalNow;
     var nowRate=c.needFI>0?Math.min(100, nowAssets/c.needFI*100):0;
-    var nowYears=expY>0?nowAssets/expY:0;
+    var now=c.lasts(p.currentAge,nowAssets,p.initIdeco,expY);
+    var nowYears=expY>0?now.years:0;
     h+='<div style="height:24px"></div>';
     h+=sectitle("無収入で生存可能か","働かずに暮らせる水準",T.kinLite);
 
@@ -693,11 +708,11 @@ function renderPanel(c){
     h+='<div style="height:20px"></div>';
     h+='<div style="font-size:11px; color:'+T.washiSub+'; margin:0 0 8px; line-height:1.7">② いま無収入になり、運用せず貯えを取り崩した場合。</div>';
     h+='<div style="background:'+T.sumi+'; border:1px solid '+T.ai+'44; border-radius:10px; padding:16px; text-align:center">'+
-      '<div style="font-size:11px; color:'+T.washiSub+'">いまの総資産で暮らせる年数</div>';
+      '<div style="font-size:11px; color:'+T.washiSub+'">いまの貯えで暮らせる年数</div>';
     if(expY>0){
-      var yi=Math.floor(nowYears), mo=Math.round((nowYears-yi)*12);
+      var tn=Math.round(nowYears*12), yi=Math.floor(tn/12), mo=tn%12;
       h+='<div style="font-size:26px; font-weight:700; color:'+T.ai+'; font-family:serif; margin:4px 0">約 '+yi+'<span style="font-size:13px; color:'+T.washi+'"> 年</span>'+(mo>0?' '+mo+'<span style="font-size:13px; color:'+T.washi+'">ヶ月</span>':'')+'</div>'+
-        '<div style="font-size:10px; color:'+T.washiSub+'">総資産 '+fmt(nowAssets)+' ÷ 年間支出 '+fmt(expY)+'</div>';
+        '<div style="font-size:10px; color:'+T.washiSub+'">'+(now.open||p.initIdeco<=0?'総資産 ':'iDeCo を除く貯え ')+fmt(now.used)+' ÷ 年間支出 '+fmt(expY)+'</div>';
     } else {
       h+='<div style="font-size:16px; color:'+T.washiSub+'; margin:6px 0">支出を入力してください</div>';
     }
@@ -736,17 +751,21 @@ function renderPanel(c){
     h+=ledgerRow("🚀","独立する年齢",ia,"indepAge","age",T.kinLite,1);
     h+='<div style="background:'+T.sumi+'; border:1px solid '+T.line+'; border-radius:10px; padding:14px; text-align:center; margin:10px 0 4px">'+
       '<div style="font-size:11px; color:'+T.washiSub+'">その時（'+ia+'歳・いまから'+fromNow+'年後）の貯え</div>'+
-      '<div style="font-size:24px; font-weight:700; color:'+T.kinLite+'; font-family:serif; margin:2px 0">'+Math.round(assets).toLocaleString()+'<span style="font-size:13px; color:'+T.washi+'"> 万円</span></div></div>';
+      '<div style="font-size:24px; font-weight:700; color:'+T.kinLite+'; font-family:serif; margin:2px 0">'+Math.round(assets).toLocaleString()+'<span style="font-size:13px; color:'+T.washi+'"> 万円</span></div>'+
+      (sv.ideco>0&&ia<60?'<div style="font-size:12px; color:'+T.washi+'; line-height:1.7">うち '+sv.ideco.toLocaleString()+'万円は iDeCo（原則60歳から）です。<br>'+
+        (sv.full.open?'60歳まで貯えがもつので、足して数えています。':(sv.part.open&&!sv.partInfinite)?'①には入れず、②では60歳から足しています。':'60歳より前に使う分なので、<br>下の年数に入れていません。')+'</div>':'')+'</div>';
+
+    function usedLabel(x){ return (x.open||sv.ideco<=0?'貯え':'iDeCo を除く貯え')+Math.round(x.used).toLocaleString()+'万'; }
 
     // パターン①完全ゼロ
     h+='<div style="height:18px"></div>';
     h+='<div class="sectitle" style="border-bottom:1px solid '+T.beni+'44"><div><span class="l" style="color:'+T.beni+'">① 収入ゼロで耐える</span><span class="s">最も厳しい想定</span></div></div>';
     h+='<div style="font-size:11px; color:'+T.washiSub+'; margin:8px 0; line-height:1.7">事業の収入も年金も一切なし。貯えだけで暮らす場合。</div>';
-    var yf=Math.floor(sv.full), mf=Math.round((sv.full-yf)*12);
+    var tf=Math.round(sv.full.years*12), yf=Math.floor(tf/12), mf=tf%12;
     h+='<div style="background:'+T.sumi+'; border:1px solid '+T.beni+'55; border-radius:10px; padding:16px; text-align:center">'+
       '<div style="font-size:11px; color:'+T.washiSub+'">無収入でもちこたえられる年数</div>'+
       '<div style="font-size:30px; font-weight:700; color:'+T.beni+'; font-family:serif; margin:4px 0">約 '+yf+'<span style="font-size:14px; color:'+T.washi+'"> 年</span>'+(mf>0?' '+mf+'<span style="font-size:14px; color:'+T.washi+'">ヶ月</span>':'')+'</div>'+
-      '<div style="font-size:10px; color:'+T.washiSub+'">貯え'+Math.round(assets).toLocaleString()+'万 ÷ 年間支出'+fmt(c.expenseYearTotal)+'</div></div>';
+      '<div style="font-size:10px; color:'+T.washiSub+'">'+usedLabel(sv.full)+' ÷ 年間支出'+fmt(c.expenseYearTotal)+'</div></div>';
 
     // パターン②年金・副収入を残す
     h+='<div style="height:20px"></div>';
@@ -756,10 +775,10 @@ function renderPanel(c){
     if(sv.partInfinite){
       h+='<div style="font-size:13px; color:'+T.matsu+'; font-weight:700; line-height:1.7">✦ 年金・副収入で支出をまかなえる計算です。<br>いまの数のままなら、取り崩しは要りません。</div>';
     } else {
-      var yp=Math.floor(sv.part), mp=Math.round((sv.part-yp)*12);
+      var tp=Math.round(sv.part.years*12), yp=Math.floor(tp/12), mp=tp%12;
       h+='<div style="font-size:11px; color:'+T.washiSub+'">もちこたえられる年数</div>'+
         '<div style="font-size:30px; font-weight:700; color:'+T.matsu+'; font-family:serif; margin:4px 0">約 '+yp+'<span style="font-size:14px; color:'+T.washi+'"> 年</span>'+(mp>0?' '+mp+'<span style="font-size:14px; color:'+T.washi+'">ヶ月</span>':'')+'</div>'+
-        '<div style="font-size:10px; color:'+T.washiSub+'">貯え'+Math.round(assets).toLocaleString()+'万 ÷ 差額'+fmt(Math.max(0,c.expenseYearTotal-c.pensionYear))+'/年</div>';
+        '<div style="font-size:10px; color:'+T.washiSub+'">'+usedLabel(sv.part)+' ÷ 差額'+fmt(Math.max(0,c.expenseYearTotal-c.pensionYear))+'/年</div>';
     }
     h+='</div>';
 
@@ -780,7 +799,7 @@ function renderPanel(c){
     h+=lozenge("5年",age5,T.kin);
     h+='</div>';
 
-    h+='<div style="margin-top:16px; font-size:10px; color:'+T.washiSub+'; text-align:center; line-height:1.7">※ 概算です。事業が軌道に乗るまでの生活費の目安として。<br>インフレ・税・相場変動・独立後の初期費用は含みません。</div>';
+    h+='<div style="margin-top:16px; font-size:10px; color:'+T.washiSub+'; text-align:center; line-height:1.7">※ 概算です。事業が軌道に乗るまでの生活費の目安として。<br>インフレ・税・相場変動・独立後の初期費用は含みません。'+(p.initIdeco>0||p.iDecoMonthly>0?'<br>iDeCo は、加入が10年に満たないと60歳より後になります。':'')+'</div>';
     return h;
   }
   return "";
