@@ -6,6 +6,17 @@
 <title>生年月日で見る、これからの12か月｜三星鑑の早見</title>
 <meta name="description" content="生年月日を入れると、今月から12か月の向きが1枚の表で出ます。入れた日付はどこにも送りません。">
 <link rel="canonical" href="https://sankagami.com/apps/hayami/">
+<!-- LINE などで送ったときの札。絵は LP の公開中のものを使う（この頁だけの絵はまだ無い） -->
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://sankagami.com/apps/hayami/">
+<meta property="og:site_name" content="三星鑑">
+<meta property="og:title" content="これからの12か月を、1枚の表に。｜三星鑑の早見">
+<meta property="og:description" content="何月に始めて、何月に休むか。生年月日を入れると、今月から12か月の向きが1枚の表で出ます。入れた日付はどこにも送りません。">
+<meta property="og:image" content="https://sankagami.com/apps/homepage/ogp.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="三星鑑　あなたという人を、生まれた日から読み解く。">
+<meta name="twitter:card" content="summary_large_image">
 <!--
   三星鑑の早見（2026-12-23）
   ・無料診断（apps/free）は「どんな人か」と「今年の流れ」。この頁は「これからの12か月、月ごとの向き」だけを出す
@@ -220,13 +231,16 @@ function build(birth){
 }
 
 // ── 入れる・押す（二重押しを止める。入れ間違いは責めずに言い直す）──
+// 選べるのは今日まで（端末の暦の今日。直に打たれた先の日付は、押したときに止める）
+const today=()=>{const d=new Date(),z=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}`;};
+document.getElementById('birth').max=today();
 const f=document.getElementById('f'), go=document.getElementById('go'), err=document.getElementById('err');
 f.addEventListener('submit',e=>{
   e.preventDefault();
   if(go.disabled)return;
   const v=document.getElementById('birth').value;
-  const ok=/^\d{4}-\d{2}-\d{2}$/.test(v)&&v>='1900-01-01'&&new Date(v)<=new Date();
-  if(!ok){err.textContent=v?'今日より前の日付を入れてください。':'生年月日を入れると、表が出ます。';return;}
+  const ok=/^\d{4}-\d{2}-\d{2}$/.test(v)&&v>='1900-01-01'&&v<=today();
+  if(!ok){err.textContent=!v?'生年月日を入れると、表が出ます。':v>today()?'今日までの日付を入れてください。':'1900年からの日付を入れてください。';return;}
   err.textContent='';
   go.disabled=true;
   build(v);
