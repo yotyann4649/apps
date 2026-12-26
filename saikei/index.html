@@ -259,6 +259,9 @@ function render(){
   }).join('');
 
   document.getElementById('panel').innerHTML=renderPanel(incY,expY,balY,rate);
+  // 開いている札が横に隠れないように寄せる
+  var nv=document.getElementById('nav'), on=nv.querySelector('.active');
+  if(on){ var nr=nv.getBoundingClientRect(), or=on.getBoundingClientRect(); nv.scrollLeft+=or.left-nr.left-(nr.width-or.width)/2; }
   bindEvents();
   saveState();
 }
@@ -348,7 +351,7 @@ function renderPanel(incY,expY,balY,rate){
     var needFI=expY*25;            // 4%ルール：年間支出×25＝永続に必要な資産
     var fiRate=needFI>0?Math.min(100, assets/needFI*100):0;
     var years=expY>0?assets/expY:0; // 取り崩し：手持ち÷年間支出＝何年もつ
-    var monthsExtra=Math.round((years-Math.floor(years))*12);
+    var tm=Math.round(years*12), monthsExtra=tm%12;
 
     var h='<div style="font-size:11px; color:'+T.washiSub+'; text-align:center; margin-bottom:14px; line-height:1.7">いま無収入になったとして、<br>貯えだけでどこまで暮らせるかを試算します。</div>';
 
@@ -374,7 +377,7 @@ function renderPanel(incY,expY,balY,rate){
     } else if(fiRate>=100){
       h+='<div style="font-size:13px; color:'+T.kinLite+'; text-align:center; padding:8px; font-weight:700">✦ 目安に届きました。年4%の運用益で、年間の支出をまかなえる計算です。</div>';
     } else {
-      h+='<div style="font-size:12px; color:'+T.washi+'; text-align:center; padding:6px; line-height:1.7">あと <b style="color:'+T.kinLite+'">'+f1(needFI-assets)+'万円</b> 貯えれば、運用益だけで暮らせる計算です。</div>';
+      h+='<div style="font-size:12px; color:'+T.washi+'; text-align:center; padding:6px; line-height:1.7">運用益が年4%で続いた場合の<br>目安まで、あと <b style="color:'+T.kinLite+'">'+f1(needFI-assets)+'万円</b> です。</div>';
     }
 
     // ② 取り崩し（何年もつ）
@@ -386,7 +389,7 @@ function renderPanel(incY,expY,balY,rate){
     if(expY<=0){
       h+='<div style="font-size:18px; color:'+T.washiSub+'; margin:6px 0">支出を入力してください</div>';
     } else {
-      h+='<div style="font-size:26px; font-weight:700; color:'+T.ai+'; font-family:serif; margin:4px 0">約 '+Math.floor(years)+'<span style="font-size:13px; color:'+T.washi+'"> 年</span>'+(monthsExtra>0?' '+monthsExtra+'<span style="font-size:13px; color:'+T.washi+'">ヶ月</span>':'')+'</div>'+
+      h+='<div style="font-size:26px; font-weight:700; color:'+T.ai+'; font-family:serif; margin:4px 0">約 '+Math.floor(tm/12)+'<span style="font-size:13px; color:'+T.washi+'"> 年</span>'+(monthsExtra>0?' '+monthsExtra+'<span style="font-size:13px; color:'+T.washi+'">ヶ月</span>':'')+'</div>'+
         '<div style="font-size:10px; color:'+T.washiSub+'">貯え '+f1(assets)+'万 ÷ 年間支出 '+f1(expY)+'万</div>';
     }
     h+='</div>';
