@@ -3,13 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>三星鑑の早見｜これからの12か月を、1枚に</title>
-<meta name="description" content="生年月日を入れると、これからの12か月の向きが1枚の表で出ます。入れた日付はどこにも送りません。">
+<title>生年月日で見る、これからの12か月｜三星鑑の早見</title>
+<meta name="description" content="生年月日を入れると、今月から12か月の向きが1枚の表で出ます。入れた日付はどこにも送りません。">
+<link rel="canonical" href="https://sankagami.com/apps/hayami/">
 <!--
   三星鑑の早見（2026-12-23）
   ・無料診断（apps/free）は「どんな人か」と「今年の流れ」。この頁は「これからの12か月、月ごとの向き」だけを出す
   ・今年の数は無料診断の getPY と同じ数え方（暦の年＋生まれた月日）。月の数は、今年の数を1桁にして月を足し、1桁にする
-  ・生年月日は画面の中だけで使い、どこにも送らない。数える仕掛けは入れていない
+  ・生年月日は画面の中だけで使い、どこにも送らない。送るのは、開いた・表を出した・画像にした の件数と、来た元だけ
 -->
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap');
@@ -45,7 +46,14 @@ a{color:var(--gold)}
 .go:disabled{opacity:.55;cursor:default}
 .go:focus-visible,.save:focus-visible,.close:focus-visible{outline:3px solid var(--gold-soft);outline-offset:2px}
 .note{font-family:'Noto Sans JP',sans-serif;font-size:12px;color:var(--ink2);line-height:1.7}
+.kazu{margin-top:12px}
 .err{font-family:'Noto Sans JP',sans-serif;font-size:13px;color:var(--seal);min-height:1em}
+
+/* 見本3行：押す前だけ見せて、結果が出たら消す */
+.mihon{margin-top:14px}
+.mihon .cap{font-family:'Noto Sans JP',sans-serif;font-size:12px;color:var(--ink2)}
+.mihon .rows li{padding:6px 2px}
+.mihon .t span{line-height:1.5}
 
 /* 結果：1枚の表 */
 #result{display:none;margin:30px 0 10px}
@@ -101,6 +109,15 @@ footer{padding:26px 0 34px;border-top:1px solid var(--line);font-family:'Noto Sa
       <button class="go" id="go" type="submit">12か月を出す</button>
       <p class="note">日付はこの画面の中だけで使い、送りません。</p>
     </form>
+    <div class="mihon" id="mihon">
+      <p class="cap">見本（ある誕生日の3か月ぶん）</p>
+      <ol class="rows">
+        <li><div class="m">1月</div><div class="n">4</div><div class="t"><b>固める月</b><span>朝の決まりごとを1つ作る。机と書類を片づける。</span></div></li>
+        <li><div class="m">2月</div><div class="n">5</div><div class="t"><b>動く月</b><span>行ったことのない道・店・集まりを1つ選んで行く。</span></div></li>
+        <li><div class="m">3月</div><div class="n">6</div><div class="t"><b>人の月</b><span>家族や近い人に時間を回す。約束を1つ果たす。</span></div></li>
+      </ol>
+    </div>
+    <p class="note kazu">頁を見直すために、開かれた数、ボタンが押された数、どこから来られたか（note など）を数えています。Google 社の表に件数だけを足します。</p>
   </section>
 
   <section id="result" aria-live="polite">
@@ -126,6 +143,24 @@ footer{padding:26px 0 34px;border-top:1px solid var(--line);font-family:'Noto Sa
   </div>
 </div>
 
+<script>
+// 開いた人の数（1つの端末につき1日1回）。送るのは面の名と来た元（?src= の値）だけで、欄に入れた字は送らない
+//   運用者の端末は数えない（?me=1 で開くと以後数えない／?me=0 で取り消し）
+function 数える(面){
+  try{
+    if (/[?&]me=1(&|$)/i.test(location.search)) localStorage.setItem("trinity_owner","1");
+    if (/[?&]me=0(&|$)/i.test(location.search)) localStorage.removeItem("trinity_owner");
+    if (localStorage.getItem("trinity_owner") === "1") return;
+    var key = "cnt_" + 面 + "_" + new Date(Date.now() + 9*60*60*1000).toISOString().slice(0,10);   // 日本時間の日付
+    if (localStorage.getItem(key)) return;
+    localStorage.setItem(key, "1");
+    var m = location.search.match(/[?&]src=([A-Za-z0-9_-]{1,16})(?:&|$)/);
+    var 元 = m ? m[1] : (/^https?:\/\/([a-z0-9-]+\.)?note\.com/i.test(document.referrer || "") ? "noteref" : "none");
+    new Image().src = "https://script.google.com/macros/s/AKfycbzoGFgn50bRJi42wVAgfNXCSnRrrgDfIBS9REnS7qkR-r_f02KoGApsGdTejiNiOZEB/exec?p=art&f=" + 面 + "&a=" + 元 + "&t=" + Date.now();
+  }catch(e){}
+}
+数える("hayami");
+</script>
 <script>
 // ── 数え方（無料診断 apps/free の reduce・getPY と同じ）──
 function reduce(n,master=true){
@@ -197,6 +232,8 @@ f.addEventListener('submit',e=>{
   build(v);
   const r=document.getElementById('result');
   r.classList.add('show');
+  document.getElementById('mihon').hidden=true;
+  数える('hayami_run');
   r.scrollIntoView({behavior:'smooth',block:'start'});
   setTimeout(()=>{go.disabled=false;},600);
 });
@@ -244,6 +281,7 @@ saveBtn.addEventListener('click',async()=>{
     document.getElementById('dl').href=url;
     back=document.activeElement;
     veil.classList.add('show'); document.body.classList.add('locked');
+    数える('hayami_save');
     closeBtn.focus();
   }finally{saveBtn.disabled=false; saveBtn.textContent=label;}
 });
