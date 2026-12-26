@@ -120,6 +120,7 @@ section{scroll-margin-top:88px}
 .diag-row input:focus{outline:none;border-color:var(--gold-soft)}
 .diag-go{font-family:'Zen Kaku Gothic New',sans-serif;font-size:15px;font-weight:700;color:var(--paper);background:var(--ink);border:none;padding:14px 26px;border-radius:2px;cursor:pointer;transition:.22s}
 .diag-go:hover{background:#000}
+.diag-safe{margin-top:16px;font-size:13px;color:var(--ink-2);line-height:1.8;word-break:auto-phrase}
 .diag-result{margin-top:36px;padding-top:32px;border-top:1px solid var(--rule);display:none}
 .diag-result.show{display:block;animation:rise .6s ease}
 .diag-num{font-family:'EB Garamond',serif;font-size:72px;font-weight:500;color:var(--gold);line-height:1}
@@ -344,6 +345,7 @@ footer{border-top:1px solid var(--rule);padding:46px 26px}
         <input type="date" id="diag-date">
         <button class="diag-go" onclick="runDiag()">本質の数を見る</button>
       </div>
+      <p class="diag-safe">生年月日は、どこにも送られません。<br>結果はこの画面の中だけで計算します。</p>
       <div class="diag-result" id="diag-result">
         <div class="diag-num garamond" id="diag-num">—</div>
         <div class="diag-kw" id="diag-kw">—</div>
@@ -492,7 +494,7 @@ footer{border-top:1px solid var(--rule);padding:46px 26px}
     <p>振り返ると、私がそもそも作りたかったのは、<strong>自分の取扱説明書</strong>でした。人が悩むのは、能力が足りないからではなく、自分の取扱説明書を持っていないからじゃないか。自分がどんな素材でできていて、何が得意で、どこでつまずきやすいのか。それが言葉になっているだけで、人生はずいぶん歩きやすくなる。</p>
     <p>三星鑑は、占いではありません。生年月日という動かないデータを手がかりに、その人の設計図を、できるだけ具体的な言葉に翻訳する試みです。かつて「形にできなかった」私が、今度こそ形にしたかったもの。それが、このツールです。</p>
     <p>まだ準備の途中ですが、一人ひとりに丁寧に向き合うつもりで作っています。よかったら、その過程からのぞいてみてください。</p>
-    <div class="maker-sign">三星鑑　制作者<b>ヨシタカ</b></div>
+    <div class="maker-sign">三星鑑　制作者<b>びわこ</b></div>
   </div>
 </section>
 
