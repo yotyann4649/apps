@@ -234,6 +234,8 @@ pre{white-space:pre-wrap;word-break:break-all;background:var(--paper-deep);paddi
       <dl>
         <dt>何に使うか</dt>
         <dd>ここに書いていただいたことは、あなたのレポートと解説音声を作るために使います。メールアドレスは、お届けと、感想のお願いなどのご連絡にも使います。いただいた感想は、お名前とお生まれの日を外して番号だけで残し、品をよくするために使います。外に出すのは、あなたが「載せてよい」と書き添えてくださったときだけです。値段についてのお答えは、値段を決めるために使います。値段のお答えは外に出しません。</dd>
+        <dt>画面を開いた数</dt>
+        <dd>この画面が開かれた数と、どこから来られたか（note など）を、1つの端末につき1日1回まで数えています。お知らせのしかたを見直すためです。Google 社の表に件数だけを足し、お名前などは入れません。ここに書いていただいたことは、送るボタンを押すまで送りません。</dd>
         <dt>いつまで持つか</dt>
         <dd>お届けした日から3か月たったら消します。お届けの前にお申し込みが止まった分は、お申し込みの日から3か月たったら消します。消したあとも、しばらく残る分があります。メールなどのゴミ箱に30日、そのあと Google 社の中で消え切るまでに2か月ほど、災害に備えた Google 社の控えには最長6か月残ります。Anthropic 社に入れた分は、下の「Anthropic 社がしていること」のとおりです。ご不満などをメールでお話し合いした方は、そのやりとりを、話がまとまった日から1年（占いの内容でご不安にさせたことへのお申し出は3年）残してから消します。</dd>
         <dt>誰に渡すか</dt>
@@ -277,6 +279,22 @@ pre{white-space:pre-wrap;word-break:break-all;background:var(--paper-deep);paddi
   </section>
 </main>
 
+<script>
+function 数える(面){
+  try{
+    if (/[?&]me=1(&|$)/i.test(location.search)) localStorage.setItem("trinity_owner","1");
+    if (/[?&]me=0(&|$)/i.test(location.search)) localStorage.removeItem("trinity_owner");
+    if (localStorage.getItem("trinity_owner") === "1") return;
+    var key = "cnt_" + 面 + "_" + new Date(Date.now() + 9*60*60*1000).toISOString().slice(0,10);   // 日本時間の日付
+    if (localStorage.getItem(key)) return;
+    localStorage.setItem(key, "1");
+    var m = location.search.match(/[?&]src=([A-Za-z0-9_-]{1,16})(?:&|$)/);
+    var 元 = m ? m[1] : (/^https?:\/\/([a-z0-9-]+\.)?note\.com/i.test(document.referrer || "") ? "noteref" : "none");
+    new Image().src = "https://script.google.com/macros/s/AKfycbzoGFgn50bRJi42wVAgfNXCSnRrrgDfIBS9REnS7qkR-r_f02KoGApsGdTejiNiOZEB/exec?p=art&f=" + 面 + "&a=" + 元 + "&t=" + Date.now();
+  }catch(e){}
+}
+数える("monitor");
+</script>
 <script>
 var 設定 = {
   受付URL: 'https://script.google.com/macros/s/AKfycbyd8eht8KMli4X4pJl6vciSwmuyLuc5ZjGZ4LYOL9apHQTse3HxxIR1Qe18EXK2zLCWnw/exec',
