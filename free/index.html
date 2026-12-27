@@ -122,6 +122,7 @@ header{position:sticky;top:0;z-index:50;background:rgba(246,239,225,.9);backdrop
 .share-btn.copy:hover{border-color:var(--gold-soft);color:var(--gold)}
 .copy-toast{font-size:12px;color:var(--teal);margin-top:12px;opacity:0;transition:.3s;font-weight:600}
 .copy-toast.show{opacity:1}
+.copy-box{display:block;width:100%;max-width:420px;margin:10px auto 0;padding:12px;box-sizing:border-box;border:1px solid var(--line);border-radius:9px;background:var(--paper2);color:var(--ink);font:16px/1.7 'Noto Sans JP',sans-serif;resize:none}
 
 /* ひとことを伺う箱。受け取りの箱（.free-cta）の手前に、別の箱として置く */
 .ask-box{max-width:680px;margin:30px auto 0;padding:0 22px}
@@ -860,13 +861,42 @@ function calcType(signName, lp, kan){
 //  シェア
 // ══════════════════════════════════════
 let shareText='';
+let copyTimer=0;
 function copyResult(){
   if(!shareText)return;
-  navigator.clipboard.writeText(shareText).then(()=>{
-    const t=document.getElementById('copy-toast');
-    t.classList.add('show');
-    setTimeout(()=>t.classList.remove('show'),2200);
-  });
+  // 印は「写す道具があるか」ではなく「実際に写せたか」で出す
+  const fallback=()=>showCopied(copyByHand());
+  try{
+    navigator.clipboard.writeText(shareText).then(()=>showCopied(true),fallback);
+  }catch(e){fallback();}
+}
+// 古い写し方。写せたら true
+function copyByHand(){
+  const a=document.createElement('textarea');
+  a.value=shareText;a.readOnly=true;
+  a.style.cssText='position:fixed;left:0;top:0;opacity:0;font-size:16px';
+  document.body.appendChild(a);
+  let ok=false;
+  try{a.focus({preventScroll:true});a.select();a.setSelectionRange(0,a.value.length);ok=document.execCommand('copy');}catch(e){}
+  a.remove();
+  return ok;
+}
+function clearCopyBox(){
+  clearTimeout(copyTimer);
+  document.getElementById('copy-toast').classList.remove('show');
+  const b=document.getElementById('copy-box');if(b)b.remove();
+}
+function showCopied(ok){
+  clearCopyBox();
+  const t=document.getElementById('copy-toast');
+  t.textContent=ok?'クリップボードにコピーしました ✓':'写せませんでした。下の文を長押しして写してください';
+  t.classList.add('show');
+  if(ok){copyTimer=setTimeout(()=>t.classList.remove('show'),2200);return;}
+  // どちらでも写せないときは、文を選んだ状態で見せる
+  const b=document.createElement('textarea');
+  b.id='copy-box';b.className='copy-box';b.readOnly=true;b.value=shareText;b.setAttribute('aria-label','診断の結果の文');
+  t.after(b);b.style.height=b.scrollHeight+2+'px';
+  b.focus({preventScroll:true});b.select();
 }
 function shareX(){
   if(!shareText)return;
@@ -892,6 +922,7 @@ function runAnalysis(){
 
   const btn=document.getElementById('btn-run');
   btn.disabled=true;
+  clearCopyBox();
   document.getElementById('loading').classList.add('show');
   document.getElementById('result-area').classList.remove('show');
 
