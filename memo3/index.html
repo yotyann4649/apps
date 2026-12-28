@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AIへの3行メモ｜直させた間違いを、次のチャットへ渡す</title>
+<meta name="description" content="AIに直させた間違いを1つ入れると、次のチャットの頭に貼る3行ができます。登録はいりません。入れた字は送りません。">
+<link rel="canonical" href="https://sankagami.com/apps/memo3/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://sankagami.com/apps/memo3/">
+<meta property="og:site_name" content="The Trinity 工房">
+<meta property="og:title" content="AIへの3行メモ">
+<meta property="og:description" content="AIに直させた間違いを1つ、次のチャットへ渡す3行にします。登録はいりません。">
+<meta property="og:image" content="https://sankagami.com/apps/memo3/ogp.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="机の上の紙に「AIへの3行メモ」と書いている手元">
+<meta name="twitter:card" content="summary_large_image">
+<!--
+  AIへの3行メモ（2026-12-28）
+  ・入れた字は、この画面の中だけで使う。外から書体を読み込まない（打った字に合わせて書体を取りに行くと、どの字を打ったかが外へ伝わるため）
+  ・送るのは「開いた・写した・自分に送った」の件数と、来た元（?src= の値）だけ
+  ・題の書体は Klee One（SIL Open Font License 1.1）。題の字だけを抜いて、この中に入れてある
+-->
+<style>
+@font-face{font-family:"題";src:url(data:font/woff2;base64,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) format("woff2")}
+:root{--ink:#1c1f26;--ink2:#4c525e;--line:#aeb6c2;--green:#1b6345;--red:#b3261e;--marker:#ffe98a;--memo:#fff9d6;
+  --te:"Klee","UD Digi Kyokasho N-R","UD デジタル 教科書体 N-R","Hiragino Sans","Noto Sans JP","Noto Sans CJK JP",sans-serif}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{background:#fff;color:var(--ink);font:16px/1.75 "Hiragino Sans","BIZ UDPGothic","Noto Sans JP","Noto Sans CJK JP",sans-serif;-webkit-text-size-adjust:100%;line-break:strict}
+[hidden]{display:none!important}
+a{color:var(--green);text-underline-offset:3px}
+
+/* 机：--u は写真の中の1目盛り（写真の横幅＝800目盛り）。題は紙の上、ペン先の左に置く */
+.tsukue{--u:.68px;--top:42;position:relative;height:150px;overflow:hidden;background:#a97a41}
+.tsukue .e{position:absolute;left:50%;top:calc(var(--u)*var(--top)*-1);width:calc(var(--u)*800);transform:translateX(calc(var(--u)*-395))}
+.tsukue img{display:block;width:100%;height:auto}
+.tsukue h1{position:absolute;left:calc(var(--u)*196);top:calc(var(--u)*76);font:600 calc(var(--u)*62)/1.2 "題",sans-serif;color:#22242b;transform:rotate(-.6deg);white-space:nowrap}
+@media(min-width:544px){.tsukue{--u:calc(100vw/800)}.tsukue .e{left:0;transform:none}}
+@media(min-width:900px){.tsukue{height:290px;--top:52}}
+
+main{max-width:640px;margin:0 auto;padding:14px 20px 0}
+.lead{font-size:16px;font-weight:600;line-height:1.65}
+.lead span{display:inline-block}
+.lead small{display:block;font-size:14px;font-weight:400;color:var(--ink2)}
+
+/* 3行：動画の紙と同じ。番号・黄色の見出し・罫線の上に書く */
+.gyo{position:relative;border:0;padding-left:30px;margin-top:16px;min-width:0}
+.gyo::before{content:attr(data-n);position:absolute;left:2px;top:-1px;font-size:20px;font-weight:700;color:var(--ink2);line-height:1.6}
+.q{display:inline;font-weight:700;font-size:16px;background:linear-gradient(transparent 58%,var(--marker) 58%);padding:0 2px}
+.s{display:block;font-size:14px;color:var(--ink2);line-height:1.6;margin-top:2px}
+.ran{display:block;width:100%;font:17px/1.6 var(--te);color:var(--ink);background:transparent;border:0;border-bottom:1.5px solid var(--line);border-radius:0;padding:7px 2px 5px;resize:none;overflow:hidden;field-sizing:content;min-height:42px}
+.ran::placeholder{color:#6b7280;opacity:1}
+.ran:focus{outline:0;border-bottom-color:var(--green);box-shadow:0 1.5px 0 var(--green)}
+.err{font-size:14px;font-weight:600;color:var(--red);line-height:1.6}
+.err:empty{display:none}
+.erabu{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.erabu label{position:relative;cursor:pointer}
+.erabu input{position:absolute;opacity:0;inset:0;width:100%;height:100%;cursor:pointer}
+.erabu span{display:block;font-size:15px;line-height:1.4;padding:11px 12px;border:1.5px solid #7d8694;border-radius:4px}
+.erabu input:checked+span{background:var(--ink);border-color:var(--ink);color:#fff;font-weight:700}
+.erabu input:focus-visible+span,button:focus-visible,a:focus-visible{outline:3px solid #e0a800;outline-offset:2px}
+.ato{margin-top:10px}
+.ato label{font-size:14px;color:var(--ink2)}
+.kotoba{font-size:14px;line-height:1.65;color:var(--ink2);margin-top:8px}
+
+button{font-family:inherit;font-size:17px;font-weight:700;line-height:1.4;cursor:pointer;border-radius:4px;padding:14px 16px;min-height:52px}
+.go{display:block;width:100%;margin-top:20px;background:var(--green);color:#fff;border:0}
+
+#dekita{margin-top:34px;scroll-margin-top:16px}
+#dekita h2{font-size:19px;line-height:1.5}
+#bun{font:17px/1.75 var(--te);white-space:pre-wrap;overflow-wrap:anywhere;background:var(--memo);padding:18px 18px 20px;margin-top:10px;box-shadow:0 1px 2px rgba(40,34,10,.28),0 10px 18px -12px rgba(40,34,10,.45);user-select:text;-webkit-user-select:text}
+.osu{display:flex;gap:10px;margin-top:16px}
+.osu button{flex:1;background:var(--green);color:#fff;border:0}
+.osu #okuru{background:#fff;color:var(--green);border:1.5px solid var(--green)}
+#kekka{font-size:15px;font-weight:700;color:var(--green);margin-top:10px}
+#kekka:empty{display:none}
+#kekka.dame{color:var(--red)}
+#tsugi{margin-top:18px;padding-top:16px;border-top:1.5px solid var(--line);font-size:16px;line-height:1.75}
+#tsugi a{font-weight:700}
+.tsukai{margin-top:18px}
+.chui{margin-top:10px;font-size:14px;line-height:1.75;color:var(--ink2)}
+
+footer{margin-top:44px;padding:20px 0 34px;border-top:1.5px solid var(--ink);font-size:14px;line-height:1.75;color:var(--ink2)}
+footer p+p{margin-top:8px}
+footer .v{font-size:16px;font-weight:700}
+</style>
+</head>
+<body>
+<header class="tsukue"><div class="e"><img src="tsukue.jpg" width="1664" height="928" alt=""><h1>AIへの<br>3行メモ</h1></div></header>
+<main>
+  <p class="lead"><span>AIに直させた間違いを1つ、</span><span>次のチャットへ渡す3行にします。</span><small>登録はいりません。</small></p>
+
+  <form id="f" novalidate autocomplete="off">
+    <div class="gyo" data-n="1">
+      <label class="q" for="r1">AIは、何を間違えましたか</label>
+      <textarea class="ran" id="r1" rows="1" maxlength="200" placeholder="例：会議のまとめで、出席者が1人抜けた" aria-describedby="e1"></textarea>
+      <p class="err" id="e1" role="alert"></p>
+    </div>
+    <div class="gyo" data-n="2">
+      <label class="q" for="r2">どうやって気づきましたか</label>
+      <span class="s" id="s2">同じ気づき方を、AIにもさせるためです</span>
+      <textarea class="ran" id="r2" rows="1" maxlength="200" placeholder="例：出席の名簿と見比べた" aria-describedby="s2 e2"></textarea>
+      <p class="err" id="e2" role="alert"></p>
+    </div>
+    <div class="gyo" data-n="3" role="radiogroup" aria-labelledby="q3" aria-describedby="e3">
+      <span class="q" id="q3">次は、終わったあとに何をさせますか</span>
+      <div class="erabu">
+        <label><input type="radio" name="k" value="kazu"><span>数を比べる</span></label>
+        <label><input type="radio" name="k" value="moto"><span>元の資料と見比べる</span></label>
+        <label><input type="radio" name="k" value="jibun"><span>自分で書く</span></label>
+      </div>
+      <div class="ato" id="ato" hidden>
+        <label for="r3" id="l3"></label>
+        <textarea class="ran" id="r3" rows="1" maxlength="200" aria-describedby="e3 iikae"></textarea>
+      </div>
+      <p class="err" id="e3" role="alert"></p>
+      <p class="kotoba" id="iikae" aria-live="polite" hidden>「終わったら、何と何を比べる」に言い換えると、別のやり方の間違いにも効きます。</p>
+    </div>
+    <button class="go" type="submit">3行にする</button>
+  </form>
+
+  <section id="dekita" hidden>
+    <h2 id="dh" tabindex="-1" style="outline:0">できました</h2>
+    <div id="bun"></div>
+    <div class="osu"><button type="button" id="utsusu">写す</button><button type="button" id="okuru" hidden>自分に送る</button></div>
+    <p id="kekka" role="status"></p>
+    <p class="tsukai">新しいチャットの最初に貼って、いつもの仕事を頼んでください。結果の1行が返ってこなければ、3行目の言い方を直します。</p>
+    <p class="chui">閉じると消えます。メモ帳などに貼っておいてください。会社の名前や人の名前は、AIに渡してよいものだけにしてください。</p>
+    <p id="tsugi" hidden>うちのAIの仕事部屋で使っている紙も3枚、無料でお渡ししています<span style="display:inline-block">（メールアドレスを1つ登録します）。</span><br><a href="https://sankagami.com/apps/aishain/?a=memo3" target="_blank" rel="noopener">紙3枚を見てみる</a></p>
+  </section>
+
+  <footer>
+    <p class="v"><a href="https://www.youtube.com/watch?v=7uP0gIw0Zjk" target="_blank" rel="noopener">この3行の話を動画で見る（11分）</a></p>
+    <p>入れた字はこの画面の中だけで使い、送りません。</p>
+    <p>頁を見直すために、開かれた数、ボタンが押された数、どこから来られたか（YouTube など）を数えています。Google 社の表に件数だけを足します。</p>
+    <p>机の写真は、AIで作った絵です。</p>
+  </footer>
+</main>
+
+<script>
+// 早見と同じ数え方（1つの端末につき1日1回）。送るのは面の名と来た元（?src= の値）だけで、欄に入れた字は送らない
+//   運用者の端末は数えない（?me=1 で開くと以後数えない／?me=0 で取り消し）
+function 数える(面){
+  try{
+    if (/[?&]me=1(&|$)/i.test(location.search)) localStorage.setItem("trinity_owner","1");
+    if (/[?&]me=0(&|$)/i.test(location.search)) localStorage.removeItem("trinity_owner");
+    if (localStorage.getItem("trinity_owner") === "1") return;
+    var key = "cnt_" + 面 + "_" + new Date(Date.now() + 9*60*60*1000).toISOString().slice(0,10);   // 日本時間の日付
+    if (localStorage.getItem(key)) return;
+    localStorage.setItem(key, "1");
+    var m = location.search.match(/[?&]src=([A-Za-z0-9_-]{1,16})(?:&|$)/);
+    var 元 = m ? m[1] : "none";
+    new Image().src = "https://script.google.com/macros/s/AKfycbzoGFgn50bRJi42wVAgfNXCSnRrrgDfIBS9REnS7qkR-r_f02KoGApsGdTejiNiOZEB/exec?p=art&f=" + 面 + "&a=" + 元 + "&t=" + Date.now();
+  }catch(e){}
+}
+数える("memo3");
+</script>
+<script>
+const $=id=>document.getElementById(id);
+const 型={
+  kazu:{l:'何の数を比べますか',p:'例：出席の人',空:'何の数を比べるかが、空いています。',文:x=>`渡した資料の「${x}」の数と、できたものの「${x}」の数を、それぞれ数えて比べる`},
+  moto:{l:'何を見比べますか',p:'例：納期の日付',空:'何を見比べるかが、空いています。',文:x=>`できたものの「${x}」を、渡した資料と1つずつ見比べる`},
+  jibun:{l:'終わったあとに、させること',p:'例：敬語がそろっているかを、1文ずつ見る',空:'3行目に書くことが、空いています。',文:x=>x}
+};
+const 控え={kazu:'',moto:'',jibun:''};      // 選び直しても、書いた字を消さない
+let 選=null;
+
+// 改行と前後の空白、終わりの「。」だけを黙って整える。中の字は変えない
+const 整=s=>s.replace(/([^\x00-\x7f])[ \t]*\n\s*(?=[^\x00-\x7f])/g,'$1').replace(/\s*\n\s*/g,' ').trim().replace(/。+$/,'').trim();
+// 穴に入れる字は、さらに外側の「」と、数の型なら終わりの「の数」を外す（「「出席の人の数」の数」にしない）
+const 穴=(s,k)=>{let x=整(s); if(k==='jibun')return x; if(/^「[^「」]*」$/.test(x))x=x.slice(1,-1).trim(); if(k==='kazu')x=x.replace(/(.)の数$/,'$1'); return x;};
+const 止める言い方=s=>{const x=整(s); return /[うくぐすつぬぶむる]な$/.test(x)||(/ない(で|こと|でください|ように)?$/.test(x)&&!/([がもはの]|じゃ|でき)ない(で|こと|でください|ように)?$/.test(x));};   // 後ろ読みの正規表現は iOS 16.3 以前で頁ごと止まるので使わない
+
+function 伸ばす(t){ if(CSS.supports('field-sizing','content'))return; t.style.height='auto'; t.style.height=t.scrollHeight+2+'px'; }
+function 言い換え(){ $('iikae').hidden=!(選==='jibun'&&止める言い方($('r3').value)); }
+
+function 組む(){
+  const a=整($('r1').value), b=整($('r2').value), c=選?穴($('r3').value,選):'';
+  return {a,b,c,文:a&&b&&c?`前に、こういう間違いがありました。読んでから、始めてください。\n1. 間違えたこと：${a}\n2. 気づいた方法：${b}\n3. 終わったらすること：${型[選].文(c)}\n終わったら、3をした結果を1行で書いてください。`:''};
+}
+function 印を戻す(){ $('kekka').textContent=''; $('kekka').className=''; }
+
+document.querySelectorAll('input[name=k]').forEach(r=>r.addEventListener('change',()=>{
+  if(選)控え[選]=$('r3').value;
+  選=r.value;
+  $('ato').hidden=false; $('l3').textContent=型[選].l; $('r3').placeholder=型[選].p; $('r3').value=控え[選];
+  $('e3').textContent=''; 伸ばす($('r3')); 言い換え(); 直した();
+}));
+// できたあとに欄を直したら、できた文もその場で直す。欄が空の間は、前の文を写せないようにしまう
+function 直した(){
+  if(!出した)return;
+  const r=組む(); $('dekita').hidden=!r.文;
+  if(r.文&&r.文!==$('bun').textContent){ $('bun').textContent=r.文; 印を戻す(); }
+}
+let 出した=false;
+['r1','r2','r3'].forEach((id,i)=>$(id).addEventListener('input',e=>{ $('e'+(i+1)).textContent=''; 伸ばす(e.target); 言い換え(); 直した(); }));
+
+$('f').addEventListener('submit',e=>{
+  e.preventDefault();
+  const r=組む();
+  $('e1').textContent=r.a?'':'1行目が、空いています。';
+  $('e2').textContent=r.b?'':'2行目が、空いています。';
+  $('e3').textContent=!選?'3行目は、3つから1つ選んでください。':r.c?'':型[選].空;
+  if(!r.文){ (!r.a?$('r1'):!r.b?$('r2'):!選?document.querySelector('input[name=k]'):$('r3')).focus(); return; }
+  if($('bun').textContent!==r.文)印を戻す();
+  $('bun').textContent=r.文; 出した=true; $('dekita').hidden=false;
+  $('dh').focus({preventScroll:true});
+  $('dekita').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
+});
+
+function 古い写し方(t){
+  const x=document.createElement('textarea'); x.value=t; x.readOnly=true; x.style.cssText='position:fixed;top:0;left:0;opacity:0;font-size:16px';
+  document.body.appendChild(x); x.select(); x.setSelectionRange(0,t.length);
+  let ok=false; try{ok=document.execCommand('copy');}catch(e){} x.remove(); return ok;
+}
+// 印も件数も、押したことではなく、実際に写せたことに付ける
+$('utsusu').addEventListener('click',async()=>{
+  const t=$('bun').textContent; let ok=false;
+  try{ await navigator.clipboard.writeText(t); ok=true; }catch(e){ ok=古い写し方(t); }
+  if(ok){ $('kekka').className=''; $('kekka').textContent='写しました。'; $('tsugi').hidden=false; 数える('memo3_copy'); }
+  else{ getSelection().selectAllChildren($('bun')); $('kekka').className='dame'; $('kekka').textContent='写せませんでした。上の字を長く押して、コピーしてください。'; }
+});
+if(navigator.share){
+  $('okuru').hidden=false;
+  $('okuru').addEventListener('click',async()=>{
+    if($('okuru').disabled)return; $('okuru').disabled=true;
+    try{ await navigator.share({text:$('bun').textContent}); $('tsugi').hidden=false; 数える('memo3_send'); }
+    catch(e){ if(e.name!=='AbortError'){ $('kekka').className='dame'; $('kekka').textContent='共有の画面を開けませんでした。「写す」を使ってください。'; } }
+    finally{ $('okuru').disabled=false; }
+  });
+}
+</script>
+</body>
+</html>
