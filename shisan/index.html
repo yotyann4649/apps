@@ -144,6 +144,7 @@
   </header>
 
   <div class="summary" id="summary"></div>
+  <div id="tarinai"></div>
   <div class="miles" id="miles"></div>
   <nav id="nav"></nav>
 
@@ -285,6 +286,7 @@ function importDataFile(file, cb){
 
 /* ─────────────── 計算 ─────────────── */
 function fmt(v){
+  v=Math.round(v*10)/10; // 225.60000000000002万 のような端数を出さない
   if(v>=10000){var o=v/10000; return (o%1===0?o:o.toFixed(1))+"億";}
   return v+"万";
 }
@@ -314,7 +316,7 @@ function compute(){
   var rate=p.returnRate/100; var incY=incomeYearTotal; var expY=expenseYearTotal;
   var startM=p.startMonth||1;
   var firstFrac=(13-startM)/12; // 開始年の残り月数の割合（1月開始=1.0、6月開始=7/12）
-  var firstIdx=true;
+  var firstIdx=true, stopAge=null, shortAge=null; // 積立を続けられなくなる年齢／貯えが足りなくなる年齢
   for(var age=p.currentAge; age<=72; age++){
     var year=new Date().getFullYear()+(age-p.currentAge); // 開いた年から数える（2026固定だと翌年に1年ずれる）
     var frac=firstIdx?firstFrac:1; // 最初の年だけ残り月数分
@@ -322,9 +324,18 @@ function compute(){
     var incThis = age<p.retireAge ? incY : (p.income.pension+p.income.side)*12+specialIncomeYearTotal;
     var nisoY=nisoM*12*frac, idecoY=p.iDecoMonthly*12*frac;
     var rThis=rate*frac; // 運用も期間に応じて
+    // 2026-12-28：現金が足りない年も見本の積立が続き、赤字の家計でも資産が増えていた。積立は、暮らしたあとに残る分までにする
+    cash += incThis*frac - expY*frac;
+    var want=nisoY+idecoY, can=Math.min(want, Math.max(0,cash));
+    if(want>0 && can<want-0.05 && stopAge===null) stopAge=age;
+    if(want>0){ nisoY*=can/want; idecoY*=can/want; }
+    cash-=can;
     nisa=(nisa+nisoY)*(1+rThis);
     ideco=(ideco+idecoY)*(1+rThis);
-    cash += incThis*frac - expY*frac - nisoY - idecoY;
+    // 現金が尽きたら NISA から、60歳からは iDeCo からも取り崩す
+    if(cash<0){ var d=Math.min(nisa,-cash); nisa-=d; cash+=d; }
+    if(cash<0 && age>=60){ var d2=Math.min(ideco,-cash); ideco-=d2; cash+=d2; }
+    if(cash<-0.05 && shortAge===null) shortAge=age;
     rows.push({age:age, year:year, total:Math.round(cash+nisa+ideco),
       cash:Math.round(cash), nisa:Math.round(nisa), ideco:Math.round(ideco), ret:Math.round(nisa*rate),
       partial:firstIdx&&frac<1});
@@ -386,6 +397,7 @@ function compute(){
     expenseMonthAvg:expenseMonthAvg, monthlyBalanceAvg:monthlyBalanceAvg,
     needFI:needFI, fiAge:fiAge, fiYear:fiYear,
     pensionYear:pensionYear, survivalYears:survivalYears, ageToSurvive:ageToSurvive, assetsAtAge:assetsAtAge,
+    stopAge:stopAge, shortAge:shortAge,
     monthlyExpense:monthlyExpense, rows:rows, mTargets:mTargets, milestones:milestones,
     retire: rows.filter(function(r){return r.age===p.retireAge;})[0] || rows[rows.length-1]};
 }
@@ -517,7 +529,11 @@ function render(){
       (s.val>=0?"":"▲")+Math.abs(s.val).toFixed(1)+'<span>万</span></div></div>';
   }).join('');
 
-  // マイルストーン
+  // マイルストーン。足りなくなる年は、大台より先に知らせる
+  var warn=[];
+  if(c.stopAge!==null && c.stopAge!==c.shortAge) warn.push(c.stopAge+'歳から、いまの額の積立は続けられません。<br>残る分だけ積み立てる形で数えています。');
+  if(c.shortAge!==null) warn.push(c.shortAge+'歳で、貯えが足りなくなります。');
+  document.getElementById('tarinai').innerHTML = warn.length?'<div style="border:1px solid '+T.beni+'; border-radius:8px; padding:8px 12px; margin:12px 14px 0; font-size:13px; line-height:1.7; color:'+T.washi+'">'+warn.join('<br>')+'</div>':'';
   document.getElementById('miles').innerHTML = c.milestones.map(function(m){
     return '<div class="mile"><b>'+fmt(m.v)+'</b><span> ─ '+m.age+'歳</span></div>';
   }).join('');
