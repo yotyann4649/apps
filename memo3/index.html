@@ -89,7 +89,7 @@ footer .v{font-size:16px;font-weight:700}
 <body>
 <header class="tsukue"><div class="e"><img src="tsukue.jpg" width="1664" height="928" alt=""><h1>AIへの<br>3行メモ</h1></div></header>
 <main>
-  <p class="lead"><span>AIに直させた間違いを1つ、</span><span>次のチャットへ渡す3行にします。</span><small>登録はいりません。</small></p>
+  <p class="lead"><span>同じ間違いを、AIに2回させないメモ。</span><span>次に頼む時、チャットの最初に貼ります。</span><small>登録はいりません。</small></p>
 
   <form id="f" novalidate autocomplete="off">
     <div class="gyo" data-n="1">
@@ -104,7 +104,7 @@ footer .v{font-size:16px;font-weight:700}
       <p class="err" id="e2" role="alert"></p>
     </div>
     <div class="gyo" data-n="3" role="radiogroup" aria-labelledby="q3" aria-describedby="e3">
-      <span class="q" id="q3">次は、終わったあとに何をさせますか</span>
+      <span class="q" id="q3">次に頼む時、AIに何を確かめさせますか</span>
       <div class="erabu">
         <label><input type="radio" name="k" value="kazu"><span>数を比べる</span></label>
         <label><input type="radio" name="k" value="moto"><span>元の資料と見比べる</span></label>
@@ -123,7 +123,7 @@ footer .v{font-size:16px;font-weight:700}
   <section id="dekita" hidden>
     <h2 id="dh" tabindex="-1" style="outline:0">できました</h2>
     <div id="bun"></div>
-    <div class="osu"><button type="button" id="utsusu">写す</button><button type="button" id="okuru" hidden>自分に送る</button></div>
+    <div class="osu"><button type="button" id="utsusu">コピー</button><button type="button" id="okuru" hidden>自分に送る</button></div>
     <p id="kekka" role="status"></p>
     <p class="tsukai">新しいチャットの最初に貼って、いつもの仕事を頼んでください。結果の1行が返ってこなければ、3行目の言い方を直します。</p>
     <p class="chui">閉じると消えます。メモ帳などに貼っておいてください。会社の名前や人の名前は、AIに渡してよいものだけにしてください。</p>
@@ -218,15 +218,15 @@ function 古い写し方(t){
 $('utsusu').addEventListener('click',async()=>{
   const t=$('bun').textContent; let ok=false;
   try{ await navigator.clipboard.writeText(t); ok=true; }catch(e){ ok=古い写し方(t); }
-  if(ok){ $('kekka').className=''; $('kekka').textContent='写しました。'; $('tsugi').hidden=false; 数える('memo3_copy'); }
-  else{ getSelection().selectAllChildren($('bun')); $('kekka').className='dame'; $('kekka').textContent='写せませんでした。上の字を長く押して、コピーしてください。'; }
+  if(ok){ $('kekka').className=''; $('kekka').textContent='コピーしました。'; $('tsugi').hidden=false; 数える('memo3_copy'); }
+  else{ getSelection().selectAllChildren($('bun')); $('kekka').className='dame'; $('kekka').textContent='コピーできませんでした。上の字を長く押して、コピーしてください。'; }
 });
 if(navigator.share){
   $('okuru').hidden=false;
   $('okuru').addEventListener('click',async()=>{
     if($('okuru').disabled)return; $('okuru').disabled=true;
     try{ await navigator.share({text:$('bun').textContent}); $('tsugi').hidden=false; 数える('memo3_send'); }
-    catch(e){ if(e.name!=='AbortError'){ $('kekka').className='dame'; $('kekka').textContent='共有の画面を開けませんでした。「写す」を使ってください。'; } }
+    catch(e){ if(e.name!=='AbortError'){ $('kekka').className='dame'; $('kekka').textContent='共有の画面を開けませんでした。「コピー」を使ってください。'; } }
     finally{ $('okuru').disabled=false; }
   });
 }
