@@ -717,6 +717,9 @@ function renderPanel(c){
       h+='<div style="background:'+T.sumi+'; border:1px solid '+T.beni+'44; border-radius:10px; padding:16px; text-align:center; margin-bottom:6px">'+
         '<div style="font-size:12px; color:'+T.washi+'; line-height:1.7">72歳までの試算では、まだ到達しません。<br><span style="font-size:11px; color:'+T.washiSub+'">支出を抑えるか、積立・年利を見直すと近づきます。</span></div></div>';
     }
+    // iDeCo は原則60歳から。60歳より前に届く人には、iDeCo を入れて見ていることを出す（数は変えない）
+    if(c.fiAge!==null && c.fiAge<60 && c.rows.some(function(r){return r.age===c.fiAge && r.ideco>0;}))
+      h+='<div style="font-size:12px; color:'+T.washi+'; text-align:center; margin:8px 0; line-height:1.7">iDeCo を含む総資産で見ています</div>';
     h+='<div style="font-size:11px; color:'+T.washiSub+'; text-align:center; margin:4px 0 2px">いまの総資産での達成度　<b style="color:'+(nowRate>=100?T.kinLite:T.washi)+'">'+Math.round(nowRate)+'%</b></div>';
     h+='<div style="height:12px; border-radius:6px; overflow:hidden; background:'+T.line+'; margin:4px 0 0"><div style="width:'+Math.min(100,nowRate)+'%; height:100%; background:linear-gradient(90deg,'+T.kin+','+T.kinLite+')"></div></div>';
 
