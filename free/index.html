@@ -59,6 +59,7 @@ header{position:sticky;top:0;z-index:50;background:rgba(246,239,225,.9);backdrop
 .run-btn:hover{filter:brightness(1.06)}.run-btn:disabled{opacity:.6;cursor:default}
 .ic-note{font-size:10.5px;color:var(--ink3);text-align:center;margin-top:12px}
 /* 日柱の欄をたたむ */
+.ic-kazu{font-size:11.5px;color:var(--ink2);line-height:1.8;margin-top:12px}
 .po-details{margin-top:14px;border-top:1px dashed var(--line);padding-top:10px}
 .po-details>summary{font-size:11px;color:var(--ink3);cursor:pointer;text-align:center;list-style:none;padding:4px 0}
 .po-details>summary::-webkit-details-marker{display:none}
@@ -215,6 +216,7 @@ footer{text-align:center;padding:36px 22px;margin-top:40px;border-top:1px solid 
       </div>
     </div>
     </details>
+    <p class="ic-kazu">頁を見直すために、開かれた数、ボタンが押された数、どこから来られたか（note など）を数えています。Google 社の表に件数だけを足します。</p>
   </div>
 </div>
 
@@ -1204,6 +1206,21 @@ document.addEventListener('DOMContentLoaded',()=>{
   inp.addEventListener("change", countInput);
   inp.addEventListener("input", countInput);
 })();
+</script>
+<script>
+// 入口の頁で入れた生年月日を、端末の中（sessionStorage）だけで受け取って、押した時と同じに動かす。住所には付かない
+window.addEventListener("load", function(){
+  try{
+    var v = sessionStorage.getItem("sansei_birth");
+    if (!v) { return; }
+    sessionStorage.removeItem("sansei_birth");
+    var inp = document.getElementById("inp-birth");
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(v) || v < inp.min || v > inp.max) { return; }
+    inp.value = v;
+    inp.dispatchEvent(new Event("change"));
+    document.getElementById("btn-run").click();
+  }catch(e){}
+});
 </script>
 </body>
 </html>
