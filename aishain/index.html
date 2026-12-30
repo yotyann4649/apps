@@ -85,6 +85,9 @@
   .btn{margin-top:14px;}
   .todoku{margin-top:9px;}
   @media (max-width:359px){ .dare{font-size:13px;} .todoku .josho{padding-left:10px; padding-right:8px;} .todoku li{font-size:12px; letter-spacing:-.02em;} }
+  /* 2026-12-30 理子：数えている旨の1文。この塊と footer の .kazoe の p を消せば元に戻る */
+  .kazoe{margin:0 auto 10px; font-size:12.5px; line-height:1.8; color:#5b6b70;}
+  .kazoe span{display:inline-block;}
 </style>
 </head>
 <body>
@@ -139,6 +142,7 @@
     <a class="quit" id="link-quit" href="https://docs.google.com/forms/d/e/1FAIpQLSehkUsdnTM7IyiSwDsuCt9vqUTl2_YSmtXFqdssKR3JRtMmnQ/viewform" target="_blank" rel="noopener">登録を取り消す</a>
 
     <footer>
+      <p class="kazoe"><span>頁を見直すために、</span><span>開かれた数、</span><span>15秒以上開いて</span><span>画面を操作された数、</span><span>ボタンが押された数、</span><span>どこから来られたか</span><span>（note など）を</span><span>数えています。</span><span>Google 社の表に</span><span>件数だけを足します。</span></p>
       &copy; 2026 びわこ
     </footer>
   </div>
