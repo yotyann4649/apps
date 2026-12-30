@@ -213,5 +213,28 @@
   }catch(e){}
 })();
 </script>
+<script>
+/* 人の印：画面が見えている時間が15秒たち、指・マウス・キーで1回でも触った人。1端末1日1回。面は M の1語だけ替える */
+(function(){
+  try{
+    if (localStorage.getItem("trinity_owner") === "1") { return; }   // 城主の端末。数えない
+    var M = "aishain";                                              // 受け皿では "aishain"
+    var base = "https://script.google.com/macros/s/AKfycbzoGFgn50bRJi42wVAgfNXCSnRrrgDfIBS9REnS7qkR-r_f02KoGApsGdTejiNiOZEB/exec";
+    var key = "cnt_" + M + "_hito_" + new Date(Date.now() + 9*60*60*1000).toISOString().slice(0,10);
+    if (localStorage.getItem(key)) { return; }                       // 今日はもう数えた
+    var am = location.search.match(/[?&]a=([A-Za-z0-9_-]{1,16})(?:&|$)/);
+    var byo = 0, sawatta = false, timer;
+    function miru(){
+      if (!sawatta || byo < 15 || localStorage.getItem(key)) { return; }
+      localStorage.setItem(key, "1"); clearInterval(timer);
+      new Image().src = base + "?p=art&f=" + M + "_hito&a=" + (am ? am[1] : "none") + "&t=" + Date.now();
+    }
+    ["pointerdown","touchstart","wheel","keydown"].forEach(function(n){
+      addEventListener(n, function(e){ if (e.isTrusted) { sawatta = true; miru(); } }, {passive:true});
+    });
+    timer = setInterval(function(){ if (document.visibilityState === "visible") { byo++; miru(); } }, 1000);
+  }catch(e){}
+})();
+</script>
 </body>
 </html>
