@@ -118,7 +118,7 @@ details.op-adv[open] summary{color:var(--gold)}
 .num-def{text-wrap:pretty;word-break:auto-phrase;font-size:10.5px;color:var(--ink3);line-height:1.6;margin-bottom:10px;padding-bottom:8px;border-bottom:1px dashed var(--line)}
 .num-val{font-family:'Noto Serif JP',serif;font-size:38px;font-weight:700;color:var(--gold);line-height:1}
 .num-kw{font-family:'Noto Serif JP',serif;font-size:14px;font-weight:600;color:var(--ink);margin:14px 0 5px}
-.num-desc{font-size:11.5px;color:var(--ink2);line-height:1.7}
+.num-desc{text-wrap:pretty;font-size:11.5px;color:var(--ink2);line-height:1.7}
 
 /* pillar */
 .pillar-card{background:var(--paper2);border:1px solid var(--line);border-radius:13px;padding:22px;box-shadow:var(--shadow);display:flex;gap:22px;align-items:center}
@@ -406,7 +406,7 @@ footer{text-align:center;margin-top:40px;padding-top:22px;border-top:1px solid v
 
   <div id="print-full"></div>
 
-  <footer>© 2026 統合人間分析 — 性格分析 × 才能診断 × 行動特性。占星術・四柱推命・数秘術という、占いと同じ計算を使っています。</footer>
+  <footer>© 統合人間分析 — 性格分析 × 才能診断 × 行動特性。占星術・四柱推命・数秘術という、占いと同じ計算を使っています。</footer>
 </div>
 
 <script>
@@ -1699,7 +1699,9 @@ const TRINITY_DEEP = (function(){
   [id^="deep-num-"]{page-break-inside:avoid;break-inside:avoid}
   [id^="deep-num-"] .deep-fix{padding:9px 11px}
 }
-[id^="deep-num-"] .deep-text{overflow-wrap:anywhere;word-break:normal}
+[id^="deep-num-"] .deep-text{overflow-wrap:anywhere;word-break:normal;text-wrap:pretty}
+[id^="deep-num-"] .deep-label{word-break:keep-all;overflow-wrap:anywhere}
+@media (max-width:360px){[id^="deep-num-"] .deep-label{letter-spacing:.02em}}
 </style>
 <script>
 (function(){
@@ -1727,18 +1729,18 @@ const TRINITY_DEEP = (function(){
       // 🔴 ★2026-08-20（17代目「要」）：★数秘側は bug / patch が既に分かれているので、見出しだけ2つに割る
       //    ★栞〔書記室・5代目「巻」〕の申し送り「★数秘側（bug / patch）と同じ形に揃えられる」がこれである
       if (bug) {
-        out += '<div class="deep-label">つまずきやすいところ</div>';
+        out += '<div class="deep-label">つまずき<wbr>やすいところ</div>';
         out += '<p class="deep-text" style="font-size:12.5px">' + esc(bug) + '</p>';
       }
       if (patch) {
-        out += '<div class="deep-label"' + (bug ? ' style="margin-top:11px"' : '') + '>こうするとうまくいきます</div>';
+        out += '<div class="deep-label"' + (bug ? ' style="margin-top:11px"' : '') + '>こうすると<wbr>うまくいきます</div>';
         out += '<p class="deep-text" style="font-size:12.5px">' + esc(patch) + '</p>';
       }
       out += '</div>';
     } else if (text) {
       out += '<div class="deep-block deep-fix" style="margin-top:8px;padding:11px 13px">';
       // 2026-10-18 理子濾：数秘は「度数」ではなく「数」（天体の欄の見出しが流れ込んでいた・千尋さんの物差し A10）
-      out += '<div class="deep-label">この数が示していること</div>';
+      out += '<div class="deep-label">この数が<wbr>示していること</div>';
       out += '<p class="deep-text" style="font-size:12.5px">' + esc(text) + '</p>';
       out += '</div>';
     }
