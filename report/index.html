@@ -86,6 +86,8 @@ details.op-adv[open] summary{color:var(--gold)}
 .re-note span[hidden],.run-note span[hidden]{display:none}
 .ov-input{width:auto;max-width:90px;padding:6px 9px;font-size:13px}
 .time-row{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.own-min{grid-column:2}
+.own-min[hidden]{display:none}
 /* 16px より小さい欄は、iPhone で押したときに頁が拡大されることがある */
 @media (max-width:640px),(hover:none) and (pointer:coarse){.fi,.p-sel,.p-deg,.ov-select,.ov-input{font-size:16px}}
 
@@ -262,7 +264,8 @@ footer{text-align:center;margin-top:40px;padding-top:22px;border-top:1px solid v
       <div class="fld"><label>ローマ字氏名（数秘用・自動入力）</label><input id="inp-alpha" class="fi" type="text" value="YAMADA HANAKO" placeholder="ふりがなを入力すると自動で入ります"></div>
       <div class="fld full"><label>生年月日</label><input id="inp-birth" class="fi" type="date" value="1990-09-10"></div>
       <div class="fld full"><label for="inp-hour">出生時刻（わからなければ「不明」のままで）</label>
-        <div class="time-row"><select id="inp-hour" class="fi" aria-label="出生時刻の時"><option value="">— 不明</option><option value="0">0時</option><option value="1">1時</option><option value="2">2時</option><option value="3">3時</option><option value="4">4時</option><option value="5">5時</option><option value="6">6時</option><option value="7">7時</option><option value="8">8時</option><option value="9">9時</option><option value="10">10時</option><option value="11">11時</option><option value="12">12時</option><option value="13">13時</option><option value="14">14時</option><option value="15">15時</option><option value="16">16時</option><option value="17">17時</option><option value="18">18時</option><option value="19">19時</option><option value="20">20時</option><option value="21">21時</option><option value="22">22時</option><option value="23">23時</option></select><select id="inp-min" class="fi" aria-label="出生時刻の分"><option value="">—</option><option value="0">00分</option><option value="15">15分</option><option value="30">30分</option><option value="45">45分</option></select></div></div>
+        <div class="time-row"><select id="inp-hour" class="fi" aria-label="出生時刻の時"><option value="">— 不明</option><option value="0">0時</option><option value="1">1時</option><option value="2">2時</option><option value="3">3時</option><option value="4">4時</option><option value="5">5時</option><option value="6">6時</option><option value="7">7時</option><option value="8">8時</option><option value="9">9時</option><option value="10">10時</option><option value="11">11時</option><option value="12">12時</option><option value="13">13時</option><option value="14">14時</option><option value="15">15時</option><option value="16">16時</option><option value="17">17時</option><option value="18">18時</option><option value="19">19時</option><option value="20">20時</option><option value="21">21時</option><option value="22">22時</option><option value="23">23時</option></select><select id="inp-min" class="fi" aria-label="出生時刻の分"><option value="">—</option><option value="0">00分</option><option value="15">15分</option><option value="30">30分</option><option value="45">45分</option><option value="" id="opt-min-other">その他</option></select>
+          <div class="fld own-min" id="own-min-box" hidden><label for="inp-min-own">分を入れる（0〜59）</label><input id="inp-min-own" class="fi" type="text" inputmode="numeric" autocomplete="off" placeholder="例：7"></div></div></div>
     </div>
     <p style="font-size:10px;color:var(--ink3);margin-top:4px">※取扱説明書の本文の呼びかけには「お名前（漢字）」、数秘術の計算には「ローマ字氏名」が使われます。ローマ字氏名は、ふりがなから自動で変換されます（手動で書き換えることもできます）。</p>
 <div class="fld full" style="margin-top:10px"><label>生まれた場所（自動入力に使います）</label>
@@ -765,6 +768,45 @@ let planetsKey = null;
 function birthKey() {
   return ['inp-birth','inp-hour','inp-min','inp-place','inp-lat','inp-lon'].map(id => (document.getElementById(id)||{}).value || '').join('|');
 }
+// 出生時刻の分の「その他」：0〜59 を打つ欄を出し、打った分を inp-min の選択肢に足して選ぶ
+//   「その他」の value は空。打ち終わるまでは「—」と同じ扱いなので、inp-min を読む側は何も変えなくてよい
+let ownMinBusy = false;
+function closeOwnMin() {
+  const box = document.getElementById('own-min-box'), own = document.getElementById('opt-min-own');
+  if (own) own.remove();
+  if (box) { box.hidden = true; document.getElementById('inp-min-own').value = ''; }
+}
+function readOwnMin(raw) {   // 全角の数字と「7分」も受ける。60以上・数でない字・空は ''
+  const t = String(raw).normalize('NFKC').replace(/[\s分]/g, '');
+  return /^[0-9]{1,2}$/.test(t) && Number(t) <= 59 ? String(Number(t)) : '';
+}
+function setOwnMin(raw) {
+  const sel = document.getElementById('inp-min'), other = document.getElementById('opt-min-other');
+  const before = sel.value, v = readOwnMin(raw), own = document.getElementById('opt-min-own');
+  if (own) own.remove();
+  if (!v) other.selected = true;
+  else {
+    if (![...sel.options].some(o => o.value === v)) {
+      const o = new Option(v.padStart(2, '0') + '分', v); o.id = 'opt-min-own'; sel.insertBefore(o, other);
+    }
+    sel.value = v;
+  }
+  if (sel.value !== before) { ownMinBusy = true; sel.dispatchEvent(new Event('change', { bubbles: true })); ownMinBusy = false; }
+}
+function initOwnMin() {
+  const sel = document.getElementById('inp-min'), inp = document.getElementById('inp-min-own');
+  // 欄を読む側より先に動かす（親で捕まえる）
+  sel.closest('.time-row').addEventListener('change', e => {
+    if (e.target.id === 'inp-hour' && !e.target.value) { sel.value = ''; closeOwnMin(); }   // 時刻が不明なら、分も空
+    if (e.target !== sel || ownMinBusy) return;
+    const other = sel.selectedOptions[0] && sel.selectedOptions[0].id === 'opt-min-other';
+    closeOwnMin();
+    if (other) { document.getElementById('own-min-box').hidden = false; inp.focus(); }
+  }, true);
+  inp.addEventListener('input', () => setOwnMin(inp.value));
+  // 使えない字のまま欄を離れたら、欄を空にして「—」へ戻す（欄は開けたまま。入れ直せる）
+  inp.addEventListener('blur', () => { if (!readOwnMin(inp.value)) { inp.value = ''; sel.selectedIndex = 0; } });
+}
 function clearAutoPillar(birthChanged) {
   const o = document.getElementById('inp-pillar-override');
   if (!o || !o.dataset.auto) return;
@@ -802,6 +844,7 @@ function readPlanets() {
 //  PRESET & CLEAR
 // ════════════════════════════════════════════
 function loadPreset(name, alpha, birth, hour, min, planetsObj) {
+  closeOwnMin();
   document.getElementById('inp-name').value  = name;
   document.getElementById('inp-alpha').value = alpha;
   document.getElementById('inp-birth').value = birth;
@@ -827,6 +870,7 @@ function clearAll() {
     if (sel) sel.value = '';
     if (inp) inp.value = '';
   });
+  closeOwnMin();
   document.getElementById('inp-hour').value = '';
   document.getElementById('inp-min').value  = '';
   document.getElementById('inp-pillar-override').value = '';
@@ -1488,6 +1532,7 @@ window.addEventListener('beforeprint', buildPrintAll);
 // ════════════════════════════════════════════
 window.addEventListener('DOMContentLoaded', () => {
   buildPlanetInputs();
+  initOwnMin();
   // 生年月日・時刻変更時に日柱をリアルタイム更新
   ['inp-birth','inp-hour','inp-min'].forEach(id => {
     const el = document.getElementById(id);
