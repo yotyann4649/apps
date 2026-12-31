@@ -82,8 +82,8 @@ details.op-adv[open] summary{color:var(--gold)}
 .ov-select{width:auto;padding:6px 9px;font-size:12px}
 .ov-auto-val{font-family:'Noto Serif JP',serif;font-size:20px;color:var(--gold);font-weight:700}
 .ov-hint{font-size:9.5px;color:var(--ink3);line-height:1.6;margin-top:9px}
-.re-note span{display:block;margin-top:10px;padding:9px 12px;border-left:3px solid var(--seal);background:var(--paper2);color:var(--ink);font-size:13px;line-height:1.7;word-break:auto-phrase;text-wrap:balance}
-.re-note span[hidden]{display:none}
+.re-note span,.run-note span{display:block;margin-top:10px;padding:9px 12px;border-left:3px solid var(--seal);background:var(--paper2);color:var(--ink);font-size:13px;line-height:1.7;word-break:auto-phrase;text-wrap:balance}
+.re-note span[hidden],.run-note span[hidden]{display:none}
 .ov-input{width:auto;max-width:90px;padding:6px 9px;font-size:13px}
 .time-row{display:grid;grid-template-columns:1fr 1fr;gap:11px}
 /* 16px より小さい欄は、iPhone で押したときに頁が拡大されることがある */
@@ -277,7 +277,8 @@ footer{text-align:center;margin-top:40px;padding-top:22px;border-top:1px solid v
 <button id="senjutsu-btn" class="senj-btn" type="button">✦ senjutsu取込（★JSONをお持ちのときだけ）</button>
     <input id="senjutsu-file" type="file" accept="application/json,.json" style="display:none">
     <div class="senj-note">senjutsu.jp で出力した鑑定JSONを選ぶと、10天体＋ASC・四柱・五行を推測なしで自動入力します。手入力は不要になります。</div>
-    <button class="run-btn" id="btn-run" onclick="runAnalysis()">取扱説明書をつくる</button>
+    <button class="run-btn" id="btn-run" onclick="(window.makeBooklet||runAnalysis)()">取扱説明書をつくる</button>
+    <div class="run-note" role="status"><span id="run-note" hidden></span></div>
     <p style="font-size:11px;color:var(--ink3);text-align:center;line-height:1.9;margin-top:14px">入力いただいた情報は、サーバーに送信されません。<br>お使いのブラウザの中だけで計算しています。</p>
     <div class="preset-row">
       <button class="pre-btn" onclick="loadPreset('やまだ はなこ','YAMADA HANAKO','1990-09-10',14,0,SAMPLE_PLANETS)">サンプル：やまだ はなこ</button>
@@ -758,6 +759,12 @@ function pillarBySolarTime(birth, hour, min) {
 function showRefillNote(on) {
   document.querySelectorAll('.re-note span').forEach(s => { s.hidden = !on; });
 }
+// いま入っている天体が、どの生年月日・時刻・場所から出たものか
+//   自動入力とサンプルのときだけ入る。手で入れた天体と senjutsu取込 は null（勝手に計算し直さない）
+let planetsKey = null;
+function birthKey() {
+  return ['inp-birth','inp-hour','inp-min','inp-place','inp-lat','inp-lon'].map(id => (document.getElementById(id)||{}).value || '').join('|');
+}
 function clearAutoPillar(birthChanged) {
   const o = document.getElementById('inp-pillar-override');
   if (!o || !o.dataset.auto) return;
@@ -807,6 +814,7 @@ function loadPreset(name, alpha, birth, hour, min, planetsObj) {
       const inp = document.getElementById('pd-'+p.id);
       if (sel && inp && d) { sel.value = d.sign||''; inp.value = d.deg||''; }
     });
+    planetsKey = birthKey();
   }
   clearAutoPillar(true);
   updatePillarDisplay();
@@ -823,6 +831,7 @@ function clearAll() {
   document.getElementById('inp-min').value  = '';
   document.getElementById('inp-pillar-override').value = '';
   document.getElementById('calc-kan').textContent = '—';
+  planetsKey = null;
   showRefillNote(false);
 }
 
@@ -1429,7 +1438,7 @@ const SJ_C5={'子':'水','丑':'土','寅':'木','卯':'木','辰':'土','巳':'
 function convertSenjutsu(j){
   const w=j.western_tropical_placidus||{}; const lons=w.lons||{};
   const MAP={sun:'Sun',moon:'Moon',mercury:'Mercury',venus:'Venus',mars:'Mars',jupiter:'Jupiter',saturn:'Saturn',uranus:'Uranus',neptune:'Neptune',pluto:'Pluto'};
-  let filled=0;
+  let filled=0; planetsKey=null;
   Object.keys(MAP).forEach(id=>{ const lon=lons[MAP[id]]; if(lon!=null){ const s=sjSign(lon); const sel=document.getElementById('ps-'+id), inp=document.getElementById('pd-'+id); if(sel&&inp){ sel.value=s.sign; inp.value=s.deg; filled++; } } });
   if(w.ascDeg!=null){ const s=sjSign(w.ascDeg); const sel=document.getElementById('ps-asc'), inp=document.getElementById('pd-asc'); if(sel&&inp){ sel.value=s.sign; inp.value=s.deg; filled++; } }
   const bz=(j.sizhu_bazi||{}).dingqi||{};
@@ -2685,7 +2694,8 @@ const PREFS = [
   window.currentBirthPlace = currentLatLon;   // 2026-12-19 零：日柱の計算（calcPillarAuto）が同じ場所を使う
 
   // ── ★本体：自動入力 ────────────────────────────
-  function autoFill(){
+  //    keepOwn … 「つくる」から呼ばれたとき true。手で打った日柱と、取り込んだ四柱・五行は残す
+  function autoFill(keepOwn){
     var btn = el('autofill-btn');
     if (btn && btn.disabled) return;              // ★二重押しのロック（理子さんの足す3つ・②）
     if (btn) { btn.disabled = true; btn.textContent = '計算しています…'; }
@@ -2740,6 +2750,8 @@ const PREFS = [
           if (sa && selA && inpA){ selA.value = sa.sign; inpA.value = sa.deg; filled++; }
         } catch(e){ notes.push('ASCの計算でつまずきました'); }
       } else {
+        // 前の人の時刻で出した ASC が残らないように空にする（手で入れた ASC は残す）
+        if (planetsKey !== null && el('ps-asc') && el('pd-asc')){ el('ps-asc').value = ''; el('pd-asc').value = ''; }
         notes.push('出生時刻が空なので、ASC（上昇点）は出せません');
       }
 
@@ -2748,17 +2760,21 @@ const PREFS = [
         var sz = sizhu(date, place.lon, TZ);
         var gz = function(i){ return SIKAN[((i%10)+10)%10] + SISHI[((i%12)+12)%12]; };
         var o = el('inp-pillar-override');
-        if (o){ o.value = gz(sz.day); o.dataset.auto = 'fill'; filled++; showRefillNote(false); }
+        var own = keepOwn && o && o.value && o.dataset.auto !== 'fill';
+        var ownGogyo = own && o.dataset.auto === 'senj' && window.SENJUTSU_GOGYO;
+        if (o && !own){ o.value = gz(sz.day); o.dataset.auto = 'fill'; filled++; }
+        showRefillNote(false);
         var cnt = {'木':0,'火':0,'土':0,'金':0,'水':0};
         [sz.year, sz.month, sz.day, sz.hour].forEach(function(v){
           var g = gz(v);
           if (T5[g[0]]) cnt[T5[g[0]]]++;
           if (C5[g[1]]) cnt[C5[g[1]]]++;
         });
-        window.SENJUTSU_GOGYO = ['木','火','土','金','水'].map(function(k){ return k + cnt[k]; }).join(' ');
+        if (!ownGogyo) window.SENJUTSU_GOGYO = ['木','火','土','金','水'].map(function(k){ return k + cnt[k]; }).join(' ');
         if (!timeKnown) notes.push('時柱は12時として計算しています');
       } catch(e){ notes.push('四柱の計算でつまずきました'); }
 
+      planetsKey = birthKey();
       if (typeof onOverrideInput === 'function') onOverrideInput();
 
       // ★手ごたえ（理子さんの足す3つ・②）：★何が埋まったかを、数で出す
@@ -2777,6 +2793,29 @@ const PREFS = [
     }
   }
 
+  // ── 「取扱説明書をつくる」──────────────────────────
+  //    天体が空、または入力を替える前の天体のままなら、先に自動入力を回す
+  //    autoFill は最後に runAnalysis を呼ぶ。ここへは戻ってこないので、呼び合いは回らない
+  function runNote(lines){
+    var s = el('run-note'); if (!s) return;
+    s.innerHTML = lines ? lines.join('<br>') : '';
+    s.hidden = !lines;
+  }
+  window.makeBooklet = function(){
+    runNote(null);
+    if (!(el('inp-birth')||{}).value) return runAnalysis();          // 生年月日が空のときの知らせは runAnalysis が出す
+    var none = readPlanets().length === 0;
+    var old  = planetsKey !== null && planetsKey !== birthKey();
+    if (!none && !old) return runAnalysis();
+    if (!currentLatLon()){
+      var other = (el('inp-place')||{}).value === '__other__';
+      runNote(['まだつくっていません。', other ? '緯度と経度を入れてください。' : '生まれた場所を選んでください。']);
+      return;
+    }
+    autoFill(true);
+    if (readPlanets().length === 0) runNote(['天体の計算ができませんでした。', '「手動で調整」から入れることもできます。']);
+  };
+
   // ── ★clearAll をもう1枚 包む（★既存のラッパーを1文字も触らない） ──
   //    ★理子さん：「★実装のとき、clearAll に新しい欄を必ず入れてください」
   //    ★城主が2026-08-13に「クリアを押しても何も消えない」と指摘された箇所。★同じ人が2回 踏まないように。
@@ -2791,6 +2830,7 @@ const PREFS = [
         var lo  = el('inp-lon');   if (lo)  lo.value  = '';
         var box = el('inp-place-latlon'); if (box) box.style.display = 'none';
         window.SENJUTSU_GOGYO = '';
+        runNote(null);
       } catch(e){ /* 既存の表示は絶対に壊さない */ }
     };
   }
@@ -2799,7 +2839,10 @@ const PREFS = [
   function boot(){
     buildPlaceList();
     var sel = el('inp-place'); if (sel) sel.addEventListener('change', onPlaceChange);
-    var btn = el('autofill-btn'); if (btn) btn.addEventListener('click', autoFill);
+    var btn = el('autofill-btn'); if (btn) btn.addEventListener('click', function(){ runNote(null); autoFill(false); });
+    ['inp-place','inp-lat','inp-lon'].forEach(function(id){ var e = el(id); if (e) e.addEventListener('change', function(){ runNote(null); }); });
+    // 天体を手で直したら、その人の値として扱う
+    var pi = el('planet-inputs'); if (pi) ['input','change'].forEach(function(t){ pi.addEventListener(t, function(){ planetsKey = null; }); });
     wrapClear();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
