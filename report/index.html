@@ -115,7 +115,7 @@ details.op-adv[open] summary{color:var(--gold)}
 .num-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}
 .num-card{background:var(--paper2);border:1px solid var(--line);border-radius:12px;padding:18px 16px;box-shadow:var(--shadow);position:relative}
 .num-label{font-size:10px;color:var(--ink3);letter-spacing:.08em;font-weight:600;margin-bottom:6px}
-.num-def{text-wrap:pretty;font-size:10.5px;color:var(--ink3);line-height:1.6;margin-bottom:10px;padding-bottom:8px;border-bottom:1px dashed var(--line)}
+.num-def{text-wrap:pretty;word-break:auto-phrase;font-size:10.5px;color:var(--ink3);line-height:1.6;margin-bottom:10px;padding-bottom:8px;border-bottom:1px dashed var(--line)}
 .num-val{font-family:'Noto Serif JP',serif;font-size:38px;font-weight:700;color:var(--gold);line-height:1}
 .num-kw{font-family:'Noto Serif JP',serif;font-size:14px;font-weight:600;color:var(--ink);margin:14px 0 5px}
 .num-desc{font-size:11.5px;color:var(--ink2);line-height:1.7}
@@ -1320,7 +1320,7 @@ async function runAnalysis() {
   // 天体
   const planets = readPlanets();
   addLog('CALC','ok',`天体入力: ${planets.length}件`);
-  planets.forEach(p => addLog('CALC','ok',`${p.icon}${p.name}: ${p.sign} ${p.deg}度 [${p.phase?.title||''}]`));
+  planets.forEach(p => addLog('CALC','ok',`${p.icon}${p.name}: ${p.sign} ${p.deg}度 [${(p.phase&&p.phase.title)||''}]`));
 
   // 太陽データでバー計算
   const sun = planets.find(p => p.id==='sun');
@@ -1482,14 +1482,17 @@ window.addEventListener('DOMContentLoaded', () => {
   buildPlanetInputs();
   // 生年月日・時刻変更時に日柱をリアルタイム更新
   ['inp-birth','inp-hour','inp-min'].forEach(id => {
-    document.getElementById(id)?.addEventListener('change', () => { clearAutoPillar(id === 'inp-birth'); updatePillarDisplay(); });
+    const el = document.getElementById(id);
+    if (el) el.addEventListener('change', () => { clearAutoPillar(id === 'inp-birth'); updatePillarDisplay(); });
   });
   // 場所が変わったとき（経度で日柱が変わる）
   ['inp-place','inp-lat','inp-lon'].forEach(id => {
-    document.getElementById(id)?.addEventListener('change', () => { clearAutoPillar(false); updatePillarDisplay(); });
+    const el = document.getElementById(id);
+    if (el) el.addEventListener('change', () => { clearAutoPillar(false); updatePillarDisplay(); });
   });
   // 手で打ち始めたら、自動の印を外す（手で打った値は消さない）
-  document.getElementById('inp-pillar-override')?.addEventListener('input', e => { delete e.target.dataset.auto; });
+  const ovEl = document.getElementById('inp-pillar-override');
+  if (ovEl) ovEl.addEventListener('input', e => { delete e.target.dataset.auto; });
   runAnalysis();
 });
 
