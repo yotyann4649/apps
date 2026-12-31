@@ -155,7 +155,7 @@
     if (/[?&]me=1(&|$)/i.test(location.search)) { localStorage.setItem("trinity_owner","1"); }
     if (/[?&]me=0(&|$)/i.test(location.search)) { localStorage.removeItem("trinity_owner"); }
     if (localStorage.getItem("trinity_owner") === "1") { return; }   // 自分の端末。1件も数えない
-    var base = "https://script.google.com/macros/s/AKfycbzoGFgn50bRJi42wVAgfNXCSnRrrgDfIBS9REnS7qkR-r_f02KoGApsGdTejiNiOZEB/exec";
+    var base = "https://script.google.com/macros/s/" + "AKfycbzoGFgn50bRJi42wVAgfNXCSnRrrgDfIBS9REnS7qkR-r_f02KoGApsGdTejiNiOZEB/exec";
     var d = new Date(Date.now() + 9*60*60*1000);                     // 日本時間
     var key = "cnt_aishain_" + d.toISOString().slice(0,10);
     if (localStorage.getItem(key)) { return; }                       // 今日はもう数えた
@@ -195,7 +195,7 @@
       var key = "cnt_aishain_cta_" + d.toISOString().slice(0,10);
       if (localStorage.getItem(key)) { return; }
       localStorage.setItem(key, "1");
-      new Image().src = "https://script.google.com/macros/s/AKfycbzoGFgn50bRJi42wVAgfNXCSnRrrgDfIBS9REnS7qkR-r_f02KoGApsGdTejiNiOZEB/exec?p=aishain_cta&t=" + Date.now();
+      new Image().src = "https://script.google.com/macros/s/" + "AKfycbzoGFgn50bRJi42wVAgfNXCSnRrrgDfIBS9REnS7qkR-r_f02KoGApsGdTejiNiOZEB/exec" + "?p=aishain_cta&t=" + Date.now();
     }catch(e){}
   });
   });
@@ -223,7 +223,7 @@
   try{
     if (localStorage.getItem("trinity_owner") === "1") { return; }   // 城主の端末。数えない
     var M = "aishain";                                              // 受け皿では "aishain"
-    var base = "https://script.google.com/macros/s/AKfycbzoGFgn50bRJi42wVAgfNXCSnRrrgDfIBS9REnS7qkR-r_f02KoGApsGdTejiNiOZEB/exec";
+    var base = "https://script.google.com/macros/s/" + "AKfycbzoGFgn50bRJi42wVAgfNXCSnRrrgDfIBS9REnS7qkR-r_f02KoGApsGdTejiNiOZEB/exec";
     var key = "cnt_" + M + "_hito_" + new Date(Date.now() + 9*60*60*1000).toISOString().slice(0,10);
     if (localStorage.getItem(key)) { return; }                       // 今日はもう数えた
     var am = location.search.match(/[?&]a=([A-Za-z0-9_-]{1,16})(?:&|$)/);
