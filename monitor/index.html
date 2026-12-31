@@ -290,7 +290,7 @@ function 数える(面){
     localStorage.setItem(key, "1");
     var m = location.search.match(/[?&]src=([A-Za-z0-9_-]{1,16})(?:&|$)/);
     var 元 = m ? m[1] : (/^https?:\/\/([a-z0-9-]+\.)?note\.com/i.test(document.referrer || "") ? "noteref" : "none");
-    new Image().src = "https://script.google.com/macros/s/AKfycbzoGFgn50bRJi42wVAgfNXCSnRrrgDfIBS9REnS7qkR-r_f02KoGApsGdTejiNiOZEB/exec?p=art&f=" + 面 + "&a=" + 元 + "&t=" + Date.now();
+    new Image().src = "https://script.google.com/macros/s/" + "AKfycbzoGFgn50bRJi42wVAgfNXCSnRrrgDfIBS9REnS7qkR-r_f02KoGApsGdTejiNiOZEB/exec" + "?p=art&f=" + 面 + "&a=" + 元 + "&t=" + Date.now();
   }catch(e){}
 }
 数える("monitor");
