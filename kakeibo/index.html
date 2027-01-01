@@ -119,7 +119,7 @@ table{width:100%;border-collapse:collapse;font-size:15px}th{font-size:13px;text-
 .saveline{padding:2.6rem 2rem 0}.saveline h2{font-weight:900;font-size:2rem;line-height:1.3;border-top:.5rem solid #14120c;padding-top:.8rem}
 .saveline p{font-size:max(1.4rem,13px);line-height:1.65}.saveline button{display:block}
 .savedtag,#dataMsg{min-height:2.4rem;font-weight:700;color:#14120c!important}
-/* 前の額を読めない時だけ出す。下の方を打っている間も見えるように、上に止める */
+/* 前の額を読めない時と、保存できない時だけ出す。下の方を打っている間も見えるように、上に止める */
 #notice{position:sticky;top:0;z-index:40;min-height:0;background:#f6c91f;font-size:max(1.4rem,13px);line-height:1.5}#notice:not(:empty){padding:.8rem 2rem;border-top:2px solid #14120c;border-bottom:2px solid #14120c}
 .foot{padding:2rem 2rem 5rem;font-size:max(1.4rem,13px);line-height:1.65}
 #tip{position:fixed;pointer-events:none;background:#14120c;color:#fffdf3;font-size:14px;font-weight:700;padding:6px 10px;opacity:0;transition:opacity .1s;z-index:50;white-space:nowrap}
@@ -130,7 +130,7 @@ input[type=number]{-moz-appearance:textfield}input[type=number]::-webkit-outer-s
 <div class="wrap">
   <header><p class="lo"><b>出納帳</b><a href="../tools/">工房の道具を見る</a></p>
   <h1><span class="k">今月、</span><span class="k">いくら残ったか。</span></h1>
-  <p class="wa">単位は万円です。12,000円なら 1.2。<br>毎日でなく、月末にまとめて入れれば足ります。</p></header>
+  <p class="wa">単位は万円です。12,000円なら 1.2。<br>毎日でなく、月末にまとめて入れれば足ります。入れたら、下の「データを書き出す」で手元に残してください。</p></header>
 
   <div class="monthbar">
     <button id="prevM">‹</button>
@@ -145,7 +145,7 @@ input[type=number]{-moz-appearance:textfield}input[type=number]::-webkit-outer-s
   <div class="saveline">
     <h2>手元に残す</h2>
     <p>入れた額は、このブラウザが覚えています。次も、いまと同じ開き方で開いてください。noteなどのアプリの中で開いたときと、SafariやChromeで開いたときでは、記録が別になることがあります。</p>
-    <p style="margin-top:.8rem">機種を替えるときや履歴を消すときのために、ときどき書き出してください。</p>
+    <p style="margin-top:.8rem">iPhoneなどのSafariでは、7日ほど触らずにいると、入れた額が消えることがあります。額を入れたら、そのつど「データを書き出す」で手元に残してください。消えたときは、「データを読み込む」で戻せます。機種を替えるときや、履歴を消すときも同じです。</p>
     <button id="exportBtn">データを書き出す</button>
     <button id="importBtn">データを読み込む</button>
     <input type="file" id="importFile" accept="application/json" style="display:none">
@@ -216,7 +216,8 @@ function saveAll(data){
     flashSaved();
   }catch(e){
     var st=document.getElementById('savedtag');
-    if(st){st.style.color=T.beni; st.textContent="保存できませんでした（ブラウザ設定をご確認ください）";}
+    if(st && st.textContent==="保存しました") st.textContent="";
+    notice("保存できませんでした。下の「データを書き出す」で、手元に残せます。");
   }
 }
 function flashSaved(){
@@ -625,7 +626,7 @@ document.getElementById('exportBtn').onclick=function(){
   var url=URL.createObjectURL(blob);
   var a=document.createElement('a');
   a.href=url; a.download="suitocho_backup_"+curKey+".json"; a.click();
-  URL.revokeObjectURL(url);
+  setTimeout(function(){ URL.revokeObjectURL(url); },60000); // すぐ手放すと、書き出しが間に合わないことがある
 };
 document.getElementById('importBtn').onclick=function(){ document.getElementById('importFile').click(); };document.getElementById('importFile').onchange=function(e){
   var f=e.target.files[0]; if(!f) return;
