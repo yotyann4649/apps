@@ -2,122 +2,122 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>出納帳</title>
 <style>
-  :root{
-    --sumi:#13161c; --konjo:#1b2433; --konjoLite:#243047; --ishi:#2d3a4f;
-    --kin:#c9a44c; --kinLite:#e3c574; --washi:#ece4d3; --washiSub:#9aa3b2;
-    --ai:#5b8fb0; --matsu:#7faa78; --beni:#c17b7b; --murasaki:#9d8ec4; --line:#2a3547;
-  }
-  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
-  body{margin:0; background:linear-gradient(180deg,var(--sumi) 0%,#0f1218 100%);
-    min-height:100vh; color:var(--washi); font-family:'Hiragino Mincho ProN','Yu Mincho',serif;}
-  .wrap{max-width:680px; margin:0 auto;}
-  header{padding:22px 22px 16px; position:relative; overflow:hidden;}
-  .goldline{position:absolute; top:0; left:0; right:0; height:3px;
-    background:linear-gradient(90deg,transparent,var(--kin),var(--kinLite),var(--kin),transparent);}
-  .eyebrow{font-size:10px; letter-spacing:6px; color:var(--kin); margin-bottom:6px;}
-  h1{margin:0; font-size:26px; font-weight:700; letter-spacing:3px;
-    background:linear-gradient(180deg,var(--kinLite),var(--kin));
-    -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent;}
-  .subtitle{margin:6px 0 0; font-size:11px; color:var(--washiSub); letter-spacing:1px;}
-
-  /* 月セレクタ */
-  .monthbar{display:flex; align-items:center; justify-content:center; gap:14px; padding:14px;
-    margin:0 14px; background:var(--konjo); border:1px solid var(--ishi); border-radius:8px;}
-  .monthbar button{width:34px; height:34px; border-radius:8px; border:1px solid var(--ishi);
-    background:var(--konjoLite); color:var(--washi); font-size:18px; cursor:pointer;}
-  .monthbar .cur{font-size:18px; font-weight:700; color:var(--kinLite); min-width:130px; text-align:center;}
-  .monthbar .cur small{display:block; font-size:10px; color:var(--washiSub); font-weight:400; letter-spacing:1px;}
-
-  .summary{display:grid; grid-template-columns:1fr 1fr 1fr; gap:1px; background:var(--line);
-    margin:12px 14px 0; border-radius:8px; overflow:hidden; border:1px solid var(--ishi);}
-  .summary>div{background:var(--konjo); padding:12px 6px; text-align:center;}
-  .summary .lbl{font-size:9.5px; color:var(--washiSub); margin-bottom:3px;}
-  .summary .val{font-size:18px; font-weight:700;}
-  .summary .val span{font-size:9px; color:var(--washiSub);}
-
-  nav{display:flex; gap:4px; padding:16px 14px 0; overflow-x:auto;}
-  nav button{flex-shrink:0; padding:9px 15px; font-size:13px; cursor:pointer; border:none;
-    border-radius:8px 8px 0 0; letter-spacing:1px; font-family:inherit; background:transparent;
-    color:var(--washiSub); border-bottom:2px solid transparent;}
-  nav button.active{background:var(--konjo); color:var(--kinLite); font-weight:700; border-bottom:2px solid var(--kin);}
-
-  main{padding:0 14px 28px;}
-  .panel{background:var(--konjo); border-radius:0 10px 10px 10px; border:1px solid var(--line);
-    padding:18px 16px; box-shadow:0 8px 30px rgba(0,0,0,0.4);}
-
-  .sectitle{display:flex; align-items:baseline; justify-content:space-between;
-    padding-bottom:6px; margin-bottom:4px;}
-  .sectitle .l{font-size:14px; font-weight:700; letter-spacing:2px;}
-  .sectitle .s{font-size:10px; color:var(--washiSub); margin-left:8px;}
-  .sectitle .tot{font-size:14px; font-weight:700;}
-
-  .row{display:grid; grid-template-columns:26px 1fr auto; align-items:center; gap:10px;
-    padding:9px 4px; border-bottom:1px solid var(--line);}
-  .row .ic{font-size:15px; text-align:center; opacity:.9;}
-  .row .lb{font-size:13px; color:var(--washi);}
-  .stepper{display:flex; align-items:center; gap:6px;}
-  .stepper button{width:24px; height:24px; border-radius:4px; border:1px solid var(--ishi);
-    background:var(--konjoLite); color:var(--washi); font-size:14px; cursor:pointer; line-height:1;
-    display:flex; align-items:center; justify-content:center; padding:0;}
-  .stepper input{width:66px; background:var(--sumi); border-radius:4px; font-size:15px; font-weight:700;
-    padding:5px 6px; text-align:right; outline:none; font-family:'Hiragino Mincho ProN',serif; border:1px solid;}
-  .stepper .u{font-size:10px; color:var(--washiSub); width:30px;}
-
-  .balbox{margin-top:16px; padding:16px; border-radius:8px; background:var(--sumi);}
-  .balrow{display:flex; justify-content:space-between; align-items:baseline;}
-  .balrow .t{font-size:13px; color:var(--washi);}
-  .balrow .v{font-size:24px; font-weight:700;}
-  .balrow .v span{font-size:12px;}
-  .balsub{font-size:11px; color:var(--washiSub); text-align:right; margin-top:4px;}
-
-  .donutwrap{position:relative; width:100%; height:200px;}
-  .donutcenter{position:absolute; top:50%; left:50%; transform:translate(-50%,-50%);
-    text-align:center; pointer-events:none;}
-  .legend{display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:14px;}
-  .legend>div{display:flex; justify-content:space-between; align-items:center;
-    padding:7px 10px; background:var(--sumi); border-radius:6px; font-size:11px;}
-  .legend .nm{color:var(--washi);}
-  .legend .am{color:var(--kinLite); font-weight:700; font-family:serif;}
-
-  table{width:100%; border-collapse:collapse; font-size:12px;}
-  thead tr{border-bottom:2px solid rgba(201,164,76,0.33);}
-  th{padding:8px 6px; color:var(--kinLite); text-align:right; font-weight:600; font-size:11px;}
-  td{padding:7px 6px; text-align:right;}
-  tbody tr{border-bottom:1px solid var(--line);}
-  .taprow{cursor:pointer;}
-  .taprow:active{background:rgba(201,164,76,0.08);}
-
-  .resetbtn{margin-top:18px; width:100%; padding:11px; background:transparent;
-    border:1px solid var(--ishi); border-radius:8px; color:var(--washiSub);
-    font-size:12px; cursor:pointer; font-family:inherit; letter-spacing:1px;}
-  .savedtag{text-align:center; font-size:10px; color:var(--matsu); margin-top:10px; height:14px;}
-  .foot{font-size:10px; color:var(--washiSub); text-align:center; margin-top:14px; line-height:1.6;}
-
-  .toolbar{display:flex; gap:8px; padding:0 14px; margin-top:14px;}
-  .toolbar button{flex:1; padding:9px; font-size:11px; font-family:inherit; cursor:pointer;
-    background:var(--konjo); border:1px solid var(--ishi); border-radius:8px; color:var(--washiSub);}
-
-  #tip{position:fixed; pointer-events:none; background:var(--sumi); border:1px solid rgba(201,164,76,0.33);
-    border-radius:6px; font-size:12px; color:var(--washi); padding:6px 10px; opacity:0; transition:opacity .1s;
-    z-index:50; white-space:nowrap;}
-  .scroll{overflow-x:auto;}
-  .empty{padding:24px; text-align:center; font-size:12px; color:var(--washiSub);
-    border:1px dashed var(--line); border-radius:8px;}
-  input[type=number]{-moz-appearance:textfield;}
-  input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none; margin:0;}
+@font-face{font-family:Z;font-weight:500;src:url(e/z500.woff2) format("woff2")}
+@font-face{font-family:Z;font-weight:700;src:url(e/z700.woff2) format("woff2")}
+@font-face{font-family:Z;font-weight:900;src:url(e/z900.woff2) format("woff2")}
+/* 色・字・余白は工房の見本（＝ホームページ）と同じ値。1rem＝幅390のときの10px */
+html{font-size:calc(min(100vw,430px)/39);-webkit-text-size-adjust:100%}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Z,"Hiragino Sans","Yu Gothic UI",sans-serif;font-weight:500;font-size:1.6rem;line-height:1.7;max-width:430px;margin:0 auto;overflow-x:hidden;background:#f6c91f;color:#14120c;word-break:auto-phrase}
+.k{display:inline-block}a{color:inherit}button,input,select{font-family:inherit;color:inherit;border-radius:0}button{cursor:pointer}
+:focus-visible{outline:3px solid #2f6bff;outline-offset:2px}
+header{padding:1.6rem 2rem 0}
+.lo{display:flex;align-items:baseline;gap:1rem;line-height:1}
+.lo b{font-weight:900;font-size:2rem}.lo a{font-size:max(1.3rem,13px);font-weight:700;padding:.8rem 0;text-underline-offset:.4rem}
+h1{font-weight:900;font-size:3.1rem;line-height:1.25;letter-spacing:-.01em;margin-top:1rem}
+.wa{margin-top:.8rem;font-size:max(1.4rem,13px);line-height:1.6}
+/* 月 */
+.monthbar{display:flex;align-items:center;justify-content:space-between;margin:1.6rem 2rem 0;border-top:.5rem solid #14120c;padding-top:.6rem}
+.monthbar button{width:48px;height:48px;border:0;background:none;font-size:3rem;font-weight:700;line-height:1}
+.monthbar .cur{font-weight:900;font-size:2.1rem;text-align:center;line-height:1.3}
+.monthbar .cur small{display:block;font-size:13px;font-weight:500}
+/* 答え。3つ目（残り）をいちばん大きく、先に置く */
+.summary{display:grid;grid-template-columns:1fr 1fr;padding:1rem 2rem 0;gap:.6rem 1.6rem}
+.summary>div:nth-child(3){grid-column:1/-1;order:-1}
+.summary .lbl{font-size:max(1.4rem,13px);font-weight:700;line-height:1.5}
+.summary .lbl small{display:block;font-size:13px;font-weight:500}
+.summary .val{font-weight:900;font-size:2.6rem;line-height:1.2;color:#14120c!important}
+.summary>div:nth-child(3) .val{font-size:6.4rem;line-height:1.1;letter-spacing:-.02em}
+.summary .val span{font-size:1.6rem;margin-left:.3rem;letter-spacing:0}
+.summary .kotae{grid-column:1/-1;order:-2}
+.summary .kotae .val{font-size:5.4rem;line-height:1.15;letter-spacing:-.02em}
+.summary .kotae .val span{font-size:2.4rem;margin:0 .6rem 0 .2rem}
+.sai .summary>div:nth-child(3){grid-column:auto;order:0}.sai .summary>div:nth-child(3) .val{font-size:2.6rem;letter-spacing:0}
+.sai .summary{grid-template-columns:1fr 1fr 1fr}
+.yo .summary>div:nth-child(3) .val{font-size:2.6rem;letter-spacing:0}.yo .summary>div:nth-child(3){order:0}
+.miles{display:grid;padding:1rem 2rem 0}
+.mile{display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid #14120c;padding:.5rem 0;line-height:1.3}
+.mile b{font-weight:700;font-size:1.9rem}.mile span{font-weight:900;font-size:2.8rem}
+.mile:nth-child(n+6){display:none}.miles p{font-size:max(1.4rem,13px);padding-top:.6rem}
+.summary small{display:block;font-size:13px}
+.mile:first-child span{font-size:4.6rem;line-height:1.1}
+/* 面の切り替え */
+nav{display:flex;flex-wrap:wrap;padding:2.4rem 1rem 0}
+nav button{border:0;background:none;font-size:1.6rem;font-weight:700;padding:0 1rem;min-height:46px}
+nav button.active{background:#14120c;color:#f6c91f}
+.panel{background:#fffdf3;padding:2.4rem 2rem 3rem}
+/* 見出しと行 */
+.sectitle{display:flex;align-items:baseline;justify-content:space-between;gap:1rem;border:0!important;border-top:.4rem solid #14120c!important;padding-top:.7rem;margin-bottom:.4rem}
+.sectitle .l{font-weight:900;font-size:2rem;line-height:1.35;color:#14120c!important}
+.sectitle .s{display:block;font-size:13px;line-height:1.5}
+.sectitle .tot{font-weight:900;font-size:1.8rem;white-space:nowrap;color:#14120c!important}
+.row{display:flex;align-items:center;justify-content:space-between;gap:1rem;border-bottom:1px solid #d9cfa8;padding:.5rem 0}
+.row .ic{display:none}.row .lb{line-height:1.4}
+.stepper{display:flex;align-items:center;flex:none}
+.stepper button{width:42px;height:44px;border:0;background:none;font-size:22px;font-weight:700;line-height:1}
+.stepper input{width:58px;height:44px;border:0!important;border-bottom:2px solid #14120c!important;background:none;font-size:18px;font-weight:700;text-align:right;color:#14120c!important;padding:0 4px}
+.stepper .u{font-size:14px;min-width:20px;padding-left:3px}
+.balbox{margin-top:2.4rem;border:0!important;border-top:.4rem solid #14120c!important;padding-top:.8rem}
+.balrow{display:flex;justify-content:space-between;align-items:baseline}.balrow .t{font-weight:700}
+.balrow .v{font-weight:900;font-size:3.4rem;line-height:1.2}.balrow .v span{font-size:1.5rem}
+.balsub,.note,.totlabel,.empty{font-size:max(1.4rem,13px);line-height:1.65;color:#57503d}
+.note{margin-top:1.4rem}.note b{color:#14120c}
+.empty{padding:1.6rem 0;color:#14120c}
+/* 1年の額の行・臨時の行は、名を上、額を下の2段 */
+.frow{display:grid;grid-template-columns:1fr auto 44px;gap:0 1rem;align-items:center;border-bottom:1px solid #d9cfa8;padding:.6rem 0}
+.frow>:first-child{grid-column:1/3}.frow .del{grid-row:1;grid-column:3}
+.frow .yrwrap{grid-column:1}.frow .mo{grid-column:2/4;text-align:right;font-size:14px;line-height:1.5}
+.frow .mo b{font-size:18px;margin-left:.4rem;color:#14120c!important}
+.nmInput,.special .lbi{width:100%;height:44px;border:0;background:none;font-size:16px;font-weight:700}
+.yrwrap{display:flex;align-items:center;gap:.5rem}.yru{font-size:14px}
+input.yr{width:84px;height:44px;border:0!important;border-bottom:2px solid #14120c!important;background:none;font-size:18px;font-weight:700;text-align:right;color:#14120c!important;padding:0 4px}
+.special{display:grid;grid-template-columns:86px 1fr 44px;gap:0 1rem;align-items:center;border-bottom:1px solid #d9cfa8;padding:.6rem 0}
+.special .lbi{grid-column:1/3;grid-row:1}.special .del{grid-row:1;grid-column:3}
+.special select{grid-row:2;height:44px;border:0;border-bottom:2px solid #14120c;background:none;font-size:16px;font-weight:700}
+.special>input[type=number]{grid-row:2;grid-column:2/4;justify-self:end;width:96px!important;height:44px;border:0!important;border-bottom:2px solid #14120c!important;background:none!important;font-size:18px!important;font-weight:700;text-align:right;color:#14120c!important;padding:0 4px!important}
+.del{width:44px;height:44px;border:0;background:none;font-size:14px;text-decoration:underline;text-underline-offset:.3rem;color:#57503d}
+/* 打てる所は薄い黄色の地で見分ける。答えの数は黒（赤は足りないときだけ） */
+.stepper input,input.yr,.special>input[type=number]{background:#fff3c2!important}
+.panel div:is([style*="font-size:16px"],[style*="font-size:24px"],[style*="font-size:26px"],[style*="font-size:30px"]){color:#14120c!important}
+.cho{border:0;padding:0}.cho .yr{width:120px;height:50px;font-size:24px}
+.addbtn,.resetbtn,.saveline button,.onaji button{display:inline-block;width:auto;min-height:46px;border:0!important;background:none!important;font-size:1.6rem;font-weight:700;color:#14120c!important;text-decoration:underline;text-underline-offset:.5rem;text-decoration-thickness:2px;text-align:left}
+.resetbtn{display:block;margin-top:1.6rem;font-size:max(1.4rem,13px);font-weight:500;text-decoration-thickness:1px}
+.onaji{border-bottom:1px solid #d9cfa8;padding-bottom:1rem;margin-bottom:1.6rem}.onaji button{background:#14120c!important;color:#f6c91f!important;text-decoration:none;padding:0 1.6rem;min-height:50px}
+.onaji .modo{background:none!important;color:#14120c!important;text-decoration:underline;padding:0}
+.onaji p{font-size:max(1.4rem,13px);line-height:1.6;margin-top:.6rem}
+/* 図 */
+.donutwrap{position:relative;height:200px}.donutcenter{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;pointer-events:none;line-height:1.4}
+.legend{margin-top:1rem}.legend>div{display:flex;justify-content:space-between;border-bottom:1px solid #d9cfa8;padding:.5rem 0;font-size:15px}
+.legend .am,.legend>div>span:last-child{font-weight:700;color:#14120c!important}
+.legend .nm,.legend>div>span:first-child{color:#14120c!important}
+.ratiobar{display:flex;height:44px;margin:.4rem 0}.ratiobar>div{display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden}
+.bigbox .lbl{font-weight:700}.bigbox .yr{font-weight:900;font-size:4.6rem;line-height:1.2}.bigbox .yr span{font-size:1.6rem}.bigbox .mo{font-size:14px;margin-bottom:1.6rem}
+.card{margin-bottom:1.6rem}.totlabel{font-weight:700;color:#14120c}.totval{font-weight:900;font-size:4.6rem;line-height:1.2}.totval span{font-size:1.6rem}
+.toggle{display:flex;gap:1.6rem;margin:.6rem 0}.toggle button{border:0;background:none;min-height:44px;font-size:15px}.toggle .on{font-weight:900;border-bottom:3px solid #14120c}
+.legend3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem;margin:1rem 0}.legend3>div{border:0!important}.legend3 .nm{font-size:13px;white-space:nowrap}.legend3 .am{font-weight:900;font-size:20px;line-height:1.3}.legend3 .am span,.legend3 .pc{font-size:13px;font-weight:500}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:1.4rem 1.6rem;margin-top:1rem}.stat{border-top:2px solid #14120c;padding-top:.5rem}.stat .l,.stat .s{font-size:13px;line-height:1.5}.stat .v{font-weight:900;font-size:2.1rem;line-height:1.35;color:#14120c!important;white-space:nowrap}
+table{width:100%;border-collapse:collapse;font-size:15px}th{font-size:13px;text-align:right;padding:.5rem .2rem;border-bottom:3px solid #14120c;white-space:nowrap}td{text-align:right;padding:.9rem .2rem;border-bottom:1px solid #d9cfa8;white-space:nowrap}th:first-child,td:first-child{text-align:left}
+.taprow{cursor:pointer}.scroll{overflow-x:auto}
+#tarinai>div{margin:1.4rem 2rem 0;background:#14120c;color:#fffdf3;padding:1rem 1.4rem;font-size:max(1.5rem,13px);line-height:1.6}
+.note.ue{margin:.6rem 0 .4rem}
+#heru p{margin:0;background:#fffdf3;padding:0 2rem 3rem;font-size:max(1.4rem,13px);line-height:1.65}
+/* 足元 */
+.saveline{padding:2.6rem 2rem 0}.saveline h2{font-weight:900;font-size:2rem;line-height:1.3;border-top:.5rem solid #14120c;padding-top:.8rem}
+.saveline p{font-size:max(1.4rem,13px);line-height:1.65}.saveline button{display:block}
+.savedtag,#dataMsg{min-height:2.4rem;font-weight:700;color:#14120c!important}
+.foot{padding:2rem 2rem 5rem;font-size:max(1.4rem,13px);line-height:1.65}
+#tip{position:fixed;pointer-events:none;background:#14120c;color:#fffdf3;font-size:14px;font-weight:700;padding:6px 10px;opacity:0;transition:opacity .1s;z-index:50;white-space:nowrap}
+input[type=number]{-moz-appearance:textfield}input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 </style>
 </head>
-<body>
+<body class="su">
 <div class="wrap">
-  <header>
-    <div class="goldline"></div>
-    <div class="eyebrow">出 納 帳</div>
-    <h1>出納帳</h1>
-    <p class="subtitle">月々の実りと出費を記し、暮らしの移ろいを残す</p>
-  </header>
+  <header><p class="lo"><b>出納帳</b><a href="../tools/">工房の道具を見る</a></p>
+  <h1><span class="k">今月、</span><span class="k">いくら残ったか。</span></h1>
+  <p class="wa">単位は万円です。12,000円なら 1.2。<br>毎日でなく、月末にまとめて入れれば足ります。</p></header>
 
   <div class="monthbar">
     <button id="prevM">‹</button>
@@ -128,30 +128,25 @@
   <div class="summary" id="summary"></div>
   <nav id="nav"></nav>
   <main><div class="panel" id="panel"></div>
-    <div class="savedtag" id="savedtag"></div>
-    <div class="toolbar">
-      <button id="exportBtn">記録を書き出す（バックアップ）</button>
-      <button id="importBtn">記録を読み込む</button>
-    </div>
+    <div class="savedtag" id="savedtag" style="padding:.6rem 2rem 0"></div>
+  <div class="saveline">
+    <h2>手元に残す</h2>
+    <p>入れた額は、このブラウザが覚えています。機種を替えるときや履歴を消すときのために、ときどき書き出してください。</p>
+    <button id="exportBtn">データを書き出す</button>
+    <button id="importBtn">データを読み込む</button>
     <input type="file" id="importFile" accept="application/json" style="display:none">
-    <p class="foot">記録はこの端末のブラウザに自動保存されます。<br>機種変更や履歴削除に備え、ときどき「書き出し」でバックアップを取ってください。</p>
-
-    <div style="padding:0 14px; margin-top:18px; border-top:1px solid #2a3547; padding-top:18px;">
-      <button id="saveAppBtn" style="width:100%; padding:13px; background:linear-gradient(180deg,rgba(201,164,76,0.18),rgba(201,164,76,0.06)); border:1px solid rgba(201,164,76,0.45); border-radius:10px; color:#e3c574; font-size:13px; cursor:pointer; font-family:inherit; letter-spacing:1px;">
-        ⬇ このアプリをパソコンに保存する
-      </button>
-      <p style="font-size:10px; color:#9aa3b2; text-align:center; margin:8px 0 0; line-height:1.6;">
-        アプリ本体を保存します（記録のバックアップとは別です）。<br>保存したファイルは、ネットがなくても開けます。
-      </p>
-    </div>
+    <button id="saveAppBtn">このアプリをパソコンに保存する</button>
+    <p>保存したファイルは、ネットがなくても開けます。入れた額は入りません。</p>
+  </div>
+    <p class="foot">入れた額は、どこにも送られません。</p>
   </main>
 </div>
 <div id="tip"></div>
 
 <script>
-var T = {sumi:"#13161c",konjo:"#1b2433",konjoLite:"#243047",ishi:"#2d3a4f",
-  kin:"#c9a44c",kinLite:"#e3c574",washi:"#ece4d3",washiSub:"#9aa3b2",
-  ai:"#5b8fb0",matsu:"#7faa78",beni:"#c17b7b",murasaki:"#9d8ec4",line:"#2a3547"};
+var T = {sumi:"#fff3c2",konjo:"#fffdf3",konjoLite:"#fffdf3",ishi:"#6f6648",
+  kin:"#8a5a00",kinLite:"#14120c",washi:"#14120c",washiSub:"#57503d",
+  ai:"#14508f",matsu:"#1c6b3a",beni:"#b3281e",murasaki:"#6a3a95",line:"#d9cfa8"};
 
 var INCOME_CATS = [
   {key:"salary",  label:"給与",       icon:"🏯"},
@@ -193,7 +188,7 @@ function saveAll(data){
 function flashSaved(){
   var st=document.getElementById('savedtag');
   if(!st) return;
-  st.style.color=T.matsu; st.textContent="✓ 保存しました";
+  st.style.color=T.matsu; st.textContent="保存しました";
   clearTimeout(window._svt);
   window._svt=setTimeout(function(){st.textContent="";},1500);
 }
@@ -291,7 +286,7 @@ function donutSVG(segs, total){
 
 /* ─── 折れ線（月推移） ─── */
 function lineSVG(months){
-  var W=560,H=220,padL=44,padB=40,padT=12,padR=10;
+  var W=350,H=220,padL=44,padB=40,padT=12,padR=20;
   var iw=W-padL-padR, ih=H-padT-padB;
   if(months.length===0) return '';
   var maxV=1;
@@ -307,10 +302,10 @@ function lineSVG(months){
   for(var g=0; g<=2; g++){
     var v=maxV*g/2, y=Y(v);
     grid+='<line x1="'+padL+'" y1="'+y+'" x2="'+(W-padR)+'" y2="'+y+'" stroke="'+T.line+'" stroke-dasharray="2 4"></line>'+
-      '<text x="'+(padL-4)+'" y="'+(y+3)+'" fill="'+T.washiSub+'" font-size="9" text-anchor="end">'+fmt(v)+'</text>';
+      '<text x="'+(padL-4)+'" y="'+(y+3)+'" fill="'+T.washiSub+'" font-size="15" text-anchor="end">'+fmt(v)+'</text>';
   }
   var xl=months.map(function(m,i){
-    return '<text x="'+X(i)+'" y="'+(H-padB+16)+'" fill="'+T.washiSub+'" font-size="9" text-anchor="middle">'+m.short+'</text>';
+    return '<text x="'+X(i)+'" y="'+(H-padB+16)+'" fill="'+T.washiSub+'" font-size="15" text-anchor="middle">'+((months.length-1-i)%Math.ceil(months.length/6)?'':m.short)+'</text>';
   }).join("");
   return '<svg viewBox="0 0 '+W+' '+H+'" width="100%" height="220" style="display:block">'+
     grid+poly("income",T.matsu)+poly("expense",T.beni)+xl+'</svg>';
@@ -318,7 +313,7 @@ function lineSVG(months){
 
 /* ─── 単線グラフ（投資評価額の積み重ね・面塗り） ─── */
 function singleLineSVG(months, color){
-  var W=560,H=200,padL=44,padB=36,padT=12,padR=10;
+  var W=350,H=200,padL=44,padB=36,padT=12,padR=20;
   var iw=W-padL-padR, ih=H-padT-padB;
   if(months.length===0) return '';
   var maxV=1; months.forEach(function(m){ maxV=Math.max(maxV, m.value); });
@@ -328,12 +323,12 @@ function singleLineSVG(months, color){
   for(var g=0; g<=2; g++){
     var v=maxV*g/2, y=Y(v);
     grid+='<line x1="'+padL+'" y1="'+y+'" x2="'+(W-padR)+'" y2="'+y+'" stroke="'+T.line+'" stroke-dasharray="2 4"></line>'+
-      '<text x="'+(padL-4)+'" y="'+(y+3)+'" fill="'+T.washiSub+'" font-size="9" text-anchor="end">'+fmt(v)+'</text>';
+      '<text x="'+(padL-4)+'" y="'+(y+3)+'" fill="'+T.washiSub+'" font-size="15" text-anchor="end">'+fmt(v)+'</text>';
   }
   var pts=months.map(function(m,i){return X(i)+","+Y(m.value);}).join(" ");
   var area=padL+","+(H-padB)+" "+pts+" "+(months.length<=1?X(0):X(months.length-1))+","+(H-padB);
   var dots=months.map(function(m,i){return '<circle cx="'+X(i)+'" cy="'+Y(m.value)+'" r="3" fill="'+color+'" class="seg" data-tip="'+m.short+' '+fmt(m.value)+'万"></circle>';}).join("");
-  var xl=months.map(function(m,i){return '<text x="'+X(i)+'" y="'+(H-padB+16)+'" fill="'+T.washiSub+'" font-size="9" text-anchor="middle">'+m.short+'</text>';}).join("");
+  var xl=months.map(function(m,i){return '<text x="'+X(i)+'" y="'+(H-padB+16)+'" fill="'+T.washiSub+'" font-size="15" text-anchor="middle">'+((months.length-1-i)%Math.ceil(months.length/6)?'':m.short)+'</text>';}).join("");
   return '<svg viewBox="0 0 '+W+' '+H+'" width="100%" height="200" style="display:block">'+
     grid+'<polygon points="'+area+'" fill="'+color+'" opacity="0.12"></polygon>'+
     '<polyline points="'+pts+'" fill="none" stroke="'+color+'" stroke-width="2.5"></polyline>'+dots+xl+'</svg>';
@@ -344,13 +339,13 @@ function render(){
   var m=getMonth(curKey);
   var incT=sum(m.income), expT=sum(m.expense), bal=incT-expT;
 
-  document.getElementById('curMonth').innerHTML = keyToLabel(curKey)+'<small>記録する月</small>';
+  document.getElementById('curMonth').innerHTML = keyToLabel(curKey)+'';
 
   // サマリー
   var sums=[
-    {lbl:"今月の収入", val:incT, col:T.matsu},
-    {lbl:"今月の支出", val:expT, col:T.beni},
-    {lbl:"今月の収支", val:bal, col:bal>=0?T.kin:T.beni}
+    {lbl:parseInt(curKey.slice(5),10)+"月の収入", val:incT, col:T.matsu},
+    {lbl:parseInt(curKey.slice(5),10)+"月の支出", val:expT, col:T.beni},
+    {lbl:parseInt(curKey.slice(5),10)+"月の収支", val:bal, col:bal>=0?T.kin:T.beni}
   ];
   document.getElementById('summary').innerHTML = sums.map(function(s){
     return '<div><div class="lbl">'+s.lbl+'</div><div class="val" style="color:'+s.col+'">'+
@@ -363,7 +358,7 @@ function render(){
     return '<button class="'+(tab===t[0]?'active':'')+'" data-tab="'+t[0]+'">'+t[1]+'</button>';
   }).join('');
 
-  document.getElementById('panel').innerHTML = renderPanel(m, incT, expT, bal);
+  document.getElementById('panel').innerHTML = (tab==='input'||tab==='invest'?'':copyBox('household')) + renderPanel(m, incT, expT, bal);
   bindEvents();
 }
 
@@ -385,47 +380,47 @@ function sectitle(label,sub,color,total){
 
 function renderPanel(m, incT, expT, bal){
   if(tab==="input"){
-    var h=sectitle("実入りの記","今月の収入",T.matsu,incT);
+    var h=copyBox("household")+sectitle("収入","この月に入ってきた額",T.matsu,incT);
     INCOME_CATS.forEach(function(c){ h+=row(c.icon,c.label,m.income[c.key],c.key,"income",T.matsu); });
     h+='<div style="height:20px"></div>';
-    h+=sectitle("出費の記","今月の支出",T.beni,expT);
+    h+=sectitle("支出","この月に出ていった額",T.beni,expT);
     EXPENSE_CATS.forEach(function(c){ h+=row(c.icon,c.label,m.expense[c.key],c.key,"expense",T.beni); });
     var bc=bal>=0?T.kinLite:T.beni;
-    h+='<div class="balbox" style="border:1px solid '+(bal>=0?T.kin:T.beni)+'88">'+
-      '<div class="balrow"><span class="t">今月の収支</span>'+
+    h+='<div class="balbox" style="">'+
+      '<div class="balrow"><span class="t">'+parseInt(curKey.slice(5),10)+'月の収支</span>'+
       '<span class="v" style="color:'+bc+'">'+(bal>=0?"":"▲")+fmt(Math.abs(bal))+'<span>万</span></span></div>'+
-      '<div class="balsub">'+(bal>=0?"今月は黒字。蓄えに回せます。":"今月は赤字。要塞の備えを確認しましょう。")+'</div></div>';
+      '<div class="balsub">'+(incT===0&&expT===0?"まだ何も入っていません。":bal>=0?"黒字です。貯えに回せます。":"赤字です。貯えから出ています。")+'</div></div>';
     return h;
   }
   if(tab==="invest"){
     var s=getSettings();
     var val=investValuation(curKey);
     // 今月の積立
-    var h=sectitle("今月の積立","この月に積み立てた額",T.matsu);
+    var h=copyBox("invest")+sectitle("今月の積み立て","この月に積み立てた額",T.matsu);
     h+=row("📊","NISA 積立",m.invest.nisa,"nisa","invest_m",T.matsu);
     h+=row("🏛️","iDeCo 積立",m.invest.ideco,"ideco","invest_m",T.murasaki);
-    h+='<div style="font-size:11px;color:'+T.washiSub+';margin:8px 0 0;line-height:1.6">この月に積み立てた額を記録します。毎月積み重ねるほど、下の評価額が育っていきます。</div>';
+    h+='<div style="font-size:13px;color:'+T.washiSub+';margin:8px 0 0;line-height:1.6">この月に積み立てた額を記録します。</div>';
 
     // 評価額（積み重ねの結果）
     h+='<div style="height:22px"></div>';
-    h+=sectitle("育った資産","これまでの積み重ね（評価額）",T.kin);
-    h+='<div style="background:'+T.sumi+'; border:1px solid '+T.kin+'44; border-radius:10px; padding:18px; margin-top:8px; text-align:center">'+
-      '<div style="font-size:11px;color:'+T.washiSub+'">この月時点の投資評価額</div>'+
-      '<div style="font-size:30px;font-weight:700;color:'+T.kinLite+';font-family:serif;margin:4px 0 12px">'+fmt(val.total)+'<span style="font-size:14px;color:'+T.washi+'"> 万円</span></div>'+
-      '<div style="display:flex;height:10px;border-radius:5px;overflow:hidden;gap:2px">'+
-      '<div style="flex:'+Math.max(val.nisa,0.01)+';background:'+T.matsu+';border-radius:5px"></div>'+
-      '<div style="flex:'+Math.max(val.ideco,0.01)+';background:'+T.murasaki+';border-radius:5px"></div></div>'+
-      '<div style="display:flex;gap:16px;margin-top:10px;font-size:11px;justify-content:center">'+
+    h+=sectitle("投資の評価額","これまでの積み重ね",T.kin);
+    h+='<div style="background:'+T.sumi+'; border-radius:0; padding:18px; margin-top:8px; text-align:left">'+
+      '<div style="font-size:13px;color:'+T.washiSub+'">この月時点の投資評価額</div>'+
+      '<div style="font-size:30px;font-weight:700;color:'+T.kinLite+';font-family:inherit;margin:4px 0 12px">'+fmt(val.total)+'<span style="font-size:14px;color:'+T.washi+'"> 万円</span></div>'+
+      '<div style="display:flex;height:10px;border-radius:0;overflow:hidden;gap:2px">'+
+      '<div style="flex:'+Math.max(val.nisa,0.01)+';background:'+T.matsu+';border-radius:0"></div>'+
+      '<div style="flex:'+Math.max(val.ideco,0.01)+';background:'+T.murasaki+';border-radius:0"></div></div>'+
+      '<div style="display:flex;gap:16px;margin-top:10px;font-size:13px;justify-content:center">'+
       '<span style="color:'+T.matsu+'">● NISA '+fmt(val.nisa)+'万</span>'+
       '<span style="color:'+T.murasaki+'">● iDeCo '+fmt(val.ideco)+'万</span></div></div>';
 
     // 投資設定（年率・起点）
     h+='<div style="height:22px"></div>';
-    h+=sectitle("運用の設定","年率・記録開始時点",T.ai);
+    h+=sectitle("運用の設定","年率と、始めたときの残高",T.ai);
     h+=row("📈","想定年率",s.returnRate,"returnRate","setting",T.kin,"%","0.5");
     h+=row("💠","開始時のNISA残高",s.startNisa,"startNisa","setting",T.matsu);
     h+=row("💠","開始時のiDeCo残高",s.startIdeco,"startIdeco","setting",T.murasaki);
-    h+='<div style="font-size:11px;color:'+T.washiSub+';margin-top:8px;line-height:1.6">記録を始める前から持っていた残高があれば、ここに入れると評価額に反映されます。年率は「だいたいこのくらいで増える」想定の概算です（実際の相場では上下します）。</div>';
+    h+='<div style="font-size:13px;color:'+T.washiSub+';margin-top:8px;line-height:1.6">記録を始める前から持っていた残高があれば、ここに入れると評価額に反映されます。年率は「だいたいこのくらいで増える」想定の概算です（実際の相場では上下します）。</div>';
     return h;
   }
   if(tab==="pie"){
@@ -437,14 +432,14 @@ function renderPanel(m, incT, expT, bal){
         return '<div><span class="nm"><span style="color:'+s.color+'">●</span> '+s.name+'</span><span class="am">'+fmt(s.value)+'万 '+pc+'%</span></div>';
       }).join('')+'</div>';
     }
-    var h='<div style="font-size:12px; color:'+T.matsu+'; text-align:center; margin-bottom:4px">収入の内訳</div>'+
+    var h='<div style="font-size:13px; color:'+T.matsu+'; text-align:left; margin-bottom:4px">収入の内訳</div>'+
       '<div class="donutwrap">'+donutSVG(incSegs,incT)+
-      '<div class="donutcenter"><div style="font-size:9px;color:'+T.washiSub+'">収入計</div><div style="font-size:15px;color:'+T.matsu+';font-weight:700">'+fmt(incT)+'万</div></div></div>';
+      '<div class="donutcenter"><div style="font-size:13px;color:'+T.washiSub+'">収入計</div><div style="font-size:15px;color:'+T.matsu+';font-weight:700">'+fmt(incT)+'万</div></div></div>';
     h+=(incT>0?legend(incSegs,incT):'<div class="empty">収入の記録がありません</div>');
     h+='<div style="height:22px"></div>';
-    h+='<div style="font-size:12px; color:'+T.beni+'; text-align:center; margin-bottom:4px">支出の内訳</div>'+
+    h+='<div style="font-size:13px; color:'+T.beni+'; text-align:left; margin-bottom:4px">支出の内訳</div>'+
       '<div class="donutwrap">'+donutSVG(expSegs,expT)+
-      '<div class="donutcenter"><div style="font-size:9px;color:'+T.washiSub+'">支出計</div><div style="font-size:15px;color:'+T.beni+';font-weight:700">'+fmt(expT)+'万</div></div></div>';
+      '<div class="donutcenter"><div style="font-size:13px;color:'+T.washiSub+'">支出計</div><div style="font-size:15px;color:'+T.beni+';font-weight:700">'+fmt(expT)+'万</div></div></div>';
     h+=(expT>0?legend(expSegs,expT):'<div class="empty">支出の記録がありません</div>');
     return h;
   }
@@ -455,17 +450,17 @@ function renderPanel(m, incT, expT, bal){
       return {key:k, short:parseInt(p[1],10)+"月", income:sum(mm.income), expense:sum(mm.expense)};
     });
     if(months.length===0) return '<div class="empty">まだ記録がありません。<br>「記帳」タブで今月の収支を入力すると、ここに推移が表示されます。</div>';
-    var h='<div style="font-size:12px; color:'+T.washiSub+'; text-align:center; margin-bottom:8px">月ごとの収入と支出（直近'+months.length+'ヶ月）</div>';
+    var h='<div style="font-size:13px; color:'+T.washiSub+'; text-align:left; margin-bottom:8px">月ごとの収入と支出（直近'+months.length+'ヶ月）</div>';
     h+='<div style="position:relative">'+lineSVG(months)+'</div>';
-    h+='<div style="display:flex; gap:16px; justify-content:center; font-size:11px; margin-top:8px">'+
+    h+='<div style="display:flex; gap:16px; justify-content:flex-start; font-size:13px; margin-top:8px">'+
       '<span style="color:'+T.matsu+'">━ 収入</span><span style="color:'+T.beni+'">━ 支出</span></div>';
     // 平均
     var avgI=months.reduce(function(a,m){return a+m.income;},0)/months.length;
     var avgE=months.reduce(function(a,m){return a+m.expense;},0)/months.length;
     h+='<div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin-top:16px">'+
-      '<div style="background:'+T.sumi+'; border:1px solid '+T.line+'; border-radius:8px; padding:12px; text-align:center"><div style="font-size:10px;color:'+T.washiSub+'">平均収入</div><div style="font-size:16px;color:'+T.matsu+';font-weight:700;font-family:serif">'+fmt(avgI)+'万</div></div>'+
-      '<div style="background:'+T.sumi+'; border:1px solid '+T.line+'; border-radius:8px; padding:12px; text-align:center"><div style="font-size:10px;color:'+T.washiSub+'">平均支出</div><div style="font-size:16px;color:'+T.beni+';font-weight:700;font-family:serif">'+fmt(avgE)+'万</div></div>'+
-      '<div style="background:'+T.sumi+'; border:1px solid '+T.line+'; border-radius:8px; padding:12px; text-align:center"><div style="font-size:10px;color:'+T.washiSub+'">平均収支</div><div style="font-size:16px;color:'+((avgI-avgE)>=0?T.kinLite:T.beni)+';font-weight:700;font-family:serif">'+(avgI-avgE>=0?"":"▲")+fmt(Math.abs(avgI-avgE))+'万</div></div></div>';
+      '<div style="background:'+T.sumi+'; border-radius:0; padding:12px; text-align:left"><div style="font-size:13px;color:'+T.washiSub+'">平均収入</div><div style="font-size:16px;color:'+T.matsu+';font-weight:700;font-family:inherit">'+fmt(avgI)+'万</div></div>'+
+      '<div style="background:'+T.sumi+'; border-radius:0; padding:12px; text-align:left"><div style="font-size:13px;color:'+T.washiSub+'">平均支出</div><div style="font-size:16px;color:'+T.beni+';font-weight:700;font-family:inherit">'+fmt(avgE)+'万</div></div>'+
+      '<div style="background:'+T.sumi+'; border-radius:0; padding:12px; text-align:left"><div style="font-size:13px;color:'+T.washiSub+'">平均収支</div><div style="font-size:16px;color:'+((avgI-avgE)>=0?T.kinLite:T.beni)+';font-weight:700;font-family:inherit">'+(avgI-avgE>=0?"":"▲")+fmt(Math.abs(avgI-avgE))+'万</div></div></div>';
 
     // ── 投資評価額の積み重ね ──
     var anyInvest = keys.some(function(k){var mm=store[k]; return mm.invest&&(mm.invest.nisa>0||mm.invest.ideco>0);}) || getSettings().startNisa>0 || getSettings().startIdeco>0;
@@ -475,10 +470,10 @@ function renderPanel(m, incT, expT, bal){
         return {short:parseInt(p[1],10)+"月", value:v.total};
       });
       h+='<div style="height:26px"></div>';
-      h+='<div style="font-size:12px; color:'+T.kinLite+'; text-align:center; margin-bottom:8px">積み上げてきた投資資産（評価額の推移）</div>';
+      h+='<div style="font-size:13px; color:'+T.kinLite+'; text-align:left; margin-bottom:8px">投資の評価額</div>';
       h+='<div style="position:relative">'+singleLineSVG(ivMonths, T.kin)+'</div>';
       var latest=investValuation(keys[keys.length-1]);
-      h+='<div style="text-align:center; margin-top:8px; font-size:11px; color:'+T.washiSub+'">最新の評価額　<span style="color:'+T.kinLite+'; font-size:15px; font-weight:700; font-family:serif">'+fmt(latest.total)+'万</span></div>';
+      h+='<div style="text-align:left; margin-top:8px; font-size:13px; color:'+T.washiSub+'">最新の評価額　<span style="color:'+T.kinLite+'; font-size:15px; font-weight:700; font-family:inherit">'+fmt(latest.total)+'万</span></div>';
     }
     return h;
   }
@@ -489,16 +484,42 @@ function renderPanel(m, incT, expT, bal){
     keys.forEach(function(k){
       var mm=getMonth(k); var i=sum(mm.income), e=sum(mm.expense), b=i-e;
       var isCur=(k===curKey);
-      h+='<tr class="taprow" data-go="'+k+'" style="'+(isCur?'background:rgba(201,164,76,0.1)':'')+'">'+
+      h+='<tr class="taprow" data-go="'+k+'" style="'+(isCur?'background:rgba(246,201,31,0.1)':'')+'">'+
         '<td style="text-align:left; color:'+(isCur?T.kinLite:T.washi)+'; font-weight:'+(isCur?700:400)+'">'+keyToLabel(k)+(isCur?' ◀':'')+'</td>'+
         '<td style="color:'+T.matsu+'">'+fmt(i)+'</td>'+
         '<td style="color:'+T.beni+'">'+fmt(e)+'</td>'+
         '<td style="color:'+(b>=0?T.kinLite:T.beni)+'; font-weight:700">'+(b>=0?"":"▲")+fmt(Math.abs(b))+'</td></tr>';
     });
-    h+='</tbody></table><div style="margin-top:8px; font-size:10px; color:'+T.washiSub+'; text-align:right">単位：万円　行をタップでその月へ　◀＝表示中の月</div></div>';
+    h+='</tbody></table><div style="margin-top:8px; font-size:13px; color:'+T.washiSub+'; text-align:right">単位：万円　行をタップでその月へ　◀＝表示中の月</div></div>';
     return h;
   }
   return "";
+}
+
+/* ─── 先月と同じ額を入れる（2027-01-01 理子） ─── */
+var copied=null; // 直前に入れた月と、入れる前の中身（元に戻す用。保存はしない）
+var COPY={ household:{bags:["income","expense"], skip:{bonus:1,temp:1}, note:"賞与と臨時収入は入れません。"}, invest:{bags:["invest"], skip:{}, note:""} };
+function prevHas(kind){
+  var q=store[shiftMonth(curKey,-1)]; if(!q) return false;
+  return COPY[kind].bags.some(function(b){ for(var k in (q[b]||{})){ if(!COPY[kind].skip[k] && q[b][k]>0) return true; } return false; });
+}
+function copyBox(kind){
+  var m=getMonth(curKey);
+  if(copied && copied.key===curKey && copied.kind===kind)
+    return '<div class="onaji"><p>先月の額を入れました。違うところだけ直してください。</p><button class="modo" data-modo="1">元に戻す</button></div>';
+  if(COPY[kind].bags.some(function(b){return sum(m[b])>0;}) || !prevHas(kind)) return '';
+  return '<div class="onaji"><button data-onaji="'+kind+'">先月と同じ額を入れる</button>'+(COPY[kind].note?'<p>'+COPY[kind].note+'</p>':'')+'</div>';
+}
+function bindCopy(panel){
+  var b=panel.querySelector('[data-onaji]'), u=panel.querySelector('[data-modo]');
+  if(b) b.onclick=function(){
+    var kind=b.getAttribute('data-onaji'), m=getMonth(curKey), q=getMonth(shiftMonth(curKey,-1));
+    copied={key:curKey, kind:kind, before:JSON.stringify(m)};
+    COPY[kind].bags.forEach(function(g){ for(var k in q[g]){ if(!COPY[kind].skip[k]) m[g][k]=q[g][k]; } });
+    if(kind==='household') tab='input';   // 入れた額が見える面へ
+    saveAll(store); render();
+  };
+  if(u) u.onclick=function(){ store[copied.key]=JSON.parse(copied.before); copied=null; saveAll(store); render(); };
 }
 
 /* ─── イベント ─── */
@@ -526,7 +547,7 @@ function bindEvents(){
       var step=parseFloat(b.getAttribute('data-step'))||0.5;
       var d=b.getAttribute('data-act')==='inc'?step:-step;
       var bag=bagFor(kind);
-      bag[key]=clamp(Math.round((bag[key]+d)*10)/10);
+      bag[key]=clamp(Math.round((bag[key]+d)*10)/10); copied=null;
       saveAll(store); render();
     };
   });
@@ -534,13 +555,15 @@ function bindEvents(){
     inp.onchange=function(){
       var key=inp.getAttribute('data-input'), kind=inp.getAttribute('data-kind');
       var bag=bagFor(kind);
-      bag[key]=clamp(Number(inp.value)||0);
+      bag[key]=clamp(Number(inp.value)||0); copied=null;
       saveAll(store); render();
     };
   });
   panel.querySelectorAll('[data-go]').forEach(function(tr){
     tr.onclick=function(){ curKey=tr.getAttribute('data-go'); tab="input"; render(); };
   });
+
+  bindCopy(panel);
 
   // ツールチップ
   var tip=document.getElementById('tip');
@@ -576,8 +599,8 @@ document.getElementById('importBtn').onclick=function(){ document.getElementById
   rd.onload=function(){
     try{
       var data=JSON.parse(rd.result);
-      store=data; saveAll(store); render();
-      var st=document.getElementById('savedtag'); st.style.color=T.matsu; st.textContent="✓ 記録を読み込みました";
+      store=data; copied=null; saveAll(store); render();
+      var st=document.getElementById('savedtag'); st.style.color=T.matsu; st.textContent="記録を読み込みました";
     }catch(err){
       var st=document.getElementById('savedtag'); st.style.color=T.beni; st.textContent="読み込みに失敗しました（ファイル形式をご確認ください）";
     }
@@ -618,8 +641,8 @@ document.getElementById('importBtn').onclick=function(){ document.getElementById
       var a=document.createElement('a');
       a.href=url; a.download="出納帳.html"; a.click();
       URL.revokeObjectURL(url);
-      btn.textContent="✓ 保存しました";
-      setTimeout(function(){ btn.innerHTML="⬇ このアプリをパソコンに保存する"; },1800);
+      btn.textContent="保存しました";
+      setTimeout(function(){ btn.innerHTML="このアプリをパソコンに保存する"; },1800);
     }catch(e){
       btn.textContent="保存できませんでした";
       render();
