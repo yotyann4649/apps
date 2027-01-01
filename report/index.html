@@ -926,6 +926,36 @@ function renderPillar() {
   document.getElementById('v-pillar-desc').innerHTML = pd.desc || '—';
 }
 
+// 2027-01-01 理子〔舷門〕：時刻が分からない方で、その日のうちに太陽の星座・暦の年・月が替わる日だけ、断りを出す
+//   ほかの日は null。手で入れた天体と senjutsu取込 には出さない（自動入力とサンプルの値のときだけ）
+function unknownTimeShift() {
+  if ((document.getElementById('inp-hour')||{}).value !== '' || planetsKey === null || planetsKey !== birthKey()) return null;
+  try {
+    const a = document.getElementById('inp-birth').value.split('-').map(Number), lon = window.currentBirthPlace().lon;
+    const at = min => new Date(Date.UTC(a[0], a[1]-1, a[2], -9, min));
+    const sign = min => sjSign(norm360(sunLonDeg(at(min)))).sign;
+    const p0 = sizhu(at(0), lon, 9), p1 = sizhu(at(1439), lon, 9);
+    const out = { sun: null, year: p0.year !== p1.year, month: p0.month !== p1.month };
+    const from = sign(0), to = sign(1439);
+    if (from !== to) {
+      let lo = 0, hi = 1439;
+      while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (sign(mid) === from) lo = mid; else hi = mid; }
+      const t = m => Math.floor(m/60) + '時' + (m % 60 ? '半' : '');
+      out.sun = { from, to, noon: sign(720), t1: t(Math.floor(lo/30)*30), t2: t(Math.ceil(hi/30)*30) };
+    }
+    return (out.sun || out.year || out.month) ? out : null;
+  } catch(e) { return null; }
+}
+function sunShiftNote() {
+  const s = (unknownTimeShift()||{}).sun;
+  if (!s) return '';
+  const other = s.noon === s.from ? s.to : s.from;   // 12時で出していないほうの星座
+  // 0時より前・24時よりあとの方は、その日にいないので書かない
+  const mae = s.t1 === '0時' ? '' : `${s.t1}より前に生まれた方は${s.from}`;
+  const ato = s.t2 === '24時' ? '' : `${s.t2}よりあとに生まれた方は${s.to}`;
+  return `<p class="muted" style="margin-bottom:1.4em">※生まれた時刻が分からないため、昼の12時として計算し、${s.noon}と出しています。この日は、${s.t1}から${s.t2}のあいだに、太陽が${s.from}から${s.to}へ移りました。${[mae,ato].filter(Boolean).join('、')}です。時刻に心当たりのない方は、${other}の可能性も残ります。</p>`;
+}
+
 // ════════════════════════════════════════════
 //  BUILD PLANET REPORT HTML
 // ════════════════════════════════════════════
@@ -959,6 +989,7 @@ function buildPlanetReportHTML(planet) {
     </div>
   </div>
   <div class="planet-desc-box">
+    ${planet.id==='sun'?sunShiftNote():''}
     <div class="planet-desc-label">この星が描く物語</div>
     <div class="layer-note">${planet.deg}度という位置の、大きな流れ</div>
     <div class="planet-desc-text">${descHtml}</div>
@@ -1583,10 +1614,14 @@ function renderGogyo(){
   // 時刻が分からない方：時柱を12時で出しているので、五行の数はここで揺れる（判断室 K-1016214527【Ａ 書く】・言い回しは結さん 10-17 の短い形）
   const hourEl=document.getElementById('inp-hour');
   const noTime=!!hourEl && hourEl.value==='';
+  const shift=noTime?unknownTimeShift():null;   // 暦の月（立春の日は年も）が替わる日だけ
+  // 日の2文字：日本なら変わるのは真夜中の前後だけ。「その他」（外国など）は言い切らない（字は結さん 2027-01-02）
+  const dayText=(document.getElementById('inp-place')||{}).value==='__other__'?'日の2文字も、真夜中の前後に生まれた方は、変わることがあります。':'日の2文字が変わることがあるのは、夜の11時ごろから深夜の1時ごろまでに生まれた方だけです。それ以外の時間なら、日の2文字は<span style=display:inline-block>このままです。</span>';
+  const shiftText=shift&&shift.month?`この日は、占いで使う暦の上で${shift.year?'年と月':'月'}が替わる日でもあります。そのため、${shift.year?'年の2文字と月の2文字':'月の2文字'}も、実際の時刻によって変わることがあります。`:'';
   body.innerHTML=`<p>あなたの設計図でいちばん豊かなのは<strong>${names(strongs)}</strong>の気です。${strongText}</p>`+
     `<p>反対に控えめなのは<strong>${names(weaks)}</strong>の気。${kb(weaks)}ここは足りないのではなく「伸びしろ」。意識して補うと、人としての幅がぐっと広がります。</p>`+
     `<p class="muted">※四柱8文字（年・月・日・時の干支）から集計：木${m['木']}・火${m['火']}・土${m['土']}・金${m['金']}・水${m['水']}</p>`+
-    (noTime?`<p class="muted">※生まれた時刻が分からないため、1日のまん中の12時として計算しています。8文字のうち時の2文字は、実際の時刻によって変わることがあります。</p>`:'');
+    (noTime?`<p class="muted" style="text-wrap:pretty">※生まれた時刻が分からないため、1日のまん中の12時として計算しています。8文字のうち時の2文字は、実際の時刻によって変わることがあります。${dayText}${shiftText}</p>`:'');
 }
 
 </script>
