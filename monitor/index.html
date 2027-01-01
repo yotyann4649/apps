@@ -108,6 +108,10 @@ details.cat[open] summary::after{content:'－'}
 .done-box{border:1px solid var(--gold);background:var(--paper-soft);padding:22px 20px;margin-top:20px}
 .no{font-family:'EB Garamond',serif;font-size:22px;letter-spacing:.06em;color:var(--gold)}
 pre{white-space:pre-wrap;word-break:break-all;background:var(--paper-deep);padding:12px;font-size:12.5px;line-height:1.55;margin-top:12px;border:1px solid var(--rule)}
+/* 店の名と作っている人（早見の頁と同じ字） */
+.mise{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;margin-bottom:4px}
+.mise b{font-size:17px}.mise span{color:var(--ink-2);font-size:13.5px}
+p,dd,li,h1,label,.trial,.consent div{text-wrap:pretty}h1,.trial,.agree{word-break:auto-phrase}
 </style>
 </head>
 <body>
@@ -115,6 +119,7 @@ pre{white-space:pre-wrap;word-break:break-all;background:var(--paper-deep);paddi
 <div class="trial" role="note">これは<b>試しのお申し込み（無料モニター用）</b>です。お代はいただきません。</div>
 
 <main class="wrap">
+  <p class="mise"><b class="mincho">三星鑑</b><span>作っている人　びわこ</span></p>
   <h1 class="mincho">あなたの分析を、お作りします</h1>
   <p class="lead">生まれた日と場所から、あなたという人を読み解いたレポートと音声をお作りします。ここに書いていただいたことは、分析を作ることと、そのお届けやご連絡に使います。くわしくは、送るボタンの前の「いただいた情報の扱い」をお読みください。</p>
 
@@ -266,7 +271,7 @@ pre{white-space:pre-wrap;word-break:break-all;background:var(--paper-deep);paddi
 
     <div class="send">
       <button type="submit" class="btn" id="go">試しの申し込みを送る</button>
-      <p class="agree">お代はいただきません。送ったあとに、受付番号をお見せします。</p>
+      <p class="agree">お代はいただきません。カード番号をお聞きすることもありません。送ったあとに、受付番号をお見せします。</p>
     </div>
   </form>
 
