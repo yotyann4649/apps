@@ -138,7 +138,7 @@ input[type=number]{-moz-appearance:textfield}input[type=number]::-webkit-outer-s
   <div class="saveline">
     <h2>手元に残す</h2>
     <p>入れた額は、このブラウザが覚えています。次も、いまと同じ開き方で開いてください。noteなどのアプリの中で開いたときと、SafariやChromeで開いたときでは、記録が別になることがあります。</p>
-    <p style="margin-top:.8rem">機種を替えるときや履歴を消すときのために、ときどき書き出してください。</p>
+    <p style="margin-top:.8rem">iPhoneなどのSafariでは、7日ほど触らずにいると、入れた額が消えることがあります。額を入れたら、そのつど「データを書き出す」で手元に残してください。消えたときは、「データを読み込む」で戻せます。機種を替えるときや、履歴を消すときも同じです。</p>
     <button id="exportDataBtn">データを書き出す</button>
     <button id="importDataBtn">データを読み込む</button>
     <input type="file" id="importDataFile" accept=".json" style="display:none">
@@ -233,7 +233,7 @@ function exportData(){
     var today = new Date();
     var ymd = today.getFullYear()+String(today.getMonth()+1).padStart(2,'0')+String(today.getDate()).padStart(2,'0');
     a.href = url; a.download = "歳計帳データ_"+ymd+".json"; a.click();
-    URL.revokeObjectURL(url);
+    setTimeout(function(){ URL.revokeObjectURL(url); },60000); // すぐ手放すと、書き出しが間に合わないことがある
     return true;
   }catch(e){ return false; }
 }
@@ -330,7 +330,7 @@ function renderPanel(incY,expY,balY,rate){
     p.income.forEach(function(it){h+=frow(it,"income",T.matsu);});
     h+='<button class="addbtn" data-add="income" style="background:rgba(127,170,120,0.12); border:1px solid rgba(127,170,120,0.4); color:'+T.matsu+'">＋ 収入の費目を足す</button>';
     h+='<div style="margin-top:16px; padding:12px 14px; background:'+T.sumi+'; border-radius:0; font-size:13px; color:'+T.washiSub+'; line-height:1.7">年の額を入れると、右に「ひと月あたり」が出ます。年払いの保険や税金も、ここで月割りに直せます。</div>';
-    h+='<button class="resetbtn" data-reset="1">初期値に戻す</button>';
+    h+=resetBox();
     return h;
   }
   if(tab==="ratio"){
@@ -442,6 +442,21 @@ function renderPanel(incY,expY,balY,rate){
   return "";
 }
 
+// 初期値に戻す：押してもすぐには消さず、その場で1回確かめる（アプリの中のブラウザでは confirm が出ないことがあるので、頁の中で聞く）
+function resetBox(){
+  return '<button class="resetbtn" data-reset="1">初期値に戻す</button>'+
+    '<div class="onaji" data-kesu="1" hidden style="border:0;margin:1.6rem 0 0"><p style="margin:0 0 1rem">入れた額がすべて消えて、見本の額に戻ります。元には戻せません。</p>'+
+    '<button data-yame="1">やめる</button><button class="modo" data-modosu="1" style="margin-left:2rem">消して見本に戻す</button></div>';
+}
+function bindReset(panel){
+  var b=panel.querySelector('[data-reset]'), q=panel.querySelector('[data-kesu]'); if(!b) return;
+  var no=q.querySelector('[data-yame]');
+  function ask(on){ q.hidden=!on; b.style.display=on?'none':''; (on?no:b).focus(); }
+  b.onclick=function(){ ask(true); };
+  no.onclick=function(){ ask(false); };
+  q.querySelector('[data-modosu]').onclick=function(){ p=defaults(); nextId=100; render(); };
+}
+
 function bindEvents(){
   document.querySelectorAll('#nav button').forEach(function(b){
     b.onclick=function(){tab=b.getAttribute('data-tab'); render();};
@@ -474,8 +489,7 @@ function bindEvents(){
       render();
     };
   });
-  var rb=panel.querySelector('[data-reset]');
-  if(rb) rb.onclick=function(){p=defaults(); nextId=100; render();};
+  bindReset(panel);
 
   // 手持ち資産（自由への距離タブ）
   var ab=panel.querySelector('[data-asset]');
