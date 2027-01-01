@@ -142,7 +142,7 @@ input[type=number]{-moz-appearance:textfield}input[type=number]::-webkit-outer-s
   <div class="saveline">
     <h2>手元に残す</h2>
     <p>入れた額は、このブラウザが覚えています。次も、いまと同じ開き方で開いてください。noteなどのアプリの中で開いたときと、SafariやChromeで開いたときでは、記録が別になることがあります。</p>
-    <p style="margin-top:.8rem">機種を替えるときや履歴を消すときのために、ときどき書き出してください。</p>
+    <p style="margin-top:.8rem">iPhoneなどのSafariでは、7日ほど触らずにいると、入れた額が消えることがあります。額を入れたら、そのつど「データを書き出す」で手元に残してください。消えたときは、「データを読み込む」で戻せます。機種を替えるときや、履歴を消すときも同じです。</p>
     <button id="exportDataBtn">データを書き出す</button>
     <button id="importDataBtn">データを読み込む</button>
     <input type="file" id="importDataFile" accept=".json" style="display:none">
@@ -260,7 +260,7 @@ function exportData(){
     var today = new Date();
     var ymd = today.getFullYear()+String(today.getMonth()+1).padStart(2,'0')+String(today.getDate()).padStart(2,'0');
     a.href = url; a.download = "資産要塞データ_"+ymd+".json"; a.click();
-    URL.revokeObjectURL(url);
+    setTimeout(function(){ URL.revokeObjectURL(url); },60000); // すぐ手放すと、書き出しが間に合わないことがある
     return true;
   }catch(e){ return false; }
 }
@@ -290,6 +290,11 @@ function fmt(v){
 }
 function sum(obj){var s=0; for(var k in obj){s+=obj[k];} return s;}
 
+// 何歳まで見るか。ふつうは72歳まで。63歳からは、いまの年齢から10年先まで
+function lastAge(){ return Math.max(72, p.currentAge+10); }
+// 独立する年齢。いまの年齢より前にはしない
+function indepNow(){ return Math.max(p.currentAge, Math.min(lastAge(), p.indepAge)); }
+
 function compute(){
   var incomeTotal=sum(p.income);
   var baseExpense=sum(p.expense);
@@ -315,7 +320,7 @@ function compute(){
   var startM=p.startMonth||1;
   var firstFrac=(13-startM)/12; // 開始年の残り月数の割合（1月開始=1.0、6月開始=7/12）
   var firstIdx=true, stopAge=null, shortAge=null; // 積立を続けられなくなる年齢／貯えが足りなくなる年齢
-  for(var age=p.currentAge; age<=72; age++){
+  for(var age=p.currentAge; age<=lastAge(); age++){
     var year=new Date().getFullYear()+(age-p.currentAge); // 開いた年から数える（2026固定だと翌年に1年ずれる）
     var frac=firstIdx?firstFrac:1; // 最初の年だけ残り月数分
     var nisoM = age>=p.nisoSwitchAge2 ? p.nisoMonthly3 : age>=p.nisoSwitchAge1 ? p.nisoMonthly2 : p.nisoMonthly;
@@ -389,7 +394,7 @@ function compute(){
     return null;
   }
 
-  return {lasts:lasts, incomeTotal:incomeTotal, baseExpense:baseExpense, investMonthly:investMonthly,
+  return {lastAge:lastAge(), lasts:lasts, incomeTotal:incomeTotal, baseExpense:baseExpense, investMonthly:investMonthly,
     totalNow:totalNow, specialYearTotal:specialYearTotal, expenseYearTotal:expenseYearTotal,
     specialIncomeYearTotal:specialIncomeYearTotal, incomeYearTotal:incomeYearTotal, incomeMonthAvg:incomeMonthAvg,
     expenseMonthAvg:expenseMonthAvg, monthlyBalanceAvg:monthlyBalanceAvg,
@@ -588,7 +593,7 @@ function renderPanel(c){
       '<div class="balrow"><span class="t">月に残る額（平均）</span>'+
       '<span class="v" style="color:'+bc+'">'+(c.monthlyBalanceAvg>=0?"":"▲")+Math.abs(c.monthlyBalanceAvg).toFixed(1)+'<span>万/月</span></span></div>'+
       '<div class="balsub">臨時の収支（出費年'+c.specialYearTotal+'万・収入年'+c.specialIncomeYearTotal+'万）を含めた平均 ／ 年間 '+aka((c.monthlyBalanceAvg*12).toFixed(0))+'万'+(c.monthlyBalanceAvg>=0?'の蓄え':'')+'</div></div>';
-    h+='<button class="resetbtn" data-reset="1">初期値に戻す</button>';
+    h+=resetBox();
     return h;
   }
   if(tab==="monthly"){
@@ -636,7 +641,7 @@ function renderPanel(c){
     h+='<button class="addbtn" data-addspi="1" style="background:rgba(127,170,120,0.12); border-color:rgba(127,170,120,0.4); color:'+T.matsu+'">＋ 臨時収入を足す</button>';
     h+='<div style="margin-top:16px; padding:14px; background:'+T.sumi+'; border-radius:0; ">'+
       '<div style="display:flex; justify-content:space-between; font-size:13px; color:'+T.washi+'"><span>年間の臨時収入 合計</span><span style="color:'+T.matsu+'; font-weight:700">'+c.specialIncomeYearTotal+'万</span></div></div>';
-    h+='<button class="resetbtn" data-reset="1">初期値に戻す</button>';
+    h+=resetBox();
     return h;
   }
   if(tab==="assets"){
@@ -667,7 +672,7 @@ function renderPanel(c){
     h+=ledgerRow("🏯","退職する年齢",p.retireAge,"retireAge","age",T.washi,1);
     h+=ledgerRow("📅","試算を始める月",p.startMonth,"startMonth","month",T.kinLite,1);
     h+='<div style="font-size:13px; color:'+T.washiSub+'; margin-top:8px; line-height:1.6">「始める月」を今の月に合わせると、初年度は残りの月数ぶんだけ計算され、年の途中でも自然な試算になります（例：6月開始なら初年度は7か月ぶん）。</div>';
-    h+='<button class="resetbtn" data-reset="1">初期値に戻す</button>';
+    h+=resetBox();
     return h;
   }
   if(tab==="invest"){
@@ -679,7 +684,7 @@ function renderPanel(c){
     h+=ledgerRow("③","NISA積み立て（最終）",p.nisoMonthly3,"nisoMonthly3","field",T.matsu);
     h+=ledgerRow("🏛️","iDeCo積み立て",p.iDecoMonthly,"iDecoMonthly","field",T.murasaki,0.1);
     h+=ledgerRow("📈","年利（期待）",p.returnRate,"returnRate","field",T.kin,0.5);
-    h+='<button class="resetbtn" data-reset="1">初期値に戻す</button>';
+    h+=resetBox();
     return h;
   }
   if(tab==="chart"){
@@ -689,8 +694,8 @@ function renderPanel(c){
     var stats=[
       {l:"現在の総資産", v:c.totalNow.toLocaleString()+"万", col:T.washi, s:"現金・NISA・iDeCo"},
       {l:"月に残る額（平均）", v:aka(c.monthlyBalanceAvg.toFixed(1))+"万/月", col:c.monthlyBalanceAvg>=0?T.matsu:T.beni, s:"年"+aka((c.monthlyBalanceAvg*12).toFixed(0))+"万"},
-      {l:"退職のとき（"+p.retireAge+"歳）", v:aka(c.retire.total.toLocaleString())+"万", col:T.kinLite, s:"NISA"+c.retire.nisa.toLocaleString()+"万含む"},
-      {l:"年4%ずつ使うなら", v:c.retire.total>0?Math.round(c.retire.total*0.04/12)+"万/月":"出せません", col:T.kin, s:c.retire.total>0?"退職したあとの目安":"貯えが足りないため"}
+      {l:c.retire.age===p.retireAge?"退職のとき（"+p.retireAge+"歳）":c.retire.age+"歳のとき", v:aka(c.retire.total.toLocaleString())+"万", col:T.kinLite, s:"NISA"+c.retire.nisa.toLocaleString()+"万含む"},
+      {l:"年4%ずつ使うなら", v:c.retire.total>0?Math.round(c.retire.total*0.04/12)+"万/月":"出せません", col:T.kin, s:c.retire.total>0?(c.retire.age===p.retireAge?"退職したあとの目安":c.retire.age+"歳の貯えで見た目安"):"貯えが足りないため"}
     ];
     h+='<div class="grid2">'+stats.map(function(it){
       return '<div class="stat"><div class="l">'+it.l+'</div><div class="v" style="color:'+it.col+'">'+it.v+'</div><div class="s">'+it.s+'</div></div>';
@@ -718,7 +723,7 @@ function renderPanel(c){
         '<div style="font-size:13px; color:'+T.matsu+'">いまから '+fromNow+'年後 ―― 退職('+p.retireAge+'歳)'+(c.fiAge<=p.retireAge?'までに届きます':'より後です')+'</div></div>';
     } else {
       h+='<div style="background:'+T.sumi+'; border-radius:0; padding:16px; text-align:left; margin-bottom:6px">'+
-        '<div style="font-size:13px; color:'+T.washi+'; line-height:1.7">72歳までの試算では、まだ到達しません。<br><span style="font-size:13px; color:'+T.washiSub+'">支出を抑えるか、積み立て・年利を見直すと近づきます。</span></div></div>';
+        '<div style="font-size:13px; color:'+T.washi+'; line-height:1.7">'+c.lastAge+'歳までの試算では、まだ到達しません。<br><span style="font-size:13px; color:'+T.washiSub+'">支出を抑えるか、積み立て・年利を見直すと近づきます。</span></div></div>';
     }
     // iDeCo は原則60歳から。60歳より前に届く人には、iDeCo を入れて見ていることを出す（数は変えない）
     if(c.fiAge!==null && c.fiAge<60 && c.rows.some(function(r){return r.age===c.fiAge && r.ideco>0;}))
@@ -761,7 +766,7 @@ function renderPanel(c){
     return h;
   }
   if(tab==="indep"){
-    var ia=p.indepAge;
+    var ia=indepNow();
     var sv=c.survivalYears(ia);
     var assets=sv.assets;
     var fromNow=ia-p.currentAge;
@@ -812,7 +817,7 @@ function renderPanel(c){
     h+='<div style="display:grid; grid-template-columns:1fr 1fr; gap:10px">';
     function lozenge(label,age,col){
       if(age===null){
-        return '<div style="background:'+T.sumi+'; border-radius:0; padding:14px; text-align:left"><div style="font-size:13px; color:'+T.washiSub+'">'+label+'暮らせる</div><div style="font-size:13px; color:'+T.washiSub+'; margin-top:4px; line-height:1.5">72歳まででは<br>届きません</div></div>';
+        return '<div style="background:'+T.sumi+'; border-radius:0; padding:14px; text-align:left"><div style="font-size:13px; color:'+T.washiSub+'">'+label+'暮らせる</div><div style="font-size:13px; color:'+T.washiSub+'; margin-top:4px; line-height:1.5">'+c.lastAge+'歳まででは<br>届きません</div></div>';
       }
       var fn=age-p.currentAge;
       return '<div style="background:'+T.sumi+'; border-radius:0; padding:14px; text-align:left"><div style="font-size:13px; color:'+T.washiSub+'">'+label+'暮らせる</div><div style="font-size:24px; font-weight:700; color:'+col+'; font-family:inherit; margin:2px 0">'+age+'<span style="font-size:13px; color:'+T.washi+'">歳</span></div><div style="font-size:13px; color:'+T.matsu+'">いまから'+fn+'年後</div></div>';
@@ -829,6 +834,21 @@ function renderPanel(c){
 
 /* ─────────────── イベント ─────────────── */
 function clamp(v){return v<0?0:v;}
+
+// 初期値に戻す：押してもすぐには消さず、その場で1回確かめる（アプリの中のブラウザでは confirm が出ないことがあるので、頁の中で聞く）
+function resetBox(){
+  return '<button class="resetbtn" data-reset="1">初期値に戻す</button>'+
+    '<div class="onaji" data-kesu="1" hidden style="border:0;margin:1.6rem 0 0"><p style="margin:0 0 1rem">入れた額がすべて消えて、見本の額に戻ります。元には戻せません。</p>'+
+    '<button data-yame="1">やめる</button><button class="modo" data-modosu="1" style="margin-left:2rem">消して見本に戻す</button></div>';
+}
+function bindReset(panel){
+  var b=panel.querySelector('[data-reset]'), q=panel.querySelector('[data-kesu]'); if(!b) return;
+  var no=q.querySelector('[data-yame]');
+  function ask(on){ q.hidden=!on; b.style.display=on?'none':''; (on?no:b).focus(); }
+  b.onclick=function(){ ask(true); };
+  no.onclick=function(){ ask(false); };
+  q.querySelector('[data-modosu]').onclick=function(){ p=defaults(); nextId=100; render(); };
+}
 
 function bindEvents(c){
   // タブ
@@ -889,8 +909,7 @@ function bindEvents(c){
     b.onclick=function(){var id=Number(b.getAttribute('data-delspi')); p.specialIncomes=(p.specialIncomes||[]).filter(function(s){return s.id!==id;}); render();};
   });
   // リセット
-  var rb=panel.querySelector('[data-reset]');
-  if(rb) rb.onclick=function(){p=defaults(); nextId=100; render();};
+  bindReset(panel);
 
   // SVGツールチップ
   var tip=document.getElementById('tip');
@@ -913,13 +932,14 @@ function bindEvents(c){
 }
 
 function applyVal(kind,key,fn){
+  if(key==="indepAge") p.indepAge=indepNow(); // 画面に出ている年齢から動かす
   if(kind==="income") p.income[key]=fn(p.income[key]);
   else if(kind==="expense") p.expense[key]=fn(p.expense[key]);
   else p[key]=fn(p[key]);
   // 開始月は1〜12の範囲に収める
   if(key==="startMonth"){ p.startMonth=Math.max(1, Math.min(12, Math.round(p.startMonth)||1)); }
-  // 独立年齢は現在の年齢〜72歳に収める
-  if(key==="indepAge"){ p.indepAge=Math.max(p.currentAge, Math.min(72, Math.round(p.indepAge)||p.currentAge)); }
+  // 独立年齢は、現在の年齢から、見ているいちばん先の年齢までに収める
+  if(key==="indepAge"){ p.indepAge=Math.round(p.indepAge)||0; p.indepAge=indepNow(); }
 }
 
 // このアプリ自身（HTMLファイル）をダウンロードする
