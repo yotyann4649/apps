@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>無料の序章と、AI社員の部屋で使っている紙を3枚｜びわこ</title>
+<title>AIに仕事を頼む紙と、「できました」を確かめる紙。無料で3枚｜びわこ</title>
 <meta name="description" content="AIの「できました」を信じずに確かめた記録の序章と、コードを読めない私が13人のAI社員に仕事を回すために決めた紙の形を3枚。メールアドレス1つで、無料でお渡しします。">
 <meta property="og:type" content="website">
-<meta property="og:title" content="無料の序章と、AI社員の部屋で使っている紙を3枚">
+<meta property="og:title" content="AIに仕事を頼む紙と、「できました」を確かめる紙。無料で3枚">
 <meta property="og:description" content="AIの「できました」を信じずに確かめた記録の序章と、判断表の形・頼みの紙の書式・「犯した誤り」の書き方の紙3枚。">
 <meta property="og:site_name" content="びわこ">
 <meta property="og:url" content="https://sankagami.com/apps/aishain/">
@@ -88,6 +88,12 @@
   /* 2026-12-30 理子：数えている旨の1文。この塊と footer の .kazoe の p を消せば元に戻る */
   .kazoe{margin:0 auto 10px; font-size:12.5px; line-height:1.8; color:#5b6b70;}
   .kazoe span{display:inline-block;}
+  /* 2027-01-01 理子：題の折れ方と、先に読む記事の1行。ボタンより弱い字のリンク */
+  h1 span,.saki span{display:inline-block;}
+  .saki{margin-top:12px; font-size:12.5px; line-height:1.7; text-align:center; color:#36474b;}
+  .saki a{display:block; padding:7px 0 9px; font-size:13.5px; color:#1f2a2e; text-decoration:none;}
+  .saki a span{text-decoration:underline; text-underline-offset:4px;}   /* inline-block には親の下線が届かないので、中の span に引く */
+  .saki a:focus-visible{outline:2px solid #1f2a2e; outline-offset:2px;}
 </style>
 </head>
 <body>
@@ -104,11 +110,12 @@
   <p class="who">描いたのはAI、紙を使っているのは私（びわこ）です</p>
 
   <div class="main">
-    <h1>無料の序章と、AI社員の部屋で使っている紙を3枚お渡しします</h1>
+    <h1><span>AIに仕事を頼む紙と、</span><span>「できました」を</span><span>確かめる紙。</span><span>無料で3枚</span></h1>
     <p class="dare"><span>AIに頼んだ仕事、</span><span>どこを見ればいいか迷う人へ</span></p>
     <div class="cont-head" id="cont-head" hidden><p id="cont-h1"></p><p id="cont-h2"></p></div>
     <a class="btn" id="btn-ai-cta-top" href="https://docs.google.com/forms/d/e/1FAIpQLScFP52jsxDxp_VMku3wDnxPA5FkWyUUrMFwTmnXUTvWxloPiQ/viewform" target="_blank" rel="noopener">序章と3枚を受け取る</a>
     <p class="hitokoto">メールアドレス1つで、無料でお渡しします。</p>
+    <p class="saki"><span>はじめての方は、先にこの記事をどうぞ。</span><span>登録なしで読めます。</span><a href="https://note.com/grand_colt8044/n/n5dea99f0a772" target="_blank" rel="noopener"><span>AIに頼んだ仕事の「できました」を、</span><span>朝に1行で確かめる</span></a></p>
     <div class="todoku">
       <div class="kami josho"><div class="no">無料の序章</div><div class="dai">AIの「できました」を信じずに確かめた記録</div><div class="sub">引き継ぎの紙に残っていた、間違い5件と確かめ方</div><ul><li>【1件目】「0件です」と、緑の印が出た</li><li>【2件目】「無い」と、3人のAIが続けて言った</li><li>【3件目】多すぎる数を、そのまま信じかけた</li></ul></div>
       <div class="kami mai m1"><div class="dai">1枚目　判断表の形</div><div class="s">1行目だけ見て「0件」なら後回しにできます</div></div>
