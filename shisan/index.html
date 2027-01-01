@@ -2,178 +2,141 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>資産要塞</title>
 <style>
-  :root{
-    --sumi:#13161c; --konjo:#1b2433; --konjoLite:#243047; --ishi:#2d3a4f;
-    --kin:#c9a44c; --kinLite:#e3c574; --washi:#ece4d3; --washiSub:#9aa3b2;
-    --ai:#5b8fb0; --matsu:#7faa78; --beni:#c17b7b; --murasaki:#9d8ec4; --line:#2a3547;
-  }
-  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
-  body{
-    margin:0; background:linear-gradient(180deg,var(--sumi) 0%,#0f1218 100%);
-    min-height:100vh; color:var(--washi);
-    font-family:'Hiragino Mincho ProN','Yu Mincho',serif;
-  }
-  .wrap{max-width:680px; margin:0 auto;}
-  header{padding:22px 22px 16px; position:relative; overflow:hidden;}
-  .goldline{position:absolute; top:0; left:0; right:0; height:3px;
-    background:linear-gradient(90deg,transparent,var(--kin),var(--kinLite),var(--kin),transparent);}
-  .eyebrow{font-size:10px; letter-spacing:6px; color:var(--kin); margin-bottom:6px;}
-  h1{margin:0; font-size:26px; font-weight:700; letter-spacing:3px;
-    background:linear-gradient(180deg,var(--kinLite),var(--kin));
-    -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent;}
-  .subtitle{margin:6px 0 0; font-size:11px; color:var(--washiSub); letter-spacing:1px;}
-
-  .summary{display:grid; grid-template-columns:1fr 1fr 1fr; gap:1px;
-    background:var(--line); margin:0 14px; border-radius:8px; overflow:hidden; border:1px solid var(--ishi);}
-  .summary>div{background:var(--konjo); padding:12px 6px; text-align:center;}
-  .summary .lbl{font-size:9.5px; color:var(--washiSub); margin-bottom:3px;}
-  .summary .val{font-size:18px; font-weight:700;}
-  .summary .val span{font-size:9px; color:var(--washiSub);}
-
-  .miles{display:flex; gap:6px; padding:12px 14px 0; overflow-x:auto;}
-  .mile{flex-shrink:0; padding:6px 12px; border-radius:20px; background:var(--konjo);
-    border:1px solid rgba(201,164,76,0.27); font-size:11px; white-space:nowrap;}
-  .mile b{color:var(--kinLite); font-weight:700;}
-  .mile span{color:var(--washiSub);}
-
-  nav{display:flex; gap:4px; padding:16px 14px 0; overflow-x:auto;}
-  nav button{flex-shrink:0; padding:9px 15px; font-size:13px; cursor:pointer; border:none;
-    border-radius:8px 8px 0 0; letter-spacing:1px; font-family:inherit; background:transparent;
-    color:var(--washiSub); border-bottom:2px solid transparent;}
-  nav button.active{background:var(--konjo); color:var(--kinLite); font-weight:700; border-bottom:2px solid var(--kin);}
-
-  main{padding:0 14px 28px;}
-  .panel{background:var(--konjo); border-radius:0 10px 10px 10px; border:1px solid var(--line);
-    padding:18px 16px; box-shadow:0 8px 30px rgba(0,0,0,0.4);}
-
-  .sectitle{display:flex; align-items:baseline; justify-content:space-between;
-    padding-bottom:6px; margin-bottom:4px;}
-  .sectitle .l{font-size:14px; font-weight:700; letter-spacing:2px;}
-  .sectitle .s{font-size:10px; color:var(--washiSub); margin-left:8px;}
-  .sectitle .tot{font-size:14px; font-weight:700;}
-
-  .row{display:grid; grid-template-columns:26px 1fr auto; align-items:center; gap:10px;
-    padding:10px 4px; border-bottom:1px solid var(--line);}
-  .row .ic{font-size:15px; text-align:center; opacity:.9;}
-  .row .lb{font-size:13px; color:var(--washi); letter-spacing:.5px;}
-  .stepper{display:flex; align-items:center; gap:6px;}
-  .stepper button{width:24px; height:24px; border-radius:4px; border:1px solid var(--ishi);
-    background:var(--konjoLite); color:var(--washi); font-size:14px; cursor:pointer; line-height:1;
-    display:flex; align-items:center; justify-content:center; padding:0;}
-  .stepper input{width:62px; background:var(--sumi); border-radius:4px; font-size:15px; font-weight:700;
-    padding:5px 6px; text-align:right; outline:none; font-family:'Hiragino Mincho ProN',serif;}
-  .stepper .u{font-size:10px; color:var(--washiSub); width:18px;}
-
-  .card{background:var(--sumi); border-radius:10px; padding:18px; border:1px solid rgba(201,164,76,0.27); margin-bottom:18px;}
-  .totlabel{font-size:11px; color:var(--washiSub); letter-spacing:1px; text-align:center;}
-  .totval{font-size:30px; font-weight:700; color:var(--kinLite); margin:2px 0 6px; text-align:center;}
-  .totval span{font-size:14px; color:var(--washi);}
-
-  .toggle{display:flex; justify-content:center; gap:4px; margin:10px 0 6px;}
-  .toggle button{padding:5px 14px; font-size:11px; cursor:pointer; font-family:inherit;
-    border:1px solid var(--ishi); border-radius:16px; background:transparent; color:var(--washiSub); letter-spacing:1px;}
-  .toggle button.on{border-color:var(--kin); background:rgba(201,164,76,0.13); color:var(--kinLite);}
-
-  .legend3{display:grid; grid-template-columns:1fr 1fr 1fr; gap:6px; margin-top:12px;}
-  .legend3>div{text-align:center; padding:8px 4px; background:var(--konjo); border-radius:6px;}
-  .legend3 .nm{font-size:10px; margin-bottom:2px;}
-  .legend3 .am{font-size:14px; color:var(--washi); font-weight:700;}
-  .legend3 .am span{font-size:9px; color:var(--washiSub);}
-  .legend3 .pc{font-size:10px; color:var(--washiSub);}
-
-  .note{margin-top:12px; padding:10px 12px; background:var(--sumi); border-radius:8px;
-    border:1px solid var(--line); font-size:11px; color:var(--washiSub); line-height:1.6;}
-  .note b{color:var(--kinLite);}
-
-  .balbox{margin-top:16px; padding:16px; border-radius:8px; background:var(--sumi);}
-  .balrow{display:flex; justify-content:space-between; align-items:baseline;}
-  .balrow .t{font-size:13px; color:var(--washi);}
-  .balrow .v{font-size:24px; font-weight:700;}
-  .balrow .v span{font-size:12px;}
-  .balsub{font-size:11px; color:var(--washiSub); text-align:right; margin-top:4px;}
-
-  .special{display:grid; grid-template-columns:64px 1fr 74px 28px; gap:8px; align-items:center;
-    padding:8px 0; border-bottom:1px solid var(--line);}
-  .special select,.special input{background:var(--sumi); border:1px solid var(--ishi); border-radius:4px;
-    font-size:12px; padding:6px 6px; font-family:inherit; outline:none; width:100%;}
-  .special select{color:var(--kinLite);}
-  .special .lbi{color:var(--washi);}
-  .special .ami{color:var(--kinLite); font-weight:700; text-align:right; font-family:serif; border-color:rgba(201,164,76,0.33);}
-  .special .del{width:26px; height:26px; border-radius:4px; border:1px solid rgba(193,123,123,0.27);
-    background:transparent; color:var(--beni); font-size:14px; cursor:pointer; padding:0;}
-  .addbtn{margin-top:14px; width:100%; padding:11px; background:rgba(201,164,76,0.09);
-    border:1px solid rgba(201,164,76,0.33); border-radius:8px; color:var(--kinLite);
-    font-size:13px; cursor:pointer; font-family:inherit; letter-spacing:1px;}
-
-  table{width:100%; border-collapse:collapse; font-size:12px;}
-  thead tr{border-bottom:2px solid rgba(201,164,76,0.33);}
-  th{padding:8px; color:var(--kinLite); text-align:right; font-weight:600; font-size:11px;}
-  td{padding:6px 8px; text-align:right;}
-  tbody tr{border-bottom:1px solid var(--line);}
-
-  .grid2{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:14px;}
-  .stat{background:var(--sumi); border:1px solid var(--line); border-radius:8px; padding:12px 13px;}
-  .stat .l{font-size:10px; color:var(--washiSub);}
-  .stat .v{font-size:18px; font-weight:700; margin:3px 0; font-family:serif;}
-  .stat .s{font-size:9px; color:var(--washiSub);}
-
-  .resetbtn{margin-top:18px; width:100%; padding:11px; background:transparent;
-    border:1px solid var(--ishi); border-radius:8px; color:var(--washiSub);
-    font-size:12px; cursor:pointer; font-family:inherit; letter-spacing:1px;}
-  .foot{font-size:10px; color:var(--washiSub); text-align:center; margin-top:14px; line-height:1.6;}
-
-  /* SVG tooltip */
-  #tip{position:fixed; pointer-events:none; background:var(--sumi); border:1px solid rgba(201,164,76,0.33);
-    border-radius:6px; font-size:12px; color:var(--washi); padding:6px 10px; opacity:0; transition:opacity .1s;
-    z-index:50; white-space:nowrap;}
-  .scroll{overflow-x:auto;}
-  input[type=number]{-moz-appearance:textfield;}
-  input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none; margin:0;}
+@font-face{font-family:Z;font-weight:500;src:url(e/z500.woff2) format("woff2")}
+@font-face{font-family:Z;font-weight:700;src:url(e/z700.woff2) format("woff2")}
+@font-face{font-family:Z;font-weight:900;src:url(e/z900.woff2) format("woff2")}
+/* 色・字・余白は工房の見本（＝ホームページ）と同じ値。1rem＝幅390のときの10px */
+html{font-size:calc(min(100vw,430px)/39);-webkit-text-size-adjust:100%}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Z,"Hiragino Sans","Yu Gothic UI",sans-serif;font-weight:500;font-size:1.6rem;line-height:1.7;max-width:430px;margin:0 auto;overflow-x:hidden;background:#f6c91f;color:#14120c;word-break:auto-phrase}
+.k{display:inline-block}a{color:inherit}button,input,select{font-family:inherit;color:inherit;border-radius:0}button{cursor:pointer}
+:focus-visible{outline:3px solid #2f6bff;outline-offset:2px}
+header{padding:1.6rem 2rem 0}
+.lo{display:flex;align-items:baseline;gap:1rem;line-height:1}
+.lo b{font-weight:900;font-size:2rem}.lo a{font-size:max(1.3rem,13px);font-weight:700;padding:.8rem 0;text-underline-offset:.4rem}
+h1{font-weight:900;font-size:3.1rem;line-height:1.25;letter-spacing:-.01em;margin-top:1rem}
+.wa{margin-top:.8rem;font-size:max(1.4rem,13px);line-height:1.6}
+/* 月 */
+.monthbar{display:flex;align-items:center;justify-content:space-between;margin:1.6rem 2rem 0;border-top:.5rem solid #14120c;padding-top:.6rem}
+.monthbar button{width:48px;height:48px;border:0;background:none;font-size:3rem;font-weight:700;line-height:1}
+.monthbar .cur{font-weight:900;font-size:2.1rem;text-align:center;line-height:1.3}
+.monthbar .cur small{display:block;font-size:13px;font-weight:500}
+/* 答え。3つ目（残り）をいちばん大きく、先に置く */
+.summary{display:grid;grid-template-columns:1fr 1fr;padding:1rem 2rem 0;gap:.6rem 1.6rem}
+.summary>div:nth-child(3){grid-column:1/-1;order:-1}
+.summary .lbl{font-size:max(1.4rem,13px);font-weight:700;line-height:1.5}
+.summary .lbl small{display:block;font-size:13px;font-weight:500}
+.summary .val{font-weight:900;font-size:2.6rem;line-height:1.2;color:#14120c!important}
+.summary>div:nth-child(3) .val{font-size:6.4rem;line-height:1.1;letter-spacing:-.02em}
+.summary .val span{font-size:1.6rem;margin-left:.3rem;letter-spacing:0}
+.summary .kotae{grid-column:1/-1;order:-2}
+.summary .kotae .val{font-size:5.4rem;line-height:1.15;letter-spacing:-.02em}
+.summary .kotae .val span{font-size:2.4rem;margin:0 .6rem 0 .2rem}
+.sai .summary>div:nth-child(3){grid-column:auto;order:0}.sai .summary>div:nth-child(3) .val{font-size:2.6rem;letter-spacing:0}
+.sai .summary{grid-template-columns:1fr 1fr 1fr}
+.yo .summary>div:nth-child(3) .val{font-size:2.6rem;letter-spacing:0}.yo .summary>div:nth-child(3){order:0}
+.miles{display:grid;padding:1rem 2rem 0}
+.mile{display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid #14120c;padding:.5rem 0;line-height:1.3}
+.mile b{font-weight:700;font-size:1.9rem}.mile span{font-weight:900;font-size:2.8rem}
+.mile:nth-child(n+6){display:none}.miles p{font-size:max(1.4rem,13px);padding-top:.6rem}
+.summary small{display:block;font-size:13px}
+.mile:first-child span{font-size:4.6rem;line-height:1.1}
+/* 面の切り替え */
+nav{display:flex;flex-wrap:wrap;padding:2.4rem 1rem 0}
+nav button{border:0;background:none;font-size:1.6rem;font-weight:700;padding:0 1rem;min-height:46px}
+nav button.active{background:#14120c;color:#f6c91f}
+.panel{background:#fffdf3;padding:2.4rem 2rem 3rem}
+/* 見出しと行 */
+.sectitle{display:flex;align-items:baseline;justify-content:space-between;gap:1rem;border:0!important;border-top:.4rem solid #14120c!important;padding-top:.7rem;margin-bottom:.4rem}
+.sectitle .l{font-weight:900;font-size:2rem;line-height:1.35;color:#14120c!important}
+.sectitle .s{display:block;font-size:13px;line-height:1.5}
+.sectitle .tot{font-weight:900;font-size:1.8rem;white-space:nowrap;color:#14120c!important}
+.row{display:flex;align-items:center;justify-content:space-between;gap:1rem;border-bottom:1px solid #d9cfa8;padding:.5rem 0}
+.row .ic{display:none}.row .lb{line-height:1.4}
+.stepper{display:flex;align-items:center;flex:none}
+.stepper button{width:42px;height:44px;border:0;background:none;font-size:22px;font-weight:700;line-height:1}
+.stepper input{width:58px;height:44px;border:0!important;border-bottom:2px solid #14120c!important;background:none;font-size:18px;font-weight:700;text-align:right;color:#14120c!important;padding:0 4px}
+.stepper .u{font-size:14px;min-width:20px;padding-left:3px}
+.balbox{margin-top:2.4rem;border:0!important;border-top:.4rem solid #14120c!important;padding-top:.8rem}
+.balrow{display:flex;justify-content:space-between;align-items:baseline}.balrow .t{font-weight:700}
+.balrow .v{font-weight:900;font-size:3.4rem;line-height:1.2}.balrow .v span{font-size:1.5rem}
+.balsub,.note,.totlabel,.empty{font-size:max(1.4rem,13px);line-height:1.65;color:#57503d}
+.note{margin-top:1.4rem}.note b{color:#14120c}
+.empty{padding:1.6rem 0;color:#14120c}
+/* 1年の額の行・臨時の行は、名を上、額を下の2段 */
+.frow{display:grid;grid-template-columns:1fr auto 44px;gap:0 1rem;align-items:center;border-bottom:1px solid #d9cfa8;padding:.6rem 0}
+.frow>:first-child{grid-column:1/3}.frow .del{grid-row:1;grid-column:3}
+.frow .yrwrap{grid-column:1}.frow .mo{grid-column:2/4;text-align:right;font-size:14px;line-height:1.5}
+.frow .mo b{font-size:18px;margin-left:.4rem;color:#14120c!important}
+.nmInput,.special .lbi{width:100%;height:44px;border:0;background:none;font-size:16px;font-weight:700}
+.yrwrap{display:flex;align-items:center;gap:.5rem}.yru{font-size:14px}
+input.yr{width:84px;height:44px;border:0!important;border-bottom:2px solid #14120c!important;background:none;font-size:18px;font-weight:700;text-align:right;color:#14120c!important;padding:0 4px}
+.special{display:grid;grid-template-columns:86px 1fr 44px;gap:0 1rem;align-items:center;border-bottom:1px solid #d9cfa8;padding:.6rem 0}
+.special .lbi{grid-column:1/3;grid-row:1}.special .del{grid-row:1;grid-column:3}
+.special select{grid-row:2;height:44px;border:0;border-bottom:2px solid #14120c;background:none;font-size:16px;font-weight:700}
+.special>input[type=number]{grid-row:2;grid-column:2/4;justify-self:end;width:96px!important;height:44px;border:0!important;border-bottom:2px solid #14120c!important;background:none!important;font-size:18px!important;font-weight:700;text-align:right;color:#14120c!important;padding:0 4px!important}
+.del{width:44px;height:44px;border:0;background:none;font-size:14px;text-decoration:underline;text-underline-offset:.3rem;color:#57503d}
+/* 打てる所は薄い黄色の地で見分ける。答えの数は黒（赤は足りないときだけ） */
+.stepper input,input.yr,.special>input[type=number]{background:#fff3c2!important}
+.panel div:is([style*="font-size:16px"],[style*="font-size:24px"],[style*="font-size:26px"],[style*="font-size:30px"]){color:#14120c!important}
+.cho{border:0;padding:0}.cho .yr{width:120px;height:50px;font-size:24px}
+.addbtn,.resetbtn,.saveline button,.onaji button{display:inline-block;width:auto;min-height:46px;border:0!important;background:none!important;font-size:1.6rem;font-weight:700;color:#14120c!important;text-decoration:underline;text-underline-offset:.5rem;text-decoration-thickness:2px;text-align:left}
+.resetbtn{display:block;margin-top:1.6rem;font-size:max(1.4rem,13px);font-weight:500;text-decoration-thickness:1px}
+.onaji{border-bottom:1px solid #d9cfa8;padding-bottom:1rem;margin-bottom:1.6rem}.onaji button{background:#14120c!important;color:#f6c91f!important;text-decoration:none;padding:0 1.6rem;min-height:50px}
+.onaji .modo{background:none!important;color:#14120c!important;text-decoration:underline;padding:0}
+.onaji p{font-size:max(1.4rem,13px);line-height:1.6;margin-top:.6rem}
+/* 図 */
+.donutwrap{position:relative;height:200px}.donutcenter{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;pointer-events:none;line-height:1.4}
+.legend{margin-top:1rem}.legend>div{display:flex;justify-content:space-between;border-bottom:1px solid #d9cfa8;padding:.5rem 0;font-size:15px}
+.legend .am,.legend>div>span:last-child{font-weight:700;color:#14120c!important}
+.legend .nm,.legend>div>span:first-child{color:#14120c!important}
+.ratiobar{display:flex;height:44px;margin:.4rem 0}.ratiobar>div{display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden}
+.bigbox .lbl{font-weight:700}.bigbox .yr{font-weight:900;font-size:4.6rem;line-height:1.2}.bigbox .yr span{font-size:1.6rem}.bigbox .mo{font-size:14px;margin-bottom:1.6rem}
+.card{margin-bottom:1.6rem}.totlabel{font-weight:700;color:#14120c}.totval{font-weight:900;font-size:4.6rem;line-height:1.2}.totval span{font-size:1.6rem}
+.toggle{display:flex;gap:1.6rem;margin:.6rem 0}.toggle button{border:0;background:none;min-height:44px;font-size:15px}.toggle .on{font-weight:900;border-bottom:3px solid #14120c}
+.legend3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem;margin:1rem 0}.legend3>div{border:0!important}.legend3 .nm{font-size:13px;white-space:nowrap}.legend3 .am{font-weight:900;font-size:20px;line-height:1.3}.legend3 .am span,.legend3 .pc{font-size:13px;font-weight:500}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:1.4rem 1.6rem;margin-top:1rem}.stat{border-top:2px solid #14120c;padding-top:.5rem}.stat .l,.stat .s{font-size:13px;line-height:1.5}.stat .v{font-weight:900;font-size:2.1rem;line-height:1.35;color:#14120c!important;white-space:nowrap}
+table{width:100%;border-collapse:collapse;font-size:15px}th{font-size:13px;text-align:right;padding:.5rem .2rem;border-bottom:3px solid #14120c;white-space:nowrap}td{text-align:right;padding:.9rem .2rem;border-bottom:1px solid #d9cfa8;white-space:nowrap}th:first-child,td:first-child{text-align:left}
+.taprow{cursor:pointer}.scroll{overflow-x:auto}
+#tarinai>div{margin:1.4rem 2rem 0;background:#14120c;color:#fffdf3;padding:1rem 1.4rem;font-size:max(1.5rem,13px);line-height:1.6}
+.note.ue{margin:.6rem 0 .4rem}
+#heru p{margin:0;background:#fffdf3;padding:0 2rem 3rem;font-size:max(1.4rem,13px);line-height:1.65}
+/* 足元 */
+.saveline{padding:2.6rem 2rem 0}.saveline h2{font-weight:900;font-size:2rem;line-height:1.3;border-top:.5rem solid #14120c;padding-top:.8rem}
+.saveline p{font-size:max(1.4rem,13px);line-height:1.65}.saveline button{display:block}
+.savedtag,#dataMsg{min-height:2.4rem;font-weight:700;color:#14120c!important}
+.foot{padding:2rem 2rem 5rem;font-size:max(1.4rem,13px);line-height:1.65}
+#tip{position:fixed;pointer-events:none;background:#14120c;color:#fffdf3;font-size:14px;font-weight:700;padding:6px 10px;opacity:0;transition:opacity .1s;z-index:50;white-space:nowrap}
+input[type=number]{-moz-appearance:textfield}input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 </style>
 </head>
-<body>
+<body class="yo">
 <div class="wrap">
-  <header>
-    <div class="goldline"></div>
-    <div class="eyebrow">財 政 要 塞</div>
-    <h1>資産要塞</h1>
-    <p class="subtitle">月々の変動を見据え、生涯の財を築く</p>
-  </header>
+  <header><p class="lo"><b>資産要塞</b><a href="../tools/">工房の道具を見る</a></p>
+  <h1><span class="k">このまま貯めて、</span><span class="k">何歳でいくらになるか。</span></h1>
+  <p class="wa">最初に入っている額は見本です。「いまの貯え」で年齢と貯えを、「毎月の額」で収入と支出を入れると、自分の答えになります。</p></header>
 
-  <div class="summary" id="summary"></div>
-  <div id="tarinai"></div>
   <div class="miles" id="miles"></div>
+  <div id="tarinai"></div>
+  <div class="summary" id="summary"></div>
   <nav id="nav"></nav>
 
   <main><div class="panel" id="panel"></div>
-    <div style="padding:0 14px; margin-top:16px;">
-      <button id="saveAppBtn" style="width:100%; padding:13px; background:linear-gradient(180deg,rgba(201,164,76,0.18),rgba(201,164,76,0.06)); border:1px solid rgba(201,164,76,0.45); border-radius:10px; color:#e3c574; font-size:13px; cursor:pointer; font-family:inherit; letter-spacing:1px;">
-        ⬇ このアプリをパソコンに保存する
-      </button>
-      <p style="font-size:10px; color:#9aa3b2; text-align:center; margin:8px 0 0; line-height:1.6;">
-        保存したファイルは、ネットがなくても開けます。<br>パソコンに置いて、いつでもお使いください。
-      </p>
-
-      <div style="margin-top:16px; padding-top:16px; border-top:1px solid #2a3547;">
-        <p style="font-size:10px; color:#9aa3b2; text-align:center; margin:0 0 10px; line-height:1.6;">
-          入力した数値は、このブラウザに自動で覚えさせています。<br>別のパソコン・別のブラウザに移すときや、念のための控えには、下のデータ書き出しをお使いください。
-        </p>
-        <div style="display:flex; gap:8px;">
-          <button id="exportDataBtn" style="flex:1; padding:11px; background:transparent; border:1px solid #2d3a4f; border-radius:8px; color:#9aa3b2; font-size:12px; cursor:pointer; font-family:inherit; letter-spacing:.5px;">
-            ⬇ データを書き出す
-          </button>
-          <button id="importDataBtn" style="flex:1; padding:11px; background:transparent; border:1px solid #2d3a4f; border-radius:8px; color:#9aa3b2; font-size:12px; cursor:pointer; font-family:inherit; letter-spacing:.5px;">
-            ⬆ データを読み込む
-          </button>
-        </div>
-        <input type="file" id="importDataFile" accept=".json" style="display:none">
-        <p id="dataMsg" style="font-size:10px; text-align:center; margin:8px 0 0; line-height:1.6; min-height:14px;"></p>
-      </div>
-    </div>
-    <p class="foot">最初に入っている額は見本です。自分の額に書き換えて使ってください。<br>概算試算です。税・インフレ・相場変動は含みません。<br>臨時の収入・出費は年額として将来試算に反映されます。退職後は給与・賞与を除きます。</p>
+  <div id="heru"></div>
+  <div class="saveline">
+    <h2>手元に残す</h2>
+    <p>入れた額は、このブラウザが覚えています。機種を替えるときや履歴を消すときのために、ときどき書き出してください。</p>
+    <button id="exportDataBtn">データを書き出す</button>
+    <button id="importDataBtn">データを読み込む</button>
+    <input type="file" id="importDataFile" accept=".json" style="display:none">
+    <p id="dataMsg"></p>
+    <button id="saveAppBtn">このアプリをパソコンに保存する</button>
+    <p>保存したファイルは、ネットがなくても開けます。入れた額は入りません。</p>
+  </div>
+    <p class="foot">概算です。税・インフレ・相場の上下は入っていません。臨時の収入と出費は、1年の額として先の年にも入れています。退職したあとは、給与と賞与を除きます。入れた額は、どこにも送られません。</p>
   </main>
 </div>
 <div id="tip"></div>
@@ -181,9 +144,9 @@
 <script>
 /* ─────────────── 状態 ─────────────── */
 var T = {
-  sumi:"#13161c", konjo:"#1b2433", konjoLite:"#243047", ishi:"#2d3a4f",
-  kin:"#c9a44c", kinLite:"#e3c574", washi:"#ece4d3", washiSub:"#9aa3b2",
-  ai:"#5b8fb0", matsu:"#7faa78", beni:"#c17b7b", murasaki:"#9d8ec4", line:"#2a3547"
+  sumi:"#fff3c2", konjo:"#fffdf3", konjoLite:"#fffdf3", ishi:"#6f6648",
+  kin:"#8a5a00", kinLite:"#14120c", washi:"#14120c", washiSub:"#57503d",
+  ai:"#14508f", matsu:"#1c6b3a", beni:"#b3281e", murasaki:"#6a3a95", line:"#d9cfa8"
 };
 var MONTHS = ["1月","2月","3月","4月","5月","6月","7月","8月","9月","10月","11月","12月"];
 var INCOME_CATS = [
@@ -429,28 +392,28 @@ function donutSVG(segs, total){
   });
   return '<svg viewBox="0 0 '+size+' '+size+'" width="100%" height="200" style="display:block">'+paths+'</svg>'+
     '<div style="position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); text-align:center; pointer-events:none">'+
-    '<div style="font-size:9px; color:'+T.washiSub+'">三資産の</div>'+
+    '<div style="font-size:13px; color:'+T.washiSub+'">貯えの</div>'+
     '<div style="font-size:13px; color:'+T.kinLite+'; font-weight:700">内訳</div></div>';
 }
 
 // 横バー
 function hbarSVG(segs, total){
-  var html='<div style="display:flex; height:28px; border-radius:6px; overflow:hidden; gap:2px">';
+  var html='<div style="display:flex; height:28px; border-radius:0; overflow:hidden; gap:2px">';
   segs.forEach(function(s){
     if(s.value<=0) return;
     var pct=total>0?Math.round(s.value/total*100):0;
     var show=total>0 && (s.value/total)>0.08;
     html+='<div class="seg" data-tip="'+esc(s.name)+' '+s.value+'万円（'+pct+'%）" '+
-      'style="flex:'+Math.max(s.value,0.01)+'; background:'+s.color+'; border-radius:4px; '+
+      'style="flex:'+Math.max(s.value,0.01)+'; background:'+s.color+'; border-radius:0; '+
       'display:flex; align-items:center; justify-content:center">'+
-      (show?'<span style="font-size:11px; color:'+T.sumi+'; font-weight:700">'+pct+'%</span>':'')+'</div>';
+      (show?'<span style="font-size:13px; color:'+T.sumi+'; font-weight:700">'+pct+'%</span>':'')+'</div>';
   });
   return html+'</div>';
 }
 
 // 月別出費 棒グラフ
 function monthBarSVG(data){
-  var W=560, H=170, pad=28, bw=W/12;
+  var W=330, H=170, pad=28, bw=W/12;
   var max=Math.max.apply(null, data.map(function(d){return d.total;}))||1;
   var bars="", labels="";
   data.forEach(function(d,i){
@@ -461,37 +424,39 @@ function monthBarSVG(data){
     var ySp=yBase-sh;
     bars+='<rect x="'+x+'" y="'+yBase+'" width="'+w+'" height="'+bh+'" fill="'+T.beni+'" class="seg" data-tip="'+d.month+' 基本 '+d.base.toFixed(1)+'万"></rect>';
     if(d.special>0) bars+='<rect x="'+x+'" y="'+ySp+'" width="'+w+'" height="'+sh+'" fill="'+T.kin+'" rx="2" class="seg" data-tip="'+d.month+' 臨時 '+d.special.toFixed(1)+'万"></rect>';
-    labels+='<text x="'+(x+w/2)+'" y="'+(H-pad+14)+'" fill="'+T.washiSub+'" font-size="9" text-anchor="middle">'+(i+1)+'</text>';
+    labels+='<text x="'+(x+w/2)+'" y="'+(H-pad+14)+'" fill="'+T.washiSub+'" font-size="15" text-anchor="middle">'+(i+1)+'</text>';
   });
   return '<svg viewBox="0 0 '+W+' '+H+'" width="100%" height="170" style="display:block">'+bars+labels+'</svg>';
 }
 
 // 折れ線（資産推移）
 function lineSVG(rows, mTargets){
-  var W=560, H=290, padL=46, padB=24, padT=10, padR=10;
+  var W=350, H=290, padL=8, padB=24, padT=10, padR=10;
   var iw=W-padL-padR, ih=H-padT-padB;
   var maxV=Math.max.apply(null, rows.map(function(r){return r.total;}))||1;
   var ages=rows.map(function(r){return r.age;});
   var minA=ages[0], maxA=ages[ages.length-1];
   function X(a){return padL+(a-minA)/(maxA-minA)*iw;}
-  function Y(v){return padT+(1-v/maxV)*ih;}
+  var minV=Math.min(0, Math.min.apply(null, rows.map(function(r){return Math.min(r.cash,r.total);})));
+  function Y(v){return padT+(maxV-v)/(maxV-minV)*ih;}
   // 参照線
   var refs="";
   mTargets.filter(function(v){return v%2000===0||v===1000;}).forEach(function(v){
     var y=Y(v);
     refs+='<line x1="'+padL+'" y1="'+y+'" x2="'+(W-padR)+'" y2="'+y+'" stroke="'+T.ishi+'" stroke-dasharray="3 3" stroke-width="1"></line>'+
-      '<text x="'+(W-padR)+'" y="'+(y-2)+'" fill="'+T.washiSub+'" font-size="9" text-anchor="end">'+fmt(v)+'</text>';
+      '<text x="'+padL+'" y="'+(y-4)+'" fill="'+T.washiSub+'" font-size="15">'+fmt(v)+'</text>';
   });
+  if(minV<0) refs+='<line x1="'+padL+'" y1="'+Y(0)+'" x2="'+(W-padR)+'" y2="'+Y(0)+'" stroke="'+T.washi+'" stroke-width="1"></line><text x="'+(W-padR)+'" y="'+(Y(0)+16)+'" fill="'+T.washi+'" font-size="15" text-anchor="end">0</text>';
   // 退職ライン
   var rx=X(p.retireAge);
   refs+='<line x1="'+rx+'" y1="'+padT+'" x2="'+rx+'" y2="'+(H-padB)+'" stroke="'+T.beni+'" stroke-dasharray="4 2" stroke-width="1"></line>'+
-    '<text x="'+rx+'" y="'+(padT+10)+'" fill="'+T.beni+'" font-size="11" text-anchor="middle">退</text>';
+    '<text x="'+(rx-5)+'" y="'+(H-padB-8)+'" fill="'+T.beni+'" font-size="15" text-anchor="end" stroke="#fffdf3" stroke-width="4" paint-order="stroke">退職</text>';
   // 各系列
   function poly(key,color,w,fill){
     var pts=rows.map(function(r){return X(r.age)+","+Y(r[key]);}).join(" ");
     var s='<polyline points="'+pts+'" fill="none" stroke="'+color+'" stroke-width="'+w+'"></polyline>';
     if(fill){
-      var area=padL+","+(H-padB)+" "+pts+" "+(W-padR)+","+(H-padB);
+      var area=padL+","+Y(0)+" "+pts+" "+(W-padR)+","+Y(0);
       s='<polygon points="'+area+'" fill="'+color+'" opacity="0.12"></polygon>'+s;
     }
     return s;
@@ -499,12 +464,12 @@ function lineSVG(rows, mTargets){
   // 軸ラベル(年齢)
   var xl="";
   for(var a=minA; a<=maxA; a+=6){
-    xl+='<text x="'+X(a)+'" y="'+(H-padB+14)+'" fill="'+T.washiSub+'" font-size="9" text-anchor="middle">'+a+'</text>';
+    xl+='<text x="'+X(a)+'" y="'+(H-padB+14)+'" fill="'+T.washiSub+'" font-size="15" text-anchor="middle">'+a+'</text>';
   }
   // ホバー用の縦帯（年齢ごと）
   var hot="";
   rows.forEach(function(r){
-    hot+='<rect x="'+(X(r.age)-iw/(maxA-minA)/2)+'" y="'+padT+'" width="'+(iw/(maxA-minA))+'" height="'+ih+'" fill="transparent" class="seg" data-tip="'+r.age+'歳　総資産'+fmt(r.total)+' / NISA'+fmt(r.nisa)+' / 現金'+fmt(r.cash)+'"></rect>';
+    hot+='<rect x="'+(X(r.age)-iw/(maxA-minA)/2)+'" y="'+padT+'" width="'+(iw/(maxA-minA))+'" height="'+ih+'" fill="transparent" class="seg" data-tip="'+r.age+'歳　総資産'+aka(fmt(r.total))+' / NISA'+aka(fmt(r.nisa))+' / 現金'+aka(fmt(r.cash))+'"></rect>';
   });
   return '<svg viewBox="0 0 '+W+' '+H+'" width="100%" height="290" style="display:block">'+
     refs+
@@ -520,26 +485,27 @@ function render(){
 
   // サマリー
   var sums=[
-    {lbl:"月の実入り（平均）", val:c.incomeMonthAvg, col:T.matsu},
-    {lbl:"月の出費（平均）", val:c.expenseMonthAvg+c.investMonthly, col:T.beni},
-    {lbl:"月の余剰（平均）", val:c.monthlyBalanceAvg, col:c.monthlyBalanceAvg>=0?T.kin:T.beni}
+    {lbl:"月の収入（平均）", val:c.incomeMonthAvg, col:T.matsu},
+    {sub:[c.investMonthly>0?"積み立て"+fmt(c.investMonthly):"",c.specialYearTotal>0?"臨時"+fmt(c.specialYearTotal/12):""].filter(Boolean).join("と"), lbl:"月の出費（平均）", val:c.expenseMonthAvg+c.investMonthly, col:T.beni},
+    {lbl:"月に残る額（平均）", val:c.monthlyBalanceAvg, col:c.monthlyBalanceAvg>=0?T.kin:T.beni}
   ];
   document.getElementById('summary').innerHTML = sums.map(function(s){
     return '<div><div class="lbl">'+s.lbl+'</div><div class="val" style="color:'+s.col+'">'+
-      (s.val>=0?"":"▲")+Math.abs(s.val).toFixed(1)+'<span>万</span></div></div>';
+      (s.val>=0?"":"▲")+Math.abs(s.val).toFixed(1)+'<span>万</span></div>'+(s.sub?'<small>'+s.sub+'込み</small>':'')+'</div>';
   }).join('');
 
   // マイルストーン。足りなくなる年は、大台より先に知らせる
-  var warn=[];
-  if(c.stopAge!==null && c.stopAge!==c.shortAge) warn.push(c.stopAge+'歳から、いまの額の積立は続けられません。<br>残る分だけ積み立てる形で数えています。');
+  var warn=[], heru='';
+  if(c.stopAge!==null && c.stopAge!==c.shortAge) heru=(c.stopAge+'歳からは、積み立てを減らして数えています。いまの額のままでは、現金が足りなくなるためです。');
   if(c.shortAge!==null) warn.push(c.shortAge+'歳で、貯えが足りなくなります。');
-  document.getElementById('tarinai').innerHTML = warn.length?'<div style="border:1px solid '+T.beni+'; border-radius:8px; padding:8px 12px; margin:12px 14px 0; font-size:13px; line-height:1.7; color:'+T.washi+'">'+warn.join('<br>')+'</div>':'';
+  document.getElementById('heru').innerHTML = heru?'<p>'+heru+'</p>':'';
+  document.getElementById('tarinai').innerHTML = warn.length?'<div>'+warn.join('<br>')+'</div>':'';
   document.getElementById('miles').innerHTML = c.milestones.map(function(m){
-    return '<div class="mile"><b>'+fmt(m.v)+'</b><span> ─ '+m.age+'歳</span></div>';
-  }).join('');
+    return '<div class="mile"><b>'+fmt(m.v)+'に届くのは</b><span>'+m.age+'歳</span></div>';
+  }).join('')+(c.milestones.length>5?'<p>続きは「年ごとの表」にあります。</p>':'');
 
   // タブ
-  var tabs=[["ledger","家計簿"],["monthly","月の変動"],["assets","現有資産"],["invest","投資の計"],["chart","資産の推移"],["table","年代記"],["indep","独立"]];
+  var tabs=[["ledger","毎月の額"],["monthly","臨時の額"],["assets","いまの貯え"],["invest","積み立て"],["chart","先の図"],["table","年ごとの表"],["indep","独立したら"]];
   document.getElementById('nav').innerHTML = tabs.map(function(t){
     return '<button class="'+(tab===t[0]?'active':'')+'" data-tab="'+t[0]+'">'+t[1]+'</button>';
   }).join('');
@@ -555,13 +521,15 @@ function render(){
   saveState();
 }
 
+function aka(x){ return String(x).replace(/^-/,'▲'); }   // 赤字は▲で見せる
+
 function ledgerRow(icon,label,val,key,kind,accent,step){
   step=step||0.5;
   return '<div class="row"><span class="ic">'+icon+'</span><span class="lb">'+label+'</span>'+
     '<div class="stepper">'+
     '<button data-act="dec" data-key="'+key+'" data-kind="'+kind+'" data-step="'+step+'">−</button>'+
     '<input type="number" step="'+step+'" min="0" value="'+val+'" data-input="'+key+'" data-kind="'+kind+'" style="border:1px solid '+accent+'88; color:'+accent+'">'+
-    '<span class="u">'+(kind==="age"?"":(kind==="month"?"月":"万"))+'</span>'+
+    '<span class="u">'+(kind==="age"?"":(kind==="month"?"月":(key==="returnRate"?"%":"万")))+'</span>'+
     '<button data-act="inc" data-key="'+key+'" data-kind="'+kind+'" data-step="'+step+'">＋</button>'+
     '</div></div>';
 }
@@ -574,32 +542,32 @@ function sectitle(label,sub,color,total){
 
 function renderPanel(c){
   if(tab==="ledger"){
-    var h=sectitle("実入りの巻","毎月の収入",T.matsu,c.incomeTotal);
+    var h=sectitle("収入","毎月、入ってくる額",T.matsu,c.incomeTotal);
     INCOME_CATS.forEach(function(ct){h+=ledgerRow(ct.icon,ct.label,p.income[ct.key],ct.key,"income",T.matsu);});
     h+='<div style="height:20px"></div>';
-    h+=sectitle("出費の巻","毎月かかる基本額",T.beni,c.baseExpense);
+    h+=sectitle("支出","毎月、かならず出ていく額",T.beni,c.baseExpense);
     EXPENSE_CATS.forEach(function(ct){h+=ledgerRow(ct.icon,ct.label,p.expense[ct.key],ct.key,"expense",T.beni);});
-    h+='<div class="note">ここは「毎月かならず出ていく額」です。車検や帰省など<b>月によって変わる出費</b>は、上の「月の変動」タブで月ごとに足せます。</div>';
+    h+='<div class="note">ここは「毎月かならず出ていく額」です。車検や帰省など<b>月によって変わる出費</b>は、上の「臨時の額」で月ごとに足せます。</div>';
     var bc=c.monthlyBalanceAvg>=0?T.kinLite:T.beni;
-    h+='<div class="balbox" style="border:1px solid '+(c.monthlyBalanceAvg>=0?T.kin:T.beni)+'88">'+
-      '<div class="balrow"><span class="t">月の余剰（平均・貯蓄へ）</span>'+
+    h+='<div class="balbox" style="">'+
+      '<div class="balrow"><span class="t">月に残る額（平均）</span>'+
       '<span class="v" style="color:'+bc+'">'+(c.monthlyBalanceAvg>=0?"":"▲")+Math.abs(c.monthlyBalanceAvg).toFixed(1)+'<span>万/月</span></span></div>'+
-      '<div class="balsub">臨時の収支（出費年'+c.specialYearTotal+'万・収入年'+c.specialIncomeYearTotal+'万）を含めた平均 ／ 年間 '+(c.monthlyBalanceAvg*12).toFixed(0)+'万の蓄え</div></div>';
+      '<div class="balsub">臨時の収支（出費年'+c.specialYearTotal+'万・収入年'+c.specialIncomeYearTotal+'万）を含めた平均 ／ 年間 '+aka((c.monthlyBalanceAvg*12).toFixed(0))+'万'+(c.monthlyBalanceAvg>=0?'の蓄え':'')+'</div></div>';
     h+='<button class="resetbtn" data-reset="1">初期値に戻す</button>';
     return h;
   }
   if(tab==="monthly"){
-    var h=sectitle("月変わりの巻","月ごとの臨時出費",T.kin);
+    var h=sectitle("臨時の出費","車検や帰省など、月で変わる額",T.kin);
     var minM=Math.min.apply(null,c.monthlyExpense.map(function(m){return m.total;}));
     var maxM=Math.max.apply(null,c.monthlyExpense.map(function(m){return m.total;}));
-    h+='<div style="background:'+T.sumi+'; border-radius:8px; padding:14px 8px 8px; margin-bottom:16px; border:1px solid '+T.line+'">'+
-      '<div style="font-size:11px; color:'+T.washiSub+'; margin-bottom:8px; padding-left:6px">月別の出費（基本＋臨時）</div>'+
+    h+='<div style="background:'+T.sumi+'; border-radius:0; padding:14px 8px 8px; margin-bottom:16px; ">'+
+      '<div style="font-size:13px; color:'+T.washiSub+'; margin-bottom:8px; padding-left:6px">月別の出費（基本＋臨時）</div>'+
       '<div style="position:relative">'+monthBarSVG(c.monthlyExpense)+'</div>'+
-      '<div style="display:flex; justify-content:space-between; font-size:10px; color:'+T.washiSub+'; padding:4px 8px 0">'+
+      '<div style="display:flex; justify-content:space-between; font-size:13px; color:'+T.washiSub+'; padding:4px 8px 0">'+
       '<span>最も軽い月 '+minM.toFixed(1)+'万</span><span style="color:'+T.kinLite+'">最も重い月 '+maxM.toFixed(1)+'万</span></div></div>';
-    h+='<div style="font-size:11px; color:'+T.washiSub+'; margin-bottom:8px">臨時の出費（月・項目・金額）</div>';
+    h+='<div style="font-size:13px; color:'+T.washiSub+'; margin-bottom:8px">臨時の出費（月・項目・金額）</div>';
     if(p.specials.length===0){
-      h+='<div style="padding:16px; text-align:center; font-size:12px; color:'+T.washiSub+'; border:1px dashed '+T.line+'; border-radius:8px">まだ登録がありません。下の「＋ 臨時出費を足す」から追加できます。</div>';
+      h+='<div style="padding:16px; text-align:left; font-size:13px; color:'+T.washiSub+'; border-radius:0">まだ登録がありません。下の「＋ 臨時出費を足す」から追加できます。</div>';
     }
     p.specials.slice().sort(function(a,b){return a.month-b.month;}).forEach(function(s){
       var opts=MONTHS.map(function(m,i){return '<option value="'+(i+1)+'" '+(s.month===i+1?'selected':'')+'>'+m+'</option>';}).join('');
@@ -607,32 +575,32 @@ function renderPanel(c){
         '<select data-sp="month" data-id="'+s.id+'">'+opts+'</select>'+
         '<input class="lbi" type="text" value="'+esc(s.label)+'" data-sp="label" data-id="'+s.id+'">'+
         '<input class="ami" type="number" min="0" step="0.5" value="'+s.amount+'" data-sp="amount" data-id="'+s.id+'">'+
-        '<button class="del" data-delsp="'+s.id+'">×</button></div>';
+        '<button class="del" data-delsp="'+s.id+'">消す</button></div>';
     });
     h+='<button class="addbtn" data-addsp="1">＋ 臨時出費を足す</button>';
-    h+='<div style="margin-top:16px; padding:14px; background:'+T.sumi+'; border-radius:8px; border:1px solid '+T.line+'">'+
-      '<div style="display:flex; justify-content:space-between; font-size:12px; color:'+T.washi+'; margin-bottom:6px"><span>年間の臨時出費 合計</span><span style="color:'+T.kinLite+'; font-weight:700">'+c.specialYearTotal+'万</span></div>'+
-      '<div style="display:flex; justify-content:space-between; font-size:12px; color:'+T.washi+'"><span>年間の出費 総額（基本＋臨時）</span><span style="color:'+T.beni+'; font-weight:700">'+c.expenseYearTotal.toFixed(0)+'万</span></div></div>';
+    h+='<div style="margin-top:16px; padding:14px; background:'+T.sumi+'; border-radius:0; ">'+
+      '<div style="display:flex; justify-content:space-between; font-size:13px; color:'+T.washi+'; margin-bottom:6px"><span>年間の臨時出費 合計</span><span style="color:'+T.kinLite+'; font-weight:700">'+c.specialYearTotal+'万</span></div>'+
+      '<div style="display:flex; justify-content:space-between; font-size:13px; color:'+T.washi+'"><span>年間の出費 総額（基本＋臨時）</span><span style="color:'+T.beni+'; font-weight:700">'+c.expenseYearTotal.toFixed(0)+'万</span></div></div>';
 
     // ── 臨時収入セクション ──
     h+='<div style="height:24px"></div>';
-    h+=sectitle("実入りの臨時","月ごとの臨時収入",T.matsu);
-    h+='<div style="font-size:11px; color:'+T.washiSub+'; margin:4px 0 8px">ボーナス以外の臨時収入（還付金・祝い金・副業の単発収入など）を月ごとに足せます。</div>';
+    h+=sectitle("臨時の収入","還付金や祝い金など",T.matsu);
+    h+='<div style="font-size:13px; color:'+T.washiSub+'; margin:4px 0 8px">ボーナス以外の臨時収入（還付金・祝い金・副業の単発収入など）を月ごとに足せます。</div>';
     var sinc=(p.specialIncomes||[]);
     if(sinc.length===0){
-      h+='<div style="padding:16px; text-align:center; font-size:12px; color:'+T.washiSub+'; border:1px dashed '+T.line+'; border-radius:8px">まだ登録がありません。下の「＋ 臨時収入を足す」から追加できます。</div>';
+      h+='<div style="padding:16px; text-align:left; font-size:13px; color:'+T.washiSub+'; border-radius:0">まだ登録がありません。下の「＋ 臨時収入を足す」から追加できます。</div>';
     }
     sinc.slice().sort(function(a,b){return a.month-b.month;}).forEach(function(s){
       var opts=MONTHS.map(function(m,i){return '<option value="'+(i+1)+'" '+(s.month===i+1?'selected':'')+'>'+m+'</option>';}).join('');
       h+='<div class="special">'+
         '<select data-spi="month" data-id="'+s.id+'">'+opts+'</select>'+
         '<input class="lbi" type="text" value="'+esc(s.label)+'" data-spi="label" data-id="'+s.id+'">'+
-        '<input type="number" min="0" step="0.5" value="'+s.amount+'" data-spi="amount" data-id="'+s.id+'" style="color:'+T.matsu+'; font-weight:700; text-align:right; font-family:serif; border-color:'+T.matsu+'88; background:'+T.sumi+'; border-radius:4px; border-width:1px; border-style:solid; padding:6px 6px; font-size:13px; width:100%; outline:none">'+
-        '<button class="del" data-delspi="'+s.id+'">×</button></div>';
+        '<input type="number" min="0" step="0.5" value="'+s.amount+'" data-spi="amount" data-id="'+s.id+'" style="color:'+T.matsu+'; font-weight:700; text-align:right; font-family:inherit; border-color:'+T.matsu+'88; background:'+T.sumi+'; border-radius:0; border-width:1px; border-style:solid; padding:6px 6px; font-size:13px; width:100%; outline:none">'+
+        '<button class="del" data-delspi="'+s.id+'">消す</button></div>';
     });
     h+='<button class="addbtn" data-addspi="1" style="background:rgba(127,170,120,0.12); border-color:rgba(127,170,120,0.4); color:'+T.matsu+'">＋ 臨時収入を足す</button>';
-    h+='<div style="margin-top:16px; padding:14px; background:'+T.sumi+'; border-radius:8px; border:1px solid '+T.line+'">'+
-      '<div style="display:flex; justify-content:space-between; font-size:12px; color:'+T.washi+'"><span>年間の臨時収入 合計</span><span style="color:'+T.matsu+'; font-weight:700">'+c.specialIncomeYearTotal+'万</span></div></div>';
+    h+='<div style="margin-top:16px; padding:14px; background:'+T.sumi+'; border-radius:0; ">'+
+      '<div style="display:flex; justify-content:space-between; font-size:13px; color:'+T.washi+'"><span>年間の臨時収入 合計</span><span style="color:'+T.matsu+'; font-weight:700">'+c.specialIncomeYearTotal+'万</span></div></div>';
     h+='<button class="resetbtn" data-reset="1">初期値に戻す</button>';
     return h;
   }
@@ -659,35 +627,35 @@ function renderPanel(c){
     h+=ledgerRow("📊","NISA残高",p.initNisa,"initNisa","field",T.matsu,10);
     h+=ledgerRow("🏛️","iDeCo残高",p.initIdeco,"initIdeco","field",T.murasaki,5);
     h+='<div style="height:16px"></div>';
-    h+=sectitle("齢の設定","年齢・開始時期",T.kin);
+    h+=sectitle("年齢","いまと、退職の年",T.kin);
     h+=ledgerRow("🎂","現在の年齢",p.currentAge,"currentAge","age",T.washi,1);
-    h+=ledgerRow("🏯","退き際の年齢",p.retireAge,"retireAge","age",T.washi,1);
+    h+=ledgerRow("🏯","退職する年齢",p.retireAge,"retireAge","age",T.washi,1);
     h+=ledgerRow("📅","試算を始める月",p.startMonth,"startMonth","month",T.kinLite,1);
-    h+='<div style="font-size:11px; color:'+T.washiSub+'; margin-top:8px; line-height:1.6">「始める月」を今の月に合わせると、初年度は残りの月数ぶんだけ計算され、年の途中でも自然な試算になります（例：6月開始なら初年度は7ヶ月ぶん）。</div>';
+    h+='<div style="font-size:13px; color:'+T.washiSub+'; margin-top:8px; line-height:1.6">「始める月」を今の月に合わせると、初年度は残りの月数ぶんだけ計算され、年の途中でも自然な試算になります（例：6月開始なら初年度は7か月ぶん）。</div>';
     h+='<button class="resetbtn" data-reset="1">初期値に戻す</button>';
     return h;
   }
   if(tab==="invest"){
-    var h=sectitle("積立の計","NISA・iDeCo",T.matsu);
-    h+=ledgerRow("①","NISA積立（現在）",p.nisoMonthly,"nisoMonthly","field",T.matsu);
+    var h=sectitle("積み立て","NISA・iDeCo",T.matsu);
+    h+=ledgerRow("①","NISA積み立て（現在）",p.nisoMonthly,"nisoMonthly","field",T.matsu);
     h+=ledgerRow("⤴","増額①の年齢",p.nisoSwitchAge1,"nisoSwitchAge1","age",T.washi,1);
-    h+=ledgerRow("②","NISA積立（増額後）",p.nisoMonthly2,"nisoMonthly2","field",T.matsu);
+    h+=ledgerRow("②","NISA積み立て（増額後）",p.nisoMonthly2,"nisoMonthly2","field",T.matsu);
     h+=ledgerRow("⤴","増額②の年齢",p.nisoSwitchAge2,"nisoSwitchAge2","age",T.washi,1);
-    h+=ledgerRow("③","NISA積立（最終）",p.nisoMonthly3,"nisoMonthly3","field",T.matsu);
-    h+=ledgerRow("🏛️","iDeCo積立",p.iDecoMonthly,"iDecoMonthly","field",T.murasaki,0.1);
+    h+=ledgerRow("③","NISA積み立て（最終）",p.nisoMonthly3,"nisoMonthly3","field",T.matsu);
+    h+=ledgerRow("🏛️","iDeCo積み立て",p.iDecoMonthly,"iDecoMonthly","field",T.murasaki,0.1);
     h+=ledgerRow("📈","年利（期待）",p.returnRate,"returnRate","field",T.kin,0.5);
     h+='<button class="resetbtn" data-reset="1">初期値に戻す</button>';
     return h;
   }
   if(tab==="chart"){
     var h='<div style="position:relative">'+lineSVG(c.rows,c.mTargets)+'</div>';
-    h+='<div style="display:flex; gap:14px; justify-content:center; font-size:11px; margin:4px 0 14px">'+
+    h+='<div style="display:flex; gap:14px; justify-content:flex-start; font-size:13px; margin:4px 0 14px">'+
       '<span style="color:'+T.kin+'">━ 総資産</span><span style="color:'+T.matsu+'">━ NISA</span><span style="color:'+T.ai+'">━ 現金</span></div>';
     var stats=[
-      {l:"現在の総資産", v:c.totalNow.toLocaleString()+"万", col:T.washi, s:"三資産の合計"},
-      {l:"月の貯蓄力（平均）", v:c.monthlyBalanceAvg.toFixed(1)+"万/月", col:c.monthlyBalanceAvg>=0?T.matsu:T.beni, s:"年"+(c.monthlyBalanceAvg*12).toFixed(0)+"万"},
-      {l:"退き際（"+p.retireAge+"歳）", v:c.retire.total.toLocaleString()+"万", col:T.kinLite, s:"NISA"+c.retire.nisa.toLocaleString()+"万含む"},
-      {l:"4%取崩し", v:Math.round(c.retire.total*0.04/12)+"万/月", col:T.kin, s:"取り崩しの目安"}
+      {l:"現在の総資産", v:c.totalNow.toLocaleString()+"万", col:T.washi, s:"現金・NISA・iDeCo"},
+      {l:"月に残る額（平均）", v:aka(c.monthlyBalanceAvg.toFixed(1))+"万/月", col:c.monthlyBalanceAvg>=0?T.matsu:T.beni, s:"年"+aka((c.monthlyBalanceAvg*12).toFixed(0))+"万"},
+      {l:"退職のとき（"+p.retireAge+"歳）", v:aka(c.retire.total.toLocaleString())+"万", col:T.kinLite, s:"NISA"+c.retire.nisa.toLocaleString()+"万含む"},
+      {l:"年4%ずつ使うなら", v:c.retire.total>0?Math.round(c.retire.total*0.04/12)+"万/月":"出せません", col:T.kin, s:c.retire.total>0?"退職したあとの目安":"貯えが足りないため"}
     ];
     h+='<div class="grid2">'+stats.map(function(it){
       return '<div class="stat"><div class="l">'+it.l+'</div><div class="v" style="color:'+it.col+'">'+it.v+'</div><div class="s">'+it.s+'</div></div>';
@@ -700,61 +668,61 @@ function renderPanel(c){
     var now=c.lasts(p.currentAge,nowAssets,p.initIdeco,expY);
     var nowYears=expY>0?now.years:0;
     h+='<div style="height:24px"></div>';
-    h+=sectitle("無収入で生存可能か","働かずに暮らせる水準",T.kinLite);
+    h+=sectitle("働かずに暮らせるか","いまの計画で見た目安",T.kinLite);
 
     // ①4%ルール（必要資産とFI到達年齢）
-    h+='<div style="font-size:11px; color:'+T.washiSub+'; margin:8px 0 8px; line-height:1.7">① 運用益（年4%）だけで暮らす「経済的自由」の水準です。</div>';
-    h+='<div style="background:'+T.sumi+'; border:1px solid '+T.kin+'44; border-radius:10px; padding:16px; text-align:center; margin-bottom:10px">'+
-      '<div style="font-size:11px; color:'+T.washiSub+'">運用益でまかなうのに要る資産の目安<br>（年間支出 '+fmt(expY)+' ×25）</div>'+
-      '<div style="font-size:24px; font-weight:700; color:'+T.kinLite+'; font-family:serif; margin:4px 0">'+c.needFI.toLocaleString()+'<span style="font-size:13px; color:'+T.washi+'"> 万円</span></div></div>';
+    h+='<div style="font-size:13px; color:'+T.washiSub+'; margin:8px 0 8px; line-height:1.7">① 運用益（年4%）だけで暮らす「経済的自由」の水準です。</div>';
+    h+='<div style="background:'+T.sumi+'; border-radius:0; padding:16px; text-align:left; margin-bottom:10px">'+
+      '<div style="font-size:13px; color:'+T.washiSub+'">運用益でまかなうのに要る資産の目安<br>（年間支出 '+fmt(expY)+' ×25）</div>'+
+      '<div style="font-size:24px; font-weight:700; color:'+T.kinLite+'; font-family:inherit; margin:4px 0">'+c.needFI.toLocaleString()+'<span style="font-size:13px; color:'+T.washi+'"> 万円</span></div></div>';
     if(c.fiAge!==null){
       var fromNow=c.fiAge-p.currentAge;
-      h+='<div style="background:'+T.sumi+'; border:1px solid '+T.kinLite+'55; border-radius:10px; padding:16px; text-align:center; margin-bottom:6px">'+
-        '<div style="font-size:11px; color:'+T.washiSub+'">この計画なら、経済的自由に到達するのは</div>'+
-        '<div style="font-size:26px; font-weight:700; color:'+T.kinLite+'; font-family:serif; margin:4px 0">'+c.fiAge+'<span style="font-size:14px; color:'+T.washi+'"> 歳</span> <span style="font-size:13px; color:'+T.washiSub+'">('+c.fiYear+'年)</span></div>'+
-        '<div style="font-size:11px; color:'+T.matsu+'">いまから '+fromNow+'年後 ―― 退き際('+p.retireAge+'歳)'+(c.fiAge<=p.retireAge?'までに到達':'より後')+'</div></div>';
+      h+='<div style="background:'+T.sumi+'; border-radius:0; padding:16px; text-align:left; margin-bottom:6px">'+
+        '<div style="font-size:13px; color:'+T.washiSub+'">この計画なら、経済的自由に到達するのは</div>'+
+        '<div style="font-size:26px; font-weight:700; color:'+T.kinLite+'; font-family:inherit; margin:4px 0">'+c.fiAge+'<span style="font-size:14px; color:'+T.washi+'"> 歳</span> <span style="font-size:13px; color:'+T.washiSub+'">('+c.fiYear+'年)</span></div>'+
+        '<div style="font-size:13px; color:'+T.matsu+'">いまから '+fromNow+'年後 ―― 退職('+p.retireAge+'歳)'+(c.fiAge<=p.retireAge?'までに届きます':'より後です')+'</div></div>';
     } else {
-      h+='<div style="background:'+T.sumi+'; border:1px solid '+T.beni+'44; border-radius:10px; padding:16px; text-align:center; margin-bottom:6px">'+
-        '<div style="font-size:12px; color:'+T.washi+'; line-height:1.7">72歳までの試算では、まだ到達しません。<br><span style="font-size:11px; color:'+T.washiSub+'">支出を抑えるか、積立・年利を見直すと近づきます。</span></div></div>';
+      h+='<div style="background:'+T.sumi+'; border-radius:0; padding:16px; text-align:left; margin-bottom:6px">'+
+        '<div style="font-size:13px; color:'+T.washi+'; line-height:1.7">72歳までの試算では、まだ到達しません。<br><span style="font-size:13px; color:'+T.washiSub+'">支出を抑えるか、積み立て・年利を見直すと近づきます。</span></div></div>';
     }
     // iDeCo は原則60歳から。60歳より前に届く人には、iDeCo を入れて見ていることを出す（数は変えない）
     if(c.fiAge!==null && c.fiAge<60 && c.rows.some(function(r){return r.age===c.fiAge && r.ideco>0;}))
-      h+='<div style="font-size:12px; color:'+T.washi+'; text-align:center; margin:8px 0; line-height:1.7">iDeCo を含む総資産で見ています</div>';
-    h+='<div style="font-size:11px; color:'+T.washiSub+'; text-align:center; margin:4px 0 2px">いまの総資産での達成度　<b style="color:'+(nowRate>=100?T.kinLite:T.washi)+'">'+Math.round(nowRate)+'%</b></div>';
-    h+='<div style="height:12px; border-radius:6px; overflow:hidden; background:'+T.line+'; margin:4px 0 0"><div style="width:'+Math.min(100,nowRate)+'%; height:100%; background:linear-gradient(90deg,'+T.kin+','+T.kinLite+')"></div></div>';
+      h+='<div style="font-size:13px; color:'+T.washi+'; text-align:left; margin:8px 0; line-height:1.7">iDeCo を含む総資産で見ています</div>';
+    h+='<div style="font-size:13px; color:'+T.washiSub+'; text-align:left; margin:4px 0 2px">いまの総資産での達成度　<b style="color:'+(nowRate>=100?T.kinLite:T.washi)+'">'+Math.round(nowRate)+'%</b></div>';
+    h+='<div style="height:12px; border-radius:0; overflow:hidden; background:'+T.line+'; margin:4px 0 0"><div style="width:'+Math.min(100,nowRate)+'%; height:100%; background:'+T.kinLite+'"></div></div>';
 
     // ②取り崩し（今の資産で何年）
     h+='<div style="height:20px"></div>';
-    h+='<div style="font-size:11px; color:'+T.washiSub+'; margin:0 0 8px; line-height:1.7">② いま無収入になり、運用せず貯えを取り崩した場合。</div>';
-    h+='<div style="background:'+T.sumi+'; border:1px solid '+T.ai+'44; border-radius:10px; padding:16px; text-align:center">'+
-      '<div style="font-size:11px; color:'+T.washiSub+'">いまの貯えで暮らせる年数</div>';
+    h+='<div style="font-size:13px; color:'+T.washiSub+'; margin:0 0 8px; line-height:1.7">② いま無収入になり、運用せず貯えを取り崩した場合。</div>';
+    h+='<div style="background:'+T.sumi+'; border-radius:0; padding:16px; text-align:left">'+
+      '<div style="font-size:13px; color:'+T.washiSub+'">いまの貯えで暮らせる年数</div>';
     if(expY>0){
       var tn=Math.round(nowYears*12), yi=Math.floor(tn/12), mo=tn%12;
-      h+='<div style="font-size:26px; font-weight:700; color:'+T.ai+'; font-family:serif; margin:4px 0">約 '+yi+'<span style="font-size:13px; color:'+T.washi+'"> 年</span>'+(mo>0?' '+mo+'<span style="font-size:13px; color:'+T.washi+'">ヶ月</span>':'')+'</div>'+
-        '<div style="font-size:10px; color:'+T.washiSub+'">'+(now.open||p.initIdeco<=0?'総資産 ':'iDeCo を除く貯え ')+fmt(now.used)+' ÷ 年間支出 '+fmt(expY)+'</div>';
+      h+='<div style="font-size:26px; font-weight:700; color:'+T.ai+'; font-family:inherit; margin:4px 0">約 '+yi+'<span style="font-size:13px; color:'+T.washi+'"> 年</span>'+(mo>0?' '+mo+'<span style="font-size:13px; color:'+T.washi+'">か月</span>':'')+'</div>'+
+        '<div style="font-size:13px; color:'+T.washiSub+'">'+(now.open||p.initIdeco<=0?'総資産 ':'iDeCo を除く貯え ')+fmt(now.used)+' ÷ 年間支出 '+fmt(expY)+'</div>';
     } else {
       h+='<div style="font-size:16px; color:'+T.washiSub+'; margin:6px 0">支出を入力してください</div>';
     }
     h+='</div>';
-    h+='<div style="margin-top:14px; font-size:10px; color:'+T.washiSub+'; text-align:center; line-height:1.7">※ 概算です。インフレ・税・運用変動は含みません。4%ルールは目安です。</div>';
+    h+='<div style="margin-top:14px; font-size:13px; color:'+T.washiSub+'; text-align:left; line-height:1.7">※ 概算です。インフレ・税・運用変動は含みません。4%ルールは目安です。</div>';
     return h;
   }
   if(tab==="table"){
     var h='<div class="scroll"><table><thead><tr>'+
-      ["齢","総資産","NISA","現金","iDeCo"].map(function(x){return '<th>'+x+'</th>';}).join('')+
+      ["歳","総資産","NISA","現金","iDeCo"].map(function(x){return '<th>'+x+'</th>';}).join('')+
       '</tr></thead><tbody>';
     c.rows.forEach(function(r,i){
       var mile=c.mTargets.some(function(v){return r.total>=v && (i===0||c.rows[i-1].total<v);});
       var isR=r.age===p.retireAge;
-      var bg=mile?"rgba(201,164,76,0.08)":(isR?"rgba(193,123,123,0.07)":"transparent");
+      var bg=mile?"rgba(246,201,31,0.08)":(isR?"rgba(179,40,30,0.07)":"transparent");
       h+='<tr style="background:'+bg+'">'+
-        '<td style="color:'+(isR?T.beni:T.washi)+'; font-weight:'+(isR||mile?700:400)+'">'+r.age+(mile?" ⬥":"")+(r.partial?' <span style="font-size:9px;color:'+T.washiSub+'">初年</span>':'')+'</td>'+
-        '<td style="color:'+T.kinLite+'; font-weight:700; font-family:serif">'+r.total.toLocaleString()+'</td>'+
-        '<td style="color:'+T.matsu+'">'+r.nisa.toLocaleString()+'</td>'+
-        '<td style="color:'+T.ai+'">'+r.cash.toLocaleString()+'</td>'+
-        '<td style="color:'+T.murasaki+'">'+r.ideco.toLocaleString()+'</td></tr>';
+        '<td style="color:'+(isR?T.beni:T.washi)+'; font-weight:'+(isR||mile?700:400)+'">'+r.age+(mile?" ⬥":"")+(r.partial?' <span style="font-size:13px;color:'+T.washiSub+'">初年</span>':'')+'</td>'+
+        '<td style="color:'+T.kinLite+'; font-weight:700; font-family:inherit">'+aka(r.total.toLocaleString())+'</td>'+
+        '<td style="color:'+T.matsu+'">'+aka(r.nisa.toLocaleString())+'</td>'+
+        '<td style="color:'+T.ai+'">'+aka(r.cash.toLocaleString())+'</td>'+
+        '<td style="color:'+T.murasaki+'">'+aka(r.ideco.toLocaleString())+'</td></tr>';
     });
-    h+='</tbody></table><div style="margin-top:8px; font-size:10px; color:'+T.washiSub+'; text-align:right">単位：万円　⬥ 大台到達　紅行 = 退き際　「初年」＝開始月からの残り月数で計算</div></div>';
+    h+='</tbody></table><div style="margin-top:8px; font-size:13px; color:'+T.washiSub+'; text-align:right">単位：万円　⬥ 大台到達　赤い行＝退職の年　「初年」＝開始月からの残り月数で計算</div></div>';
     return h;
   }
   if(tab==="indep"){
@@ -763,62 +731,62 @@ function renderPanel(c){
     var assets=sv.assets;
     var fromNow=ia-p.currentAge;
 
-    var h='<div style="font-size:11px; color:'+T.washiSub+'; text-align:center; margin-bottom:14px; line-height:1.8">独立して、給与・賞与が無くなったとき、<br>その時の貯えで何年もちこたえられるか。<br>「いつ飛び出せるか」を見極めるための試算です。</div>';
+    var h='<div style="font-size:13px; color:'+T.washiSub+'; text-align:left; margin-bottom:14px; line-height:1.8">独立して、給与・賞与が無くなったとき、<br>その時の貯えで何年暮らせるか。</div>';
 
     // 独立年齢のステッパー
     h+=sectitle("独立する年齢","ここで給与・賞与が止まる",T.kinLite);
     h+=ledgerRow("🚀","独立する年齢",ia,"indepAge","age",T.kinLite,1);
-    h+='<div style="background:'+T.sumi+'; border:1px solid '+T.line+'; border-radius:10px; padding:14px; text-align:center; margin:10px 0 4px">'+
-      '<div style="font-size:11px; color:'+T.washiSub+'">その時（'+ia+'歳・いまから'+fromNow+'年後）の貯え</div>'+
-      '<div style="font-size:24px; font-weight:700; color:'+T.kinLite+'; font-family:serif; margin:2px 0">'+Math.round(assets).toLocaleString()+'<span style="font-size:13px; color:'+T.washi+'"> 万円</span></div>'+
-      (sv.ideco>0&&ia<60?'<div style="font-size:12px; color:'+T.washi+'; line-height:1.7">うち '+sv.ideco.toLocaleString()+'万円は iDeCo（原則60歳から）です。<br>'+
-        (sv.full.open?'60歳まで貯えがもつので、足して数えています。':(sv.part.open&&!sv.partInfinite)?'①には入れず、②では60歳から足しています。':'60歳より前に使う分なので、<br>下の年数に入れていません。')+'</div>':'')+'</div>';
+    h+='<div style="background:'+T.sumi+'; border-radius:0; padding:14px; text-align:left; margin:10px 0 4px">'+
+      '<div style="font-size:13px; color:'+T.washiSub+'">その時（'+ia+'歳・いまから'+fromNow+'年後）の貯え</div>'+
+      '<div style="font-size:24px; font-weight:700; color:'+T.kinLite+'; font-family:inherit; margin:2px 0">'+Math.round(assets).toLocaleString()+'<span style="font-size:13px; color:'+T.washi+'"> 万円</span></div>'+
+      (sv.ideco>0&&ia<60?'<div style="font-size:13px; color:'+T.washi+'; line-height:1.7">うち '+sv.ideco.toLocaleString()+'万円は iDeCo（原則60歳から）です。<br>'+
+        (sv.full.open?'60歳まで貯えがもつので、足して数えています。':(sv.part.open&&!sv.partInfinite)?'①には入れず、②では60歳から足しています。':'60歳まで引き出せないので、下の年数には入れていません。')+'</div>':'')+'</div>';
 
     function usedLabel(x){ return (x.open||sv.ideco<=0?'貯え':'iDeCo を除く貯え')+Math.round(x.used).toLocaleString()+'万'; }
 
     // パターン①完全ゼロ
     h+='<div style="height:18px"></div>';
-    h+='<div class="sectitle" style="border-bottom:1px solid '+T.beni+'44"><div><span class="l" style="color:'+T.beni+'">① 収入ゼロで耐える</span><span class="s">最も厳しい想定</span></div></div>';
-    h+='<div style="font-size:11px; color:'+T.washiSub+'; margin:8px 0; line-height:1.7">事業の収入も年金も一切なし。貯えだけで暮らす場合。</div>';
+    h+='<div class="sectitle" style="border-bottom:1px solid '+T.beni+'44"><div><span class="l" style="color:'+T.beni+'">① 収入がゼロのとき</span><span class="s">最も厳しい想定</span></div></div>';
+    h+='<div style="font-size:13px; color:'+T.washiSub+'; margin:8px 0; line-height:1.7">事業の収入も年金も一切なし。貯えだけで暮らす場合。</div>';
     var tf=Math.round(sv.full.years*12), yf=Math.floor(tf/12), mf=tf%12;
-    h+='<div style="background:'+T.sumi+'; border:1px solid '+T.beni+'55; border-radius:10px; padding:16px; text-align:center">'+
-      '<div style="font-size:11px; color:'+T.washiSub+'">無収入でもちこたえられる年数</div>'+
-      '<div style="font-size:30px; font-weight:700; color:'+T.beni+'; font-family:serif; margin:4px 0">約 '+yf+'<span style="font-size:14px; color:'+T.washi+'"> 年</span>'+(mf>0?' '+mf+'<span style="font-size:14px; color:'+T.washi+'">ヶ月</span>':'')+'</div>'+
-      '<div style="font-size:10px; color:'+T.washiSub+'">'+usedLabel(sv.full)+' ÷ 年間支出'+fmt(c.expenseYearTotal)+'</div></div>';
+    h+='<div style="background:'+T.sumi+'; border-radius:0; padding:16px; text-align:left">'+
+      '<div style="font-size:13px; color:'+T.washiSub+'">無収入で暮らせる年数</div>'+
+      '<div style="font-size:30px; font-weight:700; color:'+T.beni+'; font-family:inherit; margin:4px 0">約 '+yf+'<span style="font-size:14px; color:'+T.washi+'"> 年</span>'+(mf>0?' '+mf+'<span style="font-size:14px; color:'+T.washi+'">か月</span>':'')+'</div>'+
+      '<div style="font-size:13px; color:'+T.washiSub+'">'+usedLabel(sv.full)+' ÷ 年間支出'+fmt(c.expenseYearTotal)+'</div></div>';
 
     // パターン②年金・副収入を残す
     h+='<div style="height:20px"></div>';
-    h+='<div class="sectitle" style="border-bottom:1px solid '+T.matsu+'44"><div><span class="l" style="color:'+T.matsu+'">② 年金・副収入は残す</span><span class="s">現実的な想定</span></div></div>';
-    h+='<div style="font-size:11px; color:'+T.washiSub+'; margin:8px 0; line-height:1.7">給与・賞与は無いが、年金や副収入（年'+fmt(c.pensionYear)+'）は続く場合。</div>';
-    h+='<div style="background:'+T.sumi+'; border:1px solid '+T.matsu+'55; border-radius:10px; padding:16px; text-align:center">';
+    h+='<div class="sectitle" style="border-bottom:1px solid '+T.matsu+'44"><div><span class="l" style="color:'+T.matsu+'">② 年金・副収入が続くとき</span><span class="s">現実的な想定</span></div></div>';
+    h+='<div style="font-size:13px; color:'+T.washiSub+'; margin:8px 0; line-height:1.7">給与・賞与は無いが、年金や副収入（年'+fmt(c.pensionYear)+'）は続く場合。</div>';
+    h+='<div style="background:'+T.sumi+'; border-radius:0; padding:16px; text-align:left">';
     if(sv.partInfinite){
-      h+='<div style="font-size:13px; color:'+T.matsu+'; font-weight:700; line-height:1.7">✦ 年金・副収入で支出をまかなえる計算です。<br>いまの数のままなら、取り崩しは要りません。</div>';
+      h+='<div style="font-size:13px; color:'+T.matsu+'; font-weight:700; line-height:1.7">年金・副収入で支出をまかなえる計算です。<br>いまの数のままなら、取り崩しは要りません。</div>';
     } else {
       var tp=Math.round(sv.part.years*12), yp=Math.floor(tp/12), mp=tp%12;
-      h+='<div style="font-size:11px; color:'+T.washiSub+'">もちこたえられる年数</div>'+
-        '<div style="font-size:30px; font-weight:700; color:'+T.matsu+'; font-family:serif; margin:4px 0">約 '+yp+'<span style="font-size:14px; color:'+T.washi+'"> 年</span>'+(mp>0?' '+mp+'<span style="font-size:14px; color:'+T.washi+'">ヶ月</span>':'')+'</div>'+
-        '<div style="font-size:10px; color:'+T.washiSub+'">'+usedLabel(sv.part)+' ÷ 差額'+fmt(Math.max(0,c.expenseYearTotal-c.pensionYear))+'/年</div>';
+      h+='<div style="font-size:13px; color:'+T.washiSub+'">暮らせる年数</div>'+
+        '<div style="font-size:30px; font-weight:700; color:'+T.matsu+'; font-family:inherit; margin:4px 0">約 '+yp+'<span style="font-size:14px; color:'+T.washi+'"> 年</span>'+(mp>0?' '+mp+'<span style="font-size:14px; color:'+T.washi+'">か月</span>':'')+'</div>'+
+        '<div style="font-size:13px; color:'+T.washiSub+'">'+usedLabel(sv.part)+' ÷ 差額'+fmt(Math.max(0,c.expenseYearTotal-c.pensionYear))+'/年</div>'+(c.pensionYear<=0?'<div style="font-size:13px">年金と副収入が入っていないので、①と同じ数です。「毎月の額」で入れると変わります。</div>':'');
     }
     h+='</div>';
 
     // 逆算：3年・5年耐えるのは何歳から（収入ゼロ基準）
     h+='<div style="height:24px"></div>';
-    h+=sectitle("いつ飛び出せるか","収入ゼロで耐えられる年齢",T.kin);
+    h+=sectitle("何歳なら独立できるか","収入ゼロでも暮らせる年数から",T.kin);
     var age3=c.ageToSurvive(3), age5=c.ageToSurvive(5);
-    h+='<div style="font-size:11px; color:'+T.washiSub+'; margin:8px 0 10px; line-height:1.7">収入ゼロでも「3年／5年」もちこたえられる貯えに、いつ届くか。必ずしも'+p.retireAge+'歳まで待たなくてよいかもしれません。</div>';
+    h+='<div style="font-size:13px; color:'+T.washiSub+'; margin:8px 0 10px; line-height:1.7">収入ゼロでも「3年／5年」暮らせる貯えに、いつ届くか。必ずしも'+p.retireAge+'歳まで待たなくてよいかもしれません。</div>';
     h+='<div style="display:grid; grid-template-columns:1fr 1fr; gap:10px">';
     function lozenge(label,age,col){
       if(age===null){
-        return '<div style="background:'+T.sumi+'; border:1px solid '+T.line+'; border-radius:10px; padding:14px; text-align:center"><div style="font-size:11px; color:'+T.washiSub+'">'+label+'もちこたえる</div><div style="font-size:13px; color:'+T.washiSub+'; margin-top:4px; line-height:1.5">72歳まででは<br>届きません</div></div>';
+        return '<div style="background:'+T.sumi+'; border-radius:0; padding:14px; text-align:left"><div style="font-size:13px; color:'+T.washiSub+'">'+label+'暮らせる</div><div style="font-size:13px; color:'+T.washiSub+'; margin-top:4px; line-height:1.5">72歳まででは<br>届きません</div></div>';
       }
       var fn=age-p.currentAge;
-      return '<div style="background:'+T.sumi+'; border:1px solid '+col+'55; border-radius:10px; padding:14px; text-align:center"><div style="font-size:11px; color:'+T.washiSub+'">'+label+'もちこたえる</div><div style="font-size:24px; font-weight:700; color:'+col+'; font-family:serif; margin:2px 0">'+age+'<span style="font-size:12px; color:'+T.washi+'">歳</span></div><div style="font-size:10px; color:'+T.matsu+'">いまから'+fn+'年後</div></div>';
+      return '<div style="background:'+T.sumi+'; border-radius:0; padding:14px; text-align:left"><div style="font-size:13px; color:'+T.washiSub+'">'+label+'暮らせる</div><div style="font-size:24px; font-weight:700; color:'+col+'; font-family:inherit; margin:2px 0">'+age+'<span style="font-size:13px; color:'+T.washi+'">歳</span></div><div style="font-size:13px; color:'+T.matsu+'">いまから'+fn+'年後</div></div>';
     }
     h+=lozenge("3年",age3,T.kinLite);
     h+=lozenge("5年",age5,T.kin);
     h+='</div>';
 
-    h+='<div style="margin-top:16px; font-size:10px; color:'+T.washiSub+'; text-align:center; line-height:1.7">※ 概算です。事業が軌道に乗るまでの生活費の目安として。<br>インフレ・税・相場変動・独立後の初期費用は含みません。'+(p.initIdeco>0||p.iDecoMonthly>0?'<br>iDeCo は、加入が10年に満たないと60歳より後になります。':'')+'</div>';
+    h+='<div style="margin-top:16px; font-size:13px; color:'+T.washiSub+'; text-align:left; line-height:1.7">※ 概算です。事業が軌道に乗るまでの生活費の目安として。<br>インフレ・税・相場変動・独立後の初期費用は含みません。'+(p.initIdeco>0||p.iDecoMonthly>0?'<br>iDeCo は、加入が10年に満たないと60歳より後になります。':'')+'</div>';
     return h;
   }
   return "";
@@ -927,6 +895,8 @@ function applyVal(kind,key,fn){
     try{
       // 配布ファイルに家計データが残らないよう、保存の瞬間だけ画面の入力部分を空にする
       var summary=document.getElementById('summary'), miles=document.getElementById('miles'), panel=document.getElementById('panel');
+      var tari=document.getElementById('tarinai'), savedTari=tari.innerHTML; tari.innerHTML="";
+      var he=document.getElementById('heru'), savedHe=he.innerHTML; he.innerHTML="";
       var savedSummary=summary.innerHTML, savedMiles=miles.innerHTML, savedPanel=panel.innerHTML;
       summary.innerHTML=""; miles.innerHTML=""; panel.innerHTML="";
       // グラフに触れたときの小さな札（#tip）にも数が残るので、ここも空にする（戻さない：次に触れたとき入る）
@@ -935,7 +905,7 @@ function applyVal(kind,key,fn){
       var htmlText="<!DOCTYPE html>\n"+document.documentElement.outerHTML;
 
       // すぐ画面を元に戻す
-      summary.innerHTML=savedSummary; miles.innerHTML=savedMiles; panel.innerHTML=savedPanel;
+      tari.innerHTML=savedTari; he.innerHTML=savedHe; summary.innerHTML=savedSummary; miles.innerHTML=savedMiles; panel.innerHTML=savedPanel;
       bindEvents(compute());
 
       var blob=new Blob([htmlText],{type:"text/html;charset=utf-8"});
@@ -943,8 +913,8 @@ function applyVal(kind,key,fn){
       var a=document.createElement('a');
       a.href=url; a.download="資産要塞.html"; a.click();
       URL.revokeObjectURL(url);
-      btn.textContent="✓ 保存しました";
-      setTimeout(function(){ btn.innerHTML="⬇ このアプリをパソコンに保存する"; },1800);
+      btn.textContent="保存しました";
+      setTimeout(function(){ btn.innerHTML="このアプリをパソコンに保存する"; },1800);
     }catch(e){
       btn.textContent="保存できませんでした";
       render();
@@ -957,13 +927,13 @@ function applyVal(kind,key,fn){
   var msg=document.getElementById('dataMsg');
   function showMsg(text,color){
     if(!msg) return;
-    msg.textContent=text; msg.style.color=color||"#7faa78";
+    msg.textContent=text; msg.style.color=color||"#1c6b3a";
     setTimeout(function(){ if(msg.textContent===text) msg.textContent=""; },2500);
   }
   var expBtn=document.getElementById('exportDataBtn');
   if(expBtn) expBtn.onclick=function(){
     var ok=exportData();
-    showMsg(ok?"✓ データを書き出しました":"書き出しに失敗しました", ok?"#7faa78":"#c17b7b");
+    showMsg(ok?"データを書き出しました":"書き出しに失敗しました", ok?"#1c6b3a":"#b3281e");
   };
   var impBtn=document.getElementById('importDataBtn');
   var impFile=document.getElementById('importDataFile');
@@ -973,8 +943,8 @@ function applyVal(kind,key,fn){
       var file=impFile.files[0];
       if(!file) return;
       importDataFile(file, function(ok){
-        if(ok){ render(); showMsg("✓ データを読み込みました", "#7faa78"); }
-        else { showMsg("読み込めませんでした（ファイル形式をご確認ください）", "#c17b7b"); }
+        if(ok){ render(); showMsg("データを読み込みました", "#1c6b3a"); }
+        else { showMsg("読み込めませんでした（ファイル形式をご確認ください）", "#b3281e"); }
         impFile.value="";
       });
     };
@@ -985,7 +955,7 @@ render();
 if(restored){
   setTimeout(function(){
     var msg=document.getElementById('dataMsg');
-    if(msg){ msg.textContent="前回の続きを自動で復元しました"; msg.style.color="#9aa3b2"; setTimeout(function(){ if(msg.textContent==="前回の続きを自動で復元しました") msg.textContent=""; },3000); }
+    if(msg){ msg.textContent="前回の続きを自動で復元しました"; msg.style.color="#57503d"; setTimeout(function(){ if(msg.textContent==="前回の続きを自動で復元しました") msg.textContent=""; },3000); }
   }, 100);
 }
 </script>
