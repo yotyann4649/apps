@@ -169,6 +169,13 @@ header{position:sticky;top:0;z-index:50;background:rgba(246,239,225,.9);backdrop
 
 footer{text-align:center;padding:36px 22px;margin-top:40px;border-top:1px solid var(--line);font-size:11px;color:var(--ink3);line-height:1.9}
 .footer-logo{font-family:'Noto Serif JP',serif;font-size:15px;font-weight:700;color:var(--gold);letter-spacing:.1em;margin-bottom:8px}
+.nb{display:inline-block}
+@media (min-width:360px){.nbh{display:inline-block}}
+@media (max-width:359px){.hiro{display:none}}
+.umaku{display:block;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.yakusoku{font-size:13px;color:var(--ink2);line-height:1.9;text-align:center;margin:20px 0 0}
+p,li,h1,.po-note,.type-desc,.s-card-desc,.s-card-story,.s-card-kw,.umaku{text-wrap:pretty}
+.type-tagline,.id-copy{text-wrap:balance}
 </style>
 </head>
 <body>
@@ -189,7 +196,7 @@ footer{text-align:center;padding:36px 22px;margin-top:40px;border-top:1px solid 
 <div class="hero">
   <div class="hero-eyebrow">占星術 × 数秘術 × 四柱推命</div>
   <h1 class="hero-title">生年月日だけで読む、<br><span>あなたの性格と才能</span></h1>
-  <p class="hero-desc">三つの分析軸を統合した「三星鑑」が、あなたの本質・才能・気質タイプ・今年の流れをやさしく読み解きます。</p>
+  <p class="hero-desc">三星鑑を作っている、<span class="nb">びわこです。</span><br class="hiro"><span class="nbh">生年月日を入れると、</span><span class="nbh">あなたの性格と強み、</span><span class="nb">気質のタイプ、</span><span class="nb">今年の流れが出ます。</span></p>
 
   <div class="input-card">
     <div class="ic-label">生年月日を入力してください</div>
@@ -272,6 +279,7 @@ footer{text-align:center;padding:36px 22px;margin-top:40px;border-top:1px solid 
 
   <!-- セクションカード群 -->
   <div class="section-cards" id="section-cards"></div>
+  <p class="yakusoku"><span class="nb">近いと思うところだけ、</span><span class="nb">手がかりにしてください。</span><span class="nb">当たると約束するものでは</span><span class="nb">ありません。</span></p>
 
   <!-- シェア -->
   <div class="share-area">
@@ -637,6 +645,9 @@ const NUM={
       desc:'尽きない優しさで、そばにいる人の重さを受けとめる人です。',
       story:'優しさには底がありません。<b>見返りを求めない優しさと、積み重ねてきた分別</b>で、あなたのそばにいる人は自然と落ち着いていきます。あなたが居るということ自体が、多くの人にとっての休める場所です。'},
 };
+
+// ライフパスごとの「こうするとうまくいきます」（ホームページと同じ文）
+const UMAKU={"1": "まだ誰も手をつけていない場所を見つけて、そこへ最初に入る一人になること。その孤独を引き受けることです。", "2": "人の気持ちを受け取りすぎて、疲れることがあります。ここまで、という線を自分で引くこと。一緒にいて楽な相手を、大事にすること。", "3": "思いついたものを最後まで形にしてくれる人や道具と組むこと。自分ひとりで完成させようとしなくていい。", "4": "全部をきっちりやろうとして、手が止まることがあります。譲れない所を少しだけ決めて、ほかは、だいたいで進めること。", "5": "いつでも出ていける道を先に確保したうえで、いま居る場所で全部を出しきること。「いつでも出られるから、いまは全力で居る」という繋がり方です。", "6": "人のことを優先して、自分が後回しになることがあります。相手が自分でできることまでは、引き受けないこと。", "7": "外の雑音がまったく入らない場所を、実際に確保すること。そこで一人で考える時間を、暮らしの中に必ず組み込むこと。", "8": "手にした大きな力やお金を、自分のところで止めないこと。世の中を豊かにする土台として、まわしていくこと。", "9": "人の気持ちまで引き受けて、疲れることがあります。連絡の来ない場所で、一人になる時間をつくること。", "11": "受け取った直感を、人に通じる言葉へ訳してくれる相手や手段を持つのがいちばん活きます。", "22": "実務は任せられる人へ渡して、自分は設計に専念するのがいちばん活きます。", "33": "人のことを受けとめる分、自分のことは後回しになりがちです。あなたの話を聞いてくれる人を、そばに置くこと。"};
 
 // 星座データ
 const ZODIAC={
@@ -1027,7 +1038,7 @@ function runAnalysis(){
         icon:lpD.icon,bg:lpD.bg,label:'ライフパスナンバー（本質）',
         num:String(lp),kw:lpD.desc,
         desc:'生年月日から導かれる、人生の根本テーマです。',
-        story:lpD.story,
+        story:lpD.story+(UMAKU[lp]?`<span class="umaku"><b>こうするとうまくいきます</b><br>${UMAKU[lp]}</span>`:''),
         note:null,
       },
       {
