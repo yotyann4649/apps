@@ -2,232 +2,93 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="robots" content="noindex,nofollow">
-<meta name="description" content="The Trinity で作ってきたWeb道具の置き場です。家計・資産の管理と、制作のための道具があります。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>The Trinity 工房</title>
-
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="AIに手伝ってもらって作った道具の置き場です。どれも無料で、登録はいりません。">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://sankagami.com/apps/tools/">
 <meta property="og:title" content="The Trinity 工房">
 <meta property="og:description" content="The Trinity で作ってきたWeb道具の置き場です。">
 <meta property="og:site_name" content="The Trinity 工房">
-    <meta property="og:image" content="https://sankagami.com/apps/ogp.png">
-    <meta property="og:image:width" content="1200">
-    <meta property="og:image:height" content="630">
-    <meta property="og:image:alt" content="The Trinity 工房">
-    <meta name="twitter:card" content="summary_large_image">
+<meta property="og:image" content="https://sankagami.com/apps/ogp.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The Trinity 工房">
+<meta name="twitter:card" content="summary_large_image">
 <style>
-  :root{
-    --sumi:#13161c; --konjo:#1b2433; --konjoLite:#243047; --ishi:#2d3a4f;
-    --kin:#c9a44c; --kinLite:#e3c574; --washi:#ece4d3; --washiSub:#9aa3b2;
-    --ai:#5b8fb0; --matsu:#7faa78; --beni:#c17b7b; --murasaki:#9d8ec4; --line:#2a3547;
-  }
-  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
-  body{
-    margin:0; background:linear-gradient(180deg,var(--sumi) 0%,#0f1218 100%);
-    min-height:100vh; color:var(--washi);
-    font-family:'Hiragino Mincho ProN','Yu Mincho',serif;
-  }
-  .wrap{max-width:680px; margin:0 auto; padding:0 16px 40px;}
-
-  header{padding:32px 8px 22px; position:relative; text-align:center;}
-  .goldline{position:absolute; top:0; left:0; right:0; height:3px;
-    background:linear-gradient(90deg,transparent,var(--kin),var(--kinLite),var(--kin),transparent);}
-  /* ★2026-08-30（ゼロ・機関室27代目「筋交」）：★三星鑑の玄関と同じ丸印の形にした。
-     ★向こうは「鑑」、こちらは「工」。★2枚が兄弟に見えるように。 */
-  .crest{display:inline-flex; align-items:center; justify-content:center;
-    width:46px; height:46px; border-radius:50%; border:1.5px solid var(--kin);
-    font-family:"Hiragino Mincho ProN","Yu Mincho",YuMincho,serif;
-    font-size:21px; font-weight:700; color:var(--kin);
-    margin:0 auto 10px; opacity:.95;}
-  .eyebrow{font-size:10px; letter-spacing:6px; color:var(--kin); margin-bottom:8px;}
-  h1{margin:0; font-size:28px; font-weight:700; letter-spacing:4px;
-    background:linear-gradient(180deg,var(--kinLite),var(--kin));
-    -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent;}
-  .subtitle{margin:10px 0 0; font-size:12px; color:var(--washiSub); letter-spacing:1px; line-height:1.7;}
-
-  .count{text-align:center; font-size:11px; color:var(--washiSub); margin:18px 0 24px;
-    padding-bottom:14px; border-bottom:1px solid var(--line);}
-  .count b{color:var(--kinLite); font-size:15px; font-weight:700;}
-
-  .grid{display:grid; gap:14px;}
-  .app{
-    display:block; text-decoration:none; color:inherit;
-    background:var(--konjo); border:1px solid var(--line); border-radius:12px;
-    padding:18px 20px; position:relative; overflow:hidden;
-    transition:transform .15s, border-color .15s, box-shadow .15s;
-  }
-  .app:hover{transform:translateY(-2px); border-color:rgba(201,164,76,0.5);
-    box-shadow:0 8px 24px rgba(0,0,0,0.4);}
-  .app .accent{position:absolute; left:0; top:0; bottom:0; width:4px;}
-  .app .cat{display:inline-block; font-size:10px; letter-spacing:1px; padding:3px 10px;
-    border-radius:12px; margin-bottom:10px; background:var(--konjoLite); color:var(--washiSub);}
-  .app .name{font-size:18px; font-weight:700; color:var(--kinLite); letter-spacing:1px; margin-bottom:6px;}
-  .app .desc{font-size:12px; color:var(--washiSub); line-height:1.7;}
-  .app .arrow{position:absolute; right:18px; top:50%; transform:translateY(-50%);
-    font-size:18px; color:#66728a;}
-
-  .empty{padding:30px; text-align:center; border:1px dashed var(--line);
-    border-radius:12px; color:var(--ishi); font-size:13px;}
-
-  footer{margin-top:32px; text-align:center; font-size:10px; color:#7d8798; line-height:1.8;}
-  /* ★2026-08-30（ゼロ・機関室27代目「筋交」／★城主のご指摘）：行き先の札。
-     ★元はフッターの一番下に小さく置いていた。★城主が見つけられなかった＝「無い」のと同じ。
-     ★カードの下、目に入る場所へ移した。 */
-  .goto{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:26px;}
-  @media(max-width:520px){ .goto{grid-template-columns:1fr;} }
-  .goto a{display:block; text-decoration:none; color:inherit;
-    border:1px solid var(--line); border-radius:12px; padding:14px 16px;
-    transition:border-color .15s, background .15s;}
-  .goto a:hover{border-color:rgba(201,164,76,0.5); background:var(--konjo);}
-  .goto .k{display:block; font-size:13px; font-weight:700; color:var(--kinLite);
-    letter-spacing:1px; margin-bottom:4px;}
-  .goto .v{display:block; font-size:11px; color:var(--washiSub); line-height:1.6;}
-  .seal{margin-top:20px; text-align:center; font-size:11px; color:var(--washiSub); letter-spacing:2px;}
+@font-face{font-family:Z;font-weight:500;src:url(e/z500.woff2) format("woff2")}
+@font-face{font-family:Z;font-weight:700;src:url(e/z700.woff2) format("woff2")}
+@font-face{font-family:Z;font-weight:900;src:url(e/z900.woff2) format("woff2")}
+/* 色・字・余白はホームページと同じ値。1rem＝幅390のときの10px */
+html{font-size:calc(min(100vw,430px)/39);-webkit-text-size-adjust:100%}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Z,"Hiragino Sans","Yu Gothic UI",sans-serif;font-weight:500;font-size:1.6rem;line-height:1.75;max-width:430px;margin:0 auto;overflow-x:hidden;font-feature-settings:"palt";background:#f6c91f;color:#14120c}
+.k{display:inline-block}img{display:block}a{color:inherit}
+:focus-visible{outline:3px solid #2f6bff;outline-offset:2px}
+header{padding:1.6rem 2rem 0}
+.lo{display:flex;align-items:baseline;gap:1rem;line-height:1}
+.lo b{font-weight:900;font-size:2rem}.lo span{font-size:max(1.3rem,12px);font-weight:700}
+.na{font-weight:700;margin-top:1.4rem;line-height:1.4}
+h1{font-weight:900;font-size:5.2rem;line-height:1.13;letter-spacing:-.02em;margin:.5rem -1rem 0 -.2rem}
+h1 .k{display:block;white-space:nowrap}
+.wa{margin-top:1.4rem;font-weight:700;line-height:1.6}
+.at{margin-top:1rem}
+section{padding:5.2rem 2rem 0}
+.fu{border-top:.5rem solid #14120c;font-weight:900;font-size:2.7rem;line-height:1;padding-top:1rem}
+.do{display:block;text-decoration:none;margin-top:2rem}
+.do+.do{margin-top:4.4rem}
+h2{font-weight:900;font-size:2.1rem;line-height:1.45}
+.do p{margin-top:.4rem}
+.e{width:100%;height:auto;margin-top:1.2rem;box-shadow:0 .1rem .3rem rgba(80,55,0,.35)}
+/* 出てきた物の写し。幅を道具ごとに替え、同じ形を繰り返さない */
+.memo{width:31rem;margin:1.6rem 0 .6rem 1.8rem;transform:rotate(-1.2deg)}
+.mi{width:29rem;margin-left:auto}
+.nen{width:31rem}
+.ut{border:2px solid #14120c;box-shadow:none}
+.iku{display:inline-block;margin-top:1rem;padding:.6rem 0;font-weight:700;font-size:1.7rem;text-decoration:underline;text-underline-offset:.5rem;text-decoration-thickness:2px}
+.sm{font-size:max(1.4rem,13px);line-height:1.65}
+footer{padding:6rem 2rem 4rem}
+footer .mo a{font-weight:700;font-size:1.7rem;display:inline-block;padding:.9rem 0;text-underline-offset:.5rem;text-decoration-thickness:2px}
+footer .sm{margin-top:1.4rem;text-wrap:pretty}
 </style>
 </head>
 <body>
-<div class="wrap">
-
-  <header>
-    <div class="goldline"></div>
-    <div class="crest">工</div>
-    <div class="eyebrow">T H E &nbsp; T R I N I T Y</div>
-    <h1>工　房</h1>
-    <p class="subtitle">The Trinity は、道具をつくるために組み上げてきた仕組みです。<br>ここには、家計・資産を見る道具と、絵や看板をつくる道具を置いています。</p>
-  </header>
-
-  <div class="count"><b id="count" hidden>2</b></div>
-
-  <div class="grid" id="grid"></div>
-
-
-  <div class="goto">
-    <a href="../"><span class="k">三星鑑 →</span><span class="v">生年月日から、性格・才能・行動特性を読み解く。自分のくせを考えるための自己分析。</span></a>
-    <a href="https://note.com/grand_colt8044/n/n58601d4d2a0f?src=tools" target="_blank" rel="noopener"><span class="k">記事のコメントで、ひと言 →</span><span class="v">使ってみて、どうでしたか。足りないところや、こんな道具がほしい、があれば、note のコメントで一言ください。</span></a>
-  </div>
-  <div class="seal">― 以上 ―</div>
-
-  <footer>
-    築：The Trinity ／ すべて自作のWeb道具<br>
-    各アプリは概算・参考用です。
-  </footer>
-
-</div>
-
-<script>
-/* ───────────────────────────────────────────────
-   アプリを増やすときは、この APPS の中に
-   { } を1つ足すだけ。下にコピー用の見本あり。
-   ─────────────────────────────────────────────── */
-var T = {
-  ai:"#5b8fb0", matsu:"#7faa78", beni:"#c17b7b",
-  murasaki:"#9d8ec4", kin:"#c9a44c", kinLite:"#e3c574"
-};
-
-var APPS = [
-
-  /* 2026-12-28 理子〔舷門〕：朔さんの頼みで2枚足した。どちらも検索に出す頁（この一覧の頁は出さないまま） */
-  {
-    name:  "AIへの3行メモ",
-    cat:   "AIを使う道具",
-    desc:  "AIに直させた間違いを1つ入れると、次のチャットの頭に貼る3行ができる。登録はいらない。入れた字は送らない。",
-    url:   "memo3/?src=tools",
-    color: T.beni
-  }
-  ,{
-    name:  "三星鑑の早見",
-    cat:   "これからの12か月",
-    desc:  "生年月日を入れると、今月から12か月の向きが1枚の表で出る。何月に始めて、何月に休むか。入れた日付は送らない。",
-    url:   "hayami/?src=tools",
-    color: T.kin
-  }
-  ,{
-    name:  "資産要塞",
-    cat:   "家計・資産",
-    desc:  "毎月の家計簿から、生涯の資産推移を試算する。月の変動・円グラフ・年代記を備えた、未来を見通すための道具。",
-    url:   "shisan/",          // apps/ の中の部屋名。別リポジトリなら https:// から書く
-    color: T.kin
-  }
-  ,{
-    name:  "出納帳",
-    cat:   "家計・資産",
-    desc:  "毎月の収入・支出・投資を費目別に記録し、暮らしの移ろいを残す家計簿。推移・内訳・履歴で積み重ねが見える。",
-    url:   "kakeibo/",
-    color: T.beni
-  }
-  ,{
-    name:  "歳計帳",
-    cat:   "家計・資産",
-    desc:  "年額を入れると、ひと月あたりに自動換算。収支の比率・貯蓄率・家計の全体像を一枚で一望する。",
-    url:   "saikei/",
-    color: T.ai
-  }
-  /* ★2026-08-23（ゼロ・機関室21代目「砦」）：城主のご指示で、制作の道具を2つ足した。
-     🔴 ★静的リンク（上の生HTML）には足していない。★城主の裁定＝
-        「財務3部屋と同じようにGoogleからは辿れない。noteからしか行けない仕様で」。
-        ★静的リンクに足すと、Googleが辿ってインデックスする（★朔・2代目「辻」の判定）。
-     🔴 ★sitemap.xml にも載せない（★同じ理由）。
-     ★カードの文言は機関室が案として書いた。★見せ方は舷門の畑なので、直していただく前提。 */
-  /* ★2026-08-27（理子・舷門 9代目「衾」／★城主の裁定）：説明文の末尾に1文だけ足した。
-     ★機関室の文は事実を1つも落としていないので、★短くしていない（★Lossless Mirroring）。
-     🔴 ★足した理由＝「この場でもできる」で終わっており、★そこにキーが要ることが書いていなかった。
-        ★玄関から押すと、いきなりキーの入力欄に当たる（★U-001 事前エスコートUX）。
-     ★器は測ってある：★.desc に line-clamp も max-height も無く、★.grid は1列。★長くしても切れない。 */
-  ,{
-    name:  "絵札工房",
-    cat:   "制作の道具",
-    desc:  "画像生成のための指示文（プロンプト）を組み立てる道具。単語を並べるだけで、実写向き・水彩スケッチ向きの指示文ができる。生成そのものは手元の道具でも、この場でもできる。この場で作るときだけ、Googleのキーを貼る（無料で取れる）。",
-    url:   "imageforge/",
-    color: T.murasaki
-  }
-  ,{
-    name:  "看板工房",
-    cat:   "制作の道具",
-    desc:  "見出し画像やサムネイルを、文字と配色だけで組み立てる道具。文字を置いた側だけに下地を敷くので、背景がごちゃついていても字が読める。作ったものは、この端末の中だけに残る。",
-    url:   "banner/",
-    color: T.matsu
-  }
-
-  /* ↓ 新しいアプリを足すときは、上の } の後ろにカンマを付けて、これをコピペ：
-
-  ,{
-    name:  "アプリの名前",
-    cat:   "種類（家計・占い・ツール等）",
-    desc:  "アプリの説明を一文で。",
-    url:   "部屋名/",
-    color: T.matsu
-  }
-
-  */
-];
-
-/* ─── 以下は触らなくてOK（自動で一覧を作る部分）─── */
-var grid = document.getElementById('grid');
-var count = document.getElementById('count');
-count.textContent = APPS.length;
-
-if(APPS.length === 0){
-  grid.innerHTML = '<div class="empty">まだアプリがありません。</div>';
-}else{
-  grid.innerHTML = APPS.map(function(a){
-    /* 🔴🔴 ★2026-09-27（ゼロ／機関室・36代目「岩盤」）―― ★★リンクが1階層 深い所を指していた
-       ★この画面は /apps/tools/ に在り、★アプリの実体は /apps/shisan/ などに在る。
-       ★href="shisan/" と書くと /apps/tools/shisan/ になり、★★全部 404 になっていた。
-       ★城主のご報告（2026-09-27）「工房内のアプリを開こうとするとエラーが出た」の原因である。
-       ✅ ★外のサイトでなければ '../' を前に付ける（★リポジトリ名に頼らない形）。 */
-    var 行き先 = /^(https?:)?\/\//.test(a.url) ? a.url : '../' + a.url;
-    return '<a class="app" href="'+行き先+'">'+
-      '<span class="accent" style="background:'+a.color+'"></span>'+
-      '<span class="cat">'+a.cat+'</span>'+
-      '<div class="name">'+a.name+'</div>'+
-      '<div class="desc">'+a.desc+'</div>'+
-      '<span class="arrow">›</span>'+
-      '</a>';
-  }).join('');
-}
-</script>
+<header><p class="lo"><b>工房</b><span>The Trinity</span></p>
+<p class="na"><span class="k">note を書いている、</span><span class="k">びわこです。</span></p>
+<h1><span class="k">コードを</span><span class="k">書けない私が、</span><span class="k">作った道具。</span></h1>
+<p class="wa"><span class="k">AIに手伝ってもらって、</span><span class="k">作りました。</span><br><span class="k">どれも無料で、</span><span class="k">登録はいりません。</span><br><span class="k">入れた字も数字も、</span><span class="k">どこにも送られません。</span></p>
+<p class="at"><span class="k">いちばん新しいのは、</span><span class="k">12月28日にできた</span><span class="k">「AIへの3行メモ」です。</span></p></header>
+<main>
+<section><p class="fu">AIに頼むたびに</p>
+<a class="do" href="../memo3/?src=tools"><h2><span class="k">AIが、</span><span class="k">また同じ間違いをする。</span></h2>
+<p><span class="k">間違いを1つ書くと、</span><span class="k">次のチャットの最初に貼る</span><span class="k">3行ができます。</span></p>
+<img class="e memo" src="e/memo3.webp" width="700" height="670" alt="できた3行。1、間違えたこと。2、気づいた方法。3、終わったらすること">
+<span class="iku">AIへの3行メモ</span></a></section>
+<section><p class="fu">月に1回</p>
+<a class="do" href="../kakeibo/"><h2><span class="k">今月、</span><span class="k">いくら残ったか。</span></h2>
+<p><span class="k">月末に、通帳を見ながら</span><span class="k">まとめて入れます。</span><span class="k">毎日はつけません。</span></p>
+<img class="e ut" src="e/kakeibo.webp" width="780" height="480" alt="出納帳の画面。収入21万、支出11.9万、収支9.1万">
+<span class="iku">出納帳</span></a>
+<a class="do" href="../hayami/?src=tools"><h2><span class="k">何月に始めて、</span><span class="k">何月に休むか。</span></h2>
+<p><span class="k">生年月日を入れると、</span><span class="k">今月から12か月の向きが</span><span class="k">1枚の表で出ます。</span></p>
+<img class="e mi" src="e/hayami.webp" width="692" height="684" alt="早見の表。1月は始める月、2月は合わせる月、3月は見せる月">
+<span class="iku">三星鑑の早見</span></a></section>
+<section><p class="fu">年に1回</p>
+<a class="do" href="../saikei/"><h2><span class="k">いま収入が止まったら、</span><span class="k">何年暮らせるか。</span></h2>
+<p><span class="k">貯えと1年の支出を入れると、</span><span class="k">いちばん上に答えが出ます。</span></p>
+<img class="e nen ut" src="e/saikei.webp" width="620" height="170" alt="歳計帳の画面。無収入でも暮らせる年数、約1年1か月">
+<span class="iku">歳計帳</span></a>
+<a class="do" href="../shisan/"><h2><span class="k">このまま貯めて、</span><span class="k">何歳でいくらになるか。</span></h2>
+<p><span class="k">毎月の額と積み立てを入れると、</span><span class="k">先の年まで数えます。</span><span class="k">入れる欄が多いので、</span><span class="k">時間のある日にどうぞ。</span></p>
+<img class="e ut" src="e/shisan.webp" width="780" height="342" alt="資産要塞の画面。1000万に届くのは43歳、2000万は50歳、3000万は55歳">
+<span class="iku">資産要塞</span></a></section>
+</main>
+<footer><p class="fu">このあと</p>
+<p class="mo" style="margin-top:1rem"><a href="../homepage/">三星鑑のホームページ</a><br><a href="https://note.com/grand_colt8044/n/n58601d4d2a0f?src=tools" target="_blank" rel="noopener">note のコメントで、ひと言</a></p>
+<p><span class="k">使いにくかったところや、</span><span class="k">ほしい道具を教えてください。</span></p>
+<p class="sm">写真の数字は、どれも見本です。家計の3つは概算なので、目安として使ってください。</p>
+<p class="sm">頁を見直すために、開かれた数と、どこから来られたか（note など）を数えています。件数だけを、Google 社の表計算ソフトに記録します。道具に入れた字と数字は送りません。</p></footer>
 <script>
 /* 2026-11-08 理子〔舷門〕― 工房の計器（朔さんの頼み・零さんの受け側 @33 に合わせた）
    玄関（apps/）の末尾の文と同じ形。違いは3点だけ：
