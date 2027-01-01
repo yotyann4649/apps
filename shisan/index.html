@@ -4,6 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>資産要塞</title>
+<meta name="description" content="いまの貯えと毎月の額を入れると、先の年の貯えの目安が出ます。無料で、登録はいりません。入れた額は、どこにも送られません。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://sankagami.com/apps/shisan/">
+<meta property="og:title" content="資産要塞｜このまま貯めて、何歳でいくらになるか。">
+<meta property="og:description" content="いまの貯えと毎月の額を入れると、先の年の貯えの目安が出ます。無料で、登録はいりません。入れた額は、どこにも送られません。">
+<meta property="og:site_name" content="The Trinity 工房">
+<meta name="twitter:card" content="summary">
 <style>
 @font-face{font-family:Z;font-weight:500;src:url(e/z500.woff2) format("woff2")}
 @font-face{font-family:Z;font-weight:700;src:url(e/z700.woff2) format("woff2")}
@@ -128,7 +135,8 @@ input[type=number]{-moz-appearance:textfield}input[type=number]::-webkit-outer-s
   <div id="heru"></div>
   <div class="saveline">
     <h2>手元に残す</h2>
-    <p>入れた額は、このブラウザが覚えています。機種を替えるときや履歴を消すときのために、ときどき書き出してください。</p>
+    <p>入れた額は、このブラウザが覚えています。次も、いまと同じ開き方で開いてください。noteなどのアプリの中で開いたときと、SafariやChromeで開いたときでは、記録が別になることがあります。</p>
+    <p style="margin-top:.8rem">機種を替えるときや履歴を消すときのために、ときどき書き出してください。</p>
     <button id="exportDataBtn">データを書き出す</button>
     <button id="importDataBtn">データを読み込む</button>
     <input type="file" id="importDataFile" accept=".json" style="display:none">
@@ -528,7 +536,7 @@ function ledgerRow(icon,label,val,key,kind,accent,step){
   return '<div class="row"><span class="ic">'+icon+'</span><span class="lb">'+label+'</span>'+
     '<div class="stepper">'+
     '<button data-act="dec" data-key="'+key+'" data-kind="'+kind+'" data-step="'+step+'">−</button>'+
-    '<input type="number" step="'+step+'" min="0" value="'+val+'" data-input="'+key+'" data-kind="'+kind+'" style="border:1px solid '+accent+'88; color:'+accent+'">'+
+    '<input type="number" inputmode="'+(kind==="age"||kind==="month"?"numeric":"decimal")+'" step="'+step+'" min="0" value="'+val+'" data-input="'+key+'" data-kind="'+kind+'" style="border:1px solid '+accent+'88; color:'+accent+'">'+
     '<span class="u">'+(kind==="age"?"":(kind==="month"?"月":(key==="returnRate"?"%":"万")))+'</span>'+
     '<button data-act="inc" data-key="'+key+'" data-kind="'+kind+'" data-step="'+step+'">＋</button>'+
     '</div></div>';
@@ -574,7 +582,7 @@ function renderPanel(c){
       h+='<div class="special">'+
         '<select data-sp="month" data-id="'+s.id+'">'+opts+'</select>'+
         '<input class="lbi" type="text" value="'+esc(s.label)+'" data-sp="label" data-id="'+s.id+'">'+
-        '<input class="ami" type="number" min="0" step="0.5" value="'+s.amount+'" data-sp="amount" data-id="'+s.id+'">'+
+        '<input class="ami" type="number" inputmode="decimal" min="0" step="0.5" value="'+s.amount+'" data-sp="amount" data-id="'+s.id+'">'+
         '<button class="del" data-delsp="'+s.id+'">消す</button></div>';
     });
     h+='<button class="addbtn" data-addsp="1">＋ 臨時出費を足す</button>';
@@ -595,7 +603,7 @@ function renderPanel(c){
       h+='<div class="special">'+
         '<select data-spi="month" data-id="'+s.id+'">'+opts+'</select>'+
         '<input class="lbi" type="text" value="'+esc(s.label)+'" data-spi="label" data-id="'+s.id+'">'+
-        '<input type="number" min="0" step="0.5" value="'+s.amount+'" data-spi="amount" data-id="'+s.id+'" style="color:'+T.matsu+'; font-weight:700; text-align:right; font-family:inherit; border-color:'+T.matsu+'88; background:'+T.sumi+'; border-radius:0; border-width:1px; border-style:solid; padding:6px 6px; font-size:13px; width:100%; outline:none">'+
+        '<input type="number" inputmode="decimal" min="0" step="0.5" value="'+s.amount+'" data-spi="amount" data-id="'+s.id+'" style="color:'+T.matsu+'; font-weight:700; text-align:right; font-family:inherit; border-color:'+T.matsu+'88; background:'+T.sumi+'; border-radius:0; border-width:1px; border-style:solid; padding:6px 6px; font-size:13px; width:100%; outline:none">'+
         '<button class="del" data-delspi="'+s.id+'">消す</button></div>';
     });
     h+='<button class="addbtn" data-addspi="1" style="background:rgba(127,170,120,0.12); border-color:rgba(127,170,120,0.4); color:'+T.matsu+'">＋ 臨時収入を足す</button>';
@@ -722,7 +730,7 @@ function renderPanel(c){
         '<td style="color:'+T.ai+'">'+aka(r.cash.toLocaleString())+'</td>'+
         '<td style="color:'+T.murasaki+'">'+aka(r.ideco.toLocaleString())+'</td></tr>';
     });
-    h+='</tbody></table><div style="margin-top:8px; font-size:13px; color:'+T.washiSub+'; text-align:right">単位：万円　⬥ 大台到達　赤い行＝退職の年　「初年」＝開始月からの残り月数で計算</div></div>';
+    h+='</tbody></table><div style="margin-top:8px; font-size:13px; color:'+T.washiSub+'; text-align:right">単位：万円　⬥ 大台到達　赤い行＝退職の年'+(c.rows.some(function(r){return r.partial;})?'　「初年」＝開始月からの残り月数で計算':'')+'</div></div>';
     return h;
   }
   if(tab==="indep"){
