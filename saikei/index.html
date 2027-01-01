@@ -23,7 +23,7 @@
 html{font-size:calc(min(100vw,430px)/39);-webkit-text-size-adjust:100%}
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Z,"Hiragino Sans","Yu Gothic UI",sans-serif;font-weight:500;font-size:1.6rem;line-height:1.7;max-width:430px;margin:0 auto;overflow-x:hidden;background:#f6c91f;color:#14120c;word-break:auto-phrase}
-.k{display:inline-block}a{color:inherit}button,input,select{font-family:inherit;color:inherit;border-radius:0}button{cursor:pointer}
+.k{display:inline-block}a{color:inherit}button,input,select{font-family:inherit;color:inherit;border-radius:0}button{cursor:pointer;touch-action:manipulation}
 :focus-visible{outline:3px solid #2f6bff;outline-offset:2px}
 header{padding:1.6rem 2rem 0}
 .lo{display:flex;align-items:baseline;line-height:1}.lo>*+*{margin-left:1rem}
@@ -121,6 +121,9 @@ table{width:100%;border-collapse:collapse;font-size:15px}th{font-size:13px;text-
 .savedtag,#dataMsg{min-height:2.4rem;font-weight:700;color:#14120c!important}
 /* 保存できない時だけ出す。下の方を打っている間も見えるように、上に止める */
 #savedtag{position:sticky;top:0;z-index:40;min-height:0;background:#f6c91f;font-size:max(1.4rem,13px);line-height:1.5}#savedtag:not(:empty){padding:.8rem 2rem;border-top:2px solid #14120c;border-bottom:2px solid #14120c}
+/* 手元に残す手を2列に。記録の字の欄は、スマホで画面が大きくならないよう16px */
+.te{display:grid;grid-template-columns:auto auto;justify-content:start;column-gap:3rem}
+#jiBox{border:0;margin:1rem 0 0;padding:0}#ji{display:block;width:100%;font:500 16px/1.5 Z,sans-serif;color:#14120c;background:#fffdf3;border:2px solid #14120c;border-radius:0;padding:.8rem 1rem;resize:none;word-break:break-all}#ji+button{margin-top:1rem}#dataMsg:empty{min-height:0}#jiBox:not([hidden])+#dataMsg{margin-top:1rem}
 .foot{padding:2rem 2rem 5rem;font-size:max(1.4rem,13px);line-height:1.65}
 #tip{position:fixed;pointer-events:none;background:#14120c;color:#fffdf3;font-size:14px;font-weight:700;padding:6px 10px;opacity:0;transition:opacity .1s;z-index:50;white-space:nowrap}
 input[type=number]{-moz-appearance:textfield}input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
@@ -137,12 +140,13 @@ input[type=number]{-moz-appearance:textfield}input[type=number]::-webkit-outer-s
   <main><div class="savedtag" id="savedtag" role="status"></div><div class="panel" id="panel"></div>
   <div class="saveline">
     <h2>手元に残す</h2>
-    <p>入れた額は、このブラウザが覚えています。次も、いまと同じ開き方で開いてください。noteなどのアプリの中で開いたときと、SafariやChromeで開いたときでは、記録が別になることがあります。</p>
-    <p style="margin-top:.8rem">iPhoneなどのSafariでは、7日ほど触らずにいると、入れた額が消えることがあります。額を入れたら、そのつど「データを書き出す」で手元に残してください。消えたときは、「データを読み込む」で戻せます。機種を替えるときや、履歴を消すときも同じです。</p>
-    <button id="exportDataBtn">データを書き出す</button>
-    <button id="importDataBtn">データを読み込む</button>
+    <p>入れた額は、このブラウザが覚えています。次も、いまと同じ開き方で開いてください。noteなどのアプリの中と、SafariやChromeとでは、記録が別のことがあります。</p>
+    <p style="margin-top:.8rem">iPhoneなどのSafariでは、7日ほど触らずにいると、入れた額が消えることがあります。額を入れたら、書き出して残してください。アプリの中などで書き出せないときは、コピーをメモやメールに貼ってください。機種を替える前や、履歴を消す前も同じです。</p>
+    <div class="te"><button id="exportDataBtn">データを書き出す</button><button id="importDataBtn">データを読み込む</button>
+    <button id="jiCopy">記録をコピーする</button><button id="jiPaste">コピーから戻す</button></div>
     <input type="file" id="importDataFile" accept=".json" style="display:none">
-    <p id="dataMsg"></p>
+    <div class="onaji" id="jiBox" hidden><textarea id="ji" rows="4" aria-label="記録の字" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea><button id="jiBack">この記録で戻す</button></div>
+    <p id="dataMsg" role="status"></p>
     <button id="saveAppBtn">このアプリをパソコンに保存する</button>
     <p>保存したファイルは、ネットがなくても開けます。入れた額は入りません。</p>
   </div>
@@ -189,11 +193,12 @@ var unread = null; // 前の記録を読めなかった時の、開いたまま�
 function notice(t){ var e=document.getElementById('savedtag'); if(e && e.textContent!==t) e.textContent=t; }
 
 function saveState(){
+  jiStale();
   if(unread && p===unread.p && JSON.stringify(p)===unread.s) return;
   try{
     localStorage.setItem(STORAGE_KEY, JSON.stringify({p:p, tab:tab, nextId:nextId, savedAt:Date.now()}));
     unread=null; notice("");
-  }catch(e){ notice("保存できませんでした。下の「データを書き出す」で、手元に残せます。"); }
+  }catch(e){ notice("保存できませんでした。下の「データを書き出す」か「記録をコピーする」で残せます。"); }
 }
 
 // 要る額がそろっているか。前の記録と、読み込むファイルの両方をここで見る。そろうまで、いまの額には触らない
@@ -216,7 +221,7 @@ function loadState(){
     }
   }catch(e){}
   unread={p:p, s:JSON.stringify(p)};
-  notice("前に入れた額を読めず、見本の額で出しています。書き出したファイルがあれば、下の「データを読み込む」で戻せます。");
+  notice("前に入れた額を読めず、見本の額で出しています。残したファイルかコピーがあれば、下の「手元に残す」で戻せます。");
   return false;
 }
 
@@ -238,15 +243,19 @@ function exportData(){
   }catch(e){ return false; }
 }
 
+// 中身を見て、そろっていれば入れ替える。ファイルから読む時も、字を貼って戻す時もここを通る
+function takeData(d){
+  if(!usable(d)) throw new Error("形式が違います");
+  p = d.p; tab = d.tab||"input"; nextId = d.nextId||100;
+  saveState();
+}
+
 // JSONファイルからデータを読み込む
 function importDataFile(file, cb){
   var reader = new FileReader();
   reader.onload = function(ev){
     try{
-      var d = JSON.parse(ev.target.result);
-      if(!usable(d)) throw new Error("形式が違います");
-      p = d.p; tab = d.tab||"input"; nextId = d.nextId||100;
-      saveState();
+      takeData(JSON.parse(ev.target.result));
       cb(true);
     }catch(e){ cb(false); }
   };
@@ -259,7 +268,7 @@ var EXPENSE_COLORS=[T.beni,T.kin,T.ai,T.murasaki,T.matsu,T.kinLite,T.washiSub,"#
 
 function sumYr(arr){return arr.reduce(function(a,x){return a+(x.yr||0);},0);}
 function f1(v){return Math.round(v*10)/10;}
-function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
 
 /* ドーナツ */
 function donutSVG(segs,total){
@@ -519,6 +528,7 @@ function bindEvents(){
       panel.innerHTML=""; sum.innerHTML="";
       // グラフに触れたときの小さな札（#tip）にも数が残るので、ここも空にする（戻さない：次に触れたとき入る）
       var tipEl=document.getElementById('tip'); if(tipEl){ tipEl.textContent=""; tipEl.removeAttribute('style'); }
+      jiClose(); // 記録の字も、知らせも入れない
       var htmlText="<!DOCTYPE html>\n"+document.documentElement.outerHTML;
       panel.innerHTML=sp; sum.innerHTML=ss; bindEvents();
       var blob=new Blob([htmlText],{type:"text/html;charset=utf-8"});
@@ -528,6 +538,38 @@ function bindEvents(){
       btn.textContent="保存しました";
       setTimeout(function(){btn.innerHTML="このアプリをパソコンに保存する";},1800);
     }catch(e){ btn.textContent="保存できませんでした"; render(); }
+  };
+})();
+
+// 記録を字のままコピーして残す／貼って戻す。アプリの中などで、ファイルを書き出せない時の手
+function jiText(){ var t=new Date(); return "歳計帳の記録 "+t.getFullYear()+"/"+(t.getMonth()+1)+"/"+t.getDate()+"\n"+JSON.stringify({p:p, tab:tab, nextId:nextId}); }
+// 貼られた字から記録を取り出す。前後に別の字が付いていてもよい。メールなどで引用符や改行が変わった時は、直してもう1回だけ読む
+function jiRead(s){
+  s=s.slice(s.indexOf("{"), s.lastIndexOf("}")+1);
+  try{ return JSON.parse(s); }catch(e){ return JSON.parse(s.replace(/[\u201c\u201d\u201e]/g,'"').replace(/[\r\n\u00a0\u200b]/g,"")); }
+}
+function jiSay(t){ document.getElementById('dataMsg').textContent=t; }
+function jiClose(){ var b=document.getElementById('jiBox'); b.hidden=true; document.getElementById('ji').value=""; jiSay(""); }
+// 額が変わったら、コピー用に出していた前の字は下げる
+function jiStale(){ if(!document.getElementById('jiBox').hidden && document.getElementById('ji').readOnly) jiClose(); }
+(function(){
+  var box=document.getElementById('jiBox'), ta=document.getElementById('ji'), back=document.getElementById('jiBack');
+  function open(copy){ box.hidden=false; ta.readOnly=copy; back.hidden=copy; back.style.display=copy?"none":""; ta.value=copy?jiText():""; ta.placeholder=copy?"":"ここに貼ってください"; ta.scrollTop=0; ta.focus(); }
+  document.getElementById('jiCopy').onclick=function(){
+    open(true); ta.select(); ta.setSelectionRange(0, ta.value.length);
+    function done(ok){ if(box.hidden || !ta.readOnly) return; jiSay(ok?"コピーしました。メモやメールに貼って、残してください。貼れないときは、上の字を全部選んで、コピーしてください。":"コピーできませんでした。上の字を全部選んで、コピーしてください。"); }
+    // 押した直後にしか効かない手を先に。本当にできた時だけ「コピーしました」と出す
+    var ok=false; try{ ok=document.execCommand('copy'); }catch(e){}
+    setTimeout(function(){ ta.scrollTop=0; },0); // 選ぶと欄が末尾へ流れるので、頭の「何の記録」を見せる
+    if(ok) return done(true);
+    try{ navigator.clipboard.writeText(ta.value).then(function(){ done(true); }, function(){ done(false); }); }catch(e){ done(false); }
+  };
+  document.getElementById('jiPaste').onclick=function(){ open(false); jiSay("戻すと、いまの額と入れ替わります。"); };
+  back.onclick=function(){
+    if(!ta.value.trim()) return jiSay("まだ何も貼られていません。");
+    try{ takeData(jiRead(ta.value)); }
+    catch(e){ return jiSay("読み込めませんでした。いまの額は、そのままです。コピーした字が途中で切れていないか、ご確認ください。"); }
+    render(); jiClose(); jiSay("コピーした記録で戻しました。");
   };
 })();
 
@@ -542,7 +584,7 @@ function bindEvents(){
   var expBtn=document.getElementById('exportDataBtn');
   if(expBtn) expBtn.onclick=function(){
     var ok=exportData();
-    showMsg(ok?"データを書き出しました":"書き出しに失敗しました", ok?"#1c6b3a":"#b3281e");
+    showMsg(ok?"書き出しています。ファイルが見当たらないときは、「記録をコピーする」で残してください。":"書き出せませんでした。「記録をコピーする」で残してください。", ok?"#1c6b3a":"#b3281e", 600000);
   };
   var impBtn=document.getElementById('importDataBtn');
   var impFile=document.getElementById('importDataFile');
