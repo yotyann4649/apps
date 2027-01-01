@@ -10,7 +10,11 @@
 <meta property="og:title" content="出納帳｜今月、いくら残ったか。">
 <meta property="og:description" content="月末に1回、収入と支出をまとめて入れる家計簿です。無料で、登録はいりません。入れた額は、どこにも送られません。">
 <meta property="og:site_name" content="The Trinity 工房">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="https://sankagami.com/apps/kakeibo/e/ogp.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="今月、いくら残ったか。無料・登録なし">
+<meta name="twitter:card" content="summary_large_image">
 <style>
 @font-face{font-family:Z;font-weight:500;src:url(e/z500.woff2) format("woff2")}
 @font-face{font-family:Z;font-weight:700;src:url(e/z700.woff2) format("woff2")}
@@ -22,7 +26,7 @@ body{font-family:Z,"Hiragino Sans","Yu Gothic UI",sans-serif;font-weight:500;fon
 .k{display:inline-block}a{color:inherit}button,input,select{font-family:inherit;color:inherit;border-radius:0}button{cursor:pointer}
 :focus-visible{outline:3px solid #2f6bff;outline-offset:2px}
 header{padding:1.6rem 2rem 0}
-.lo{display:flex;align-items:baseline;gap:1rem;line-height:1}
+.lo{display:flex;align-items:baseline;line-height:1}.lo>*+*{margin-left:1rem}
 .lo b{font-weight:900;font-size:2rem}.lo a{font-size:max(1.3rem,13px);font-weight:700;padding:.8rem 0;text-underline-offset:.4rem}
 h1{font-weight:900;font-size:3.1rem;line-height:1.25;letter-spacing:-.01em;margin-top:1rem}
 .wa{margin-top:.8rem;font-size:max(1.4rem,13px);line-height:1.6}
@@ -115,6 +119,8 @@ table{width:100%;border-collapse:collapse;font-size:15px}th{font-size:13px;text-
 .saveline{padding:2.6rem 2rem 0}.saveline h2{font-weight:900;font-size:2rem;line-height:1.3;border-top:.5rem solid #14120c;padding-top:.8rem}
 .saveline p{font-size:max(1.4rem,13px);line-height:1.65}.saveline button{display:block}
 .savedtag,#dataMsg{min-height:2.4rem;font-weight:700;color:#14120c!important}
+/* 前の額を読めない時だけ出す。下の方を打っている間も見えるように、上に止める */
+#notice{position:sticky;top:0;z-index:40;min-height:0;background:#f6c91f;font-size:max(1.4rem,13px);line-height:1.5}#notice:not(:empty){padding:.8rem 2rem;border-top:2px solid #14120c;border-bottom:2px solid #14120c}
 .foot{padding:2rem 2rem 5rem;font-size:max(1.4rem,13px);line-height:1.65}
 #tip{position:fixed;pointer-events:none;background:#14120c;color:#fffdf3;font-size:14px;font-weight:700;padding:6px 10px;opacity:0;transition:opacity .1s;z-index:50;white-space:nowrap}
 input[type=number]{-moz-appearance:textfield}input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
@@ -134,7 +140,7 @@ input[type=number]{-moz-appearance:textfield}input[type=number]::-webkit-outer-s
 
   <div class="summary" id="summary"></div>
   <nav id="nav"></nav>
-  <main><div class="panel" id="panel"></div>
+  <main><div class="savedtag" id="notice" role="status"></div><div class="panel" id="panel"></div>
     <div class="savedtag" id="savedtag" style="padding:.6rem 2rem 0"></div>
   <div class="saveline">
     <h2>手元に残す</h2>
@@ -178,15 +184,35 @@ var EXPENSE_CATS = [
 var STORAGE_KEY = "shiro_suitocho_v1";
 
 /* ─── データ保存・読込 ─── */
+var unread = null; // 前の記録を読めなかった時の、空の帳面。額を入れるまでは前の記録の上に書かない
+function notice(t){ var e=document.getElementById('notice'); if(e && e.textContent!==t) e.textContent=t; }
+// 要る額がそろっているか。前の記録と、読み込むファイルの両方をここで見る。そろうまで、いまの額には触らない
+function usable(d){
+  function nums(o){ return !!o && typeof o==='object' && !Array.isArray(o) && Object.keys(o).every(function(k){ return o[k]===null || (typeof o[k]==='number' && isFinite(o[k])); }); }
+  if(!d || typeof d!=='object' || Array.isArray(d)) return false;
+  var ms=Object.keys(d).filter(function(k){ return k!=="__settings"; });
+  return ms.length>0 && (!d.__settings || nums(d.__settings)) && ms.every(function(k){
+    var m=d[k]; return /^\d{4}-(0[1-9]|1[0-2])$/.test(k) && !!m && nums(m.income) && nums(m.expense) && (!m.invest || nums(m.invest));
+  });
+}
 function loadAll(){
-  try{
-    var raw = window.localStorage.getItem(STORAGE_KEY);
-    return raw ? JSON.parse(raw) : {};
-  }catch(e){ return {}; }
+  var raw;
+  try{ raw = window.localStorage.getItem(STORAGE_KEY); }catch(e){ return {}; }
+  if(!raw) return {};
+  try{ var d=JSON.parse(raw); if(usable(d)) return d; }catch(e){}
+  notice("前に入れた額を読めず、空で出しています。書き出したファイルがあれば、下の「データを読み込む」で戻せます。");
+  return (unread={});
+}
+// まだ何も入れていないか（開いたまま、面や月を見て回っただけ）
+function untouched(){
+  var s=getSettings();
+  return !recordedKeys().length && s.returnRate===5 && !s.startNisa && !s.startIdeco;
 }
 function saveAll(data){
+  if(unread && data===unread && untouched()) return;
   try{
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    unread=null; notice("");
     flashSaved();
   }catch(e){
     var st=document.getElementById('savedtag');
@@ -604,16 +630,18 @@ document.getElementById('exportBtn').onclick=function(){
 document.getElementById('importBtn').onclick=function(){ document.getElementById('importFile').click(); };document.getElementById('importFile').onchange=function(e){
   var f=e.target.files[0]; if(!f) return;
   var rd=new FileReader();
+  function bad(){ var st=document.getElementById('savedtag'); clearTimeout(window._svt); st.style.color=T.beni; st.textContent="読み込めませんでした。いまの額は、そのままです。この道具で書き出したファイルか、ご確認ください。"; }
   rd.onload=function(){
     try{
       var data=JSON.parse(rd.result);
+      if(!usable(data)) return bad();
       store=data; copied=null; saveAll(store); render();
       var st=document.getElementById('savedtag'); st.style.color=T.matsu; st.textContent="記録を読み込みました";
-    }catch(err){
-      var st=document.getElementById('savedtag'); st.style.color=T.beni; st.textContent="読み込みに失敗しました（ファイル形式をご確認ください）";
-    }
+    }catch(err){ bad(); }
   };
+  rd.onerror=bad;
   rd.readAsText(f);
+  e.target.value=""; // 同じ名のファイルも、もう一度読み込めるように
 };
 
 // このアプリ自身（HTMLファイル）をダウンロード。記録データは一切含めない
@@ -632,6 +660,7 @@ document.getElementById('importBtn').onclick=function(){ document.getElementById
       document.getElementById('summary').innerHTML="";
       document.getElementById('curMonth').innerHTML="";
       document.getElementById('savedtag').innerHTML="";
+      var noteEl=document.getElementById('notice'), savedNote=noteEl.textContent; noteEl.textContent="";
       // グラフに触れたときの小さな札（#tip）にも数が残るので、ここも空にする（戻さない：次に触れたとき入る）
       var tipEl=document.getElementById('tip'); if(tipEl){ tipEl.textContent=""; tipEl.removeAttribute('style'); }
 
@@ -641,7 +670,7 @@ document.getElementById('importBtn').onclick=function(){ document.getElementById
       panel.innerHTML=savedPanel;
       document.getElementById('summary').innerHTML=savedSummary;
       document.getElementById('curMonth').innerHTML=savedMonth;
-      document.getElementById('savedtag').innerHTML=savedTag;
+      document.getElementById('savedtag').innerHTML=savedTag; noteEl.textContent=savedNote;
       bindEvents();
 
       var blob=new Blob([htmlText],{type:"text/html;charset=utf-8"});
