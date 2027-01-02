@@ -1026,6 +1026,19 @@ function jieqiDate(fromDate, targetDeg){
   return new Date((a + b) / 2);
 }
 
+// 2027-01-02：国内で生まれた方の時計が、世界時より何時間進んでいたか（ふだん9・夏時間の間は10）
+//   夏時間は下の4期間だけ（始まりの日の0時〜終わりの日の24時）。出所：国立天文台 暦Wiki・時刻の標準データ
+//   終わった日の翌日の0時台は時計が2回通った。どちらか決められないので、普通の時刻（9）として扱う
+//   生まれた瞬間（UTC）を出すときだけに使う。sizhu() へ渡す時差は9のまま（10を渡すと、暦の月の境目まで1時間動く）
+//   所＝PREFS の n（県の名）。沖縄県と奄美は当時 本土と別の統治で、1948年は6月1日から。1949年は有無の記録が見つからず、普通の時刻（9）で出す
+//   出所：沖縄県公文書館の当時の公報・告示。1950・1951年は本土と同じ
+function nihonJisa(y, m, d, 所){
+  const p = {1948:[502,911], 1949:[403,910], 1950:[507,909], 1951:[506,908]}[y], md = m*100 + d;
+  const 南 = {'沖縄県':[601,912], '鹿児島県（奄美群島）':[601,911]}[所];
+  const q = !南 ? p : y === 1948 ? 南 : y === 1949 ? null : p;
+  return q && md >= q[0] && md <= q[1] ? 10 : 9;
+}
+
 // ★4柱を出す。date は UTC の Date、lonDeg は経度、tzHours は現地の時差
 function sizhu(date, lonDeg, tzHours){
   // ★真太陽時へ（経度差 ＋ 均時差）
@@ -1146,6 +1159,7 @@ const PREFS = [
   { s:'oita',      n:'大分県',   lat:33.2382, lon:131.6126 },
   { s:'miyazaki',  n:'宮崎県',   lat:31.9111, lon:131.4239 },
   { s:'kagoshima', n:'鹿児島県', lat:31.5602, lon:130.5581 },
+  { s:'amami',     n:'鹿児島県（奄美群島）', lat:28.3772, lon:129.4937 },   // 1948年の夏時間が本土と違う。位置は奄美市役所
   { s:'okinawa',   n:'沖縄県',   lat:26.2124, lon:127.6809 }
 ];
 
@@ -1643,7 +1657,8 @@ function buildHoroscope(dateStr, timeStr, lat, lon, tz, gender, prefName) {
   const timeKnown = !!(timeStr && /^\d{1,2}:\d{2}$/.test(timeStr));
   const [hh, mm] = (timeKnown ? timeStr : '12:00').split(':').map(Number);
   const TZ = (tz == null) ? 9 : tz;
-  const date = new Date(Date.UTC(Y, M - 1, D, hh - TZ, mm, 0));
+  const 時差 = (TZ === 9) ? nihonJisa(Y, M, D, prefName) : TZ;   // 1948〜1951年の夏時間の間は10
+  const date = new Date(Date.UTC(Y, M - 1, D, hh - 時差, mm, 0));
 
   // ① 天体の黄経
   const lons = {};
@@ -1719,7 +1734,7 @@ function buildHoroscope(dateStr, timeStr, lat, lon, tz, gender, prefName) {
   return {
     input: {
       date: dateStr, time: timeKnown ? timeStr : '12:00',
-      placeMode: 'prefecture', utcOffsetHours: TZ,
+      placeMode: 'prefecture', utcOffsetHours: 時差,
       gender: gender, genderLabel: (gender === 'F' ? '女性' : '男性'),
       prefName: prefName || null, latitude: lat, longitude: lon,
       timeUnknown: !timeKnown
