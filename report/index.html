@@ -130,6 +130,7 @@ details.op-adv[open] summary{color:var(--gold)}
 .pillar-glyph{font-family:'Noto Serif JP',serif;font-size:52px;font-weight:700;color:var(--gold);line-height:1;flex-shrink:0;min-width:74px;text-align:center}
 .pillar-el{font-family:'Noto Serif JP',serif;font-size:15px;font-weight:600;color:var(--seal);margin-bottom:7px}
 .pillar-body{font-size:13.5px;color:var(--ink2);line-height:1.85}
+.jisa-note{margin-top:16px;font-size:13.5px;color:var(--ink2);line-height:1.9;text-wrap:pretty;white-space:pre-line}
 
 /* gogyo */
 .gogyo-card{background:var(--paper2);border:1px solid var(--line);border-radius:13px;padding:22px;box-shadow:var(--shadow)}
@@ -359,6 +360,7 @@ footer{text-align:center;margin-top:40px;padding-top:22px;border-top:1px solid v
         <div class="pillar-body" id="v-pillar-desc">生年月日を入力して分析を開始してください。</div>
       </div>
     </div>
+    <p class="jisa-note" id="jisa-note" hidden></p>
   </div>
 
   <!-- 3. 五行 -->
@@ -751,7 +753,7 @@ function pillarBySolarTime(birth, hour, min) {
   const a = String(birth).split('-').map(Number), hh = parseInt(hour, 10), mm = parseInt(min, 10) || 0;
   if (!place || a.length !== 3 || a.some(isNaN) || isNaN(hh)) return null;
   try {
-    const pillar = KANSHI60[sizhu(new Date(Date.UTC(a[0], a[1]-1, a[2], hh - 9, mm, 0)), place.lon, 9).day];
+    const pillar = KANSHI60[sizhu(new Date(Date.UTC(a[0], a[1]-1, a[2], hh - (place.other ? 9 : nihonJisa(a[0], a[1], a[2], place.name)), mm, 0)), place.lon, 9).day];
     return pillar ? { kan: pillar[0], shi: pillar[1], pillar, solar: true } : null;
   } catch(e) { return null; }
 }
@@ -926,13 +928,52 @@ function renderPillar() {
   document.getElementById('v-pillar-desc').innerHTML = pd.desc || '—';
 }
 
+// 2027-01-02：夏時間の間に国内で生まれた方か
+//   手で入れた天体と senjutsu取込 は false（unknownTimeShift と同じ。1時間戻したのは自動入力とサンプルの値だけなので）
+function natsuJikan() {
+  if (planetsKey === null || planetsKey !== birthKey()) return false;
+  const place = window.currentBirthPlace(), a = document.getElementById('inp-birth').value.split('-').map(Number);
+  return !!place && !place.other && nihonJisa(a[0], a[1], a[2], place.name) === 10;
+}
+// 2027-01-02：沖縄県と奄美の1949年4月3日〜9月10日は、夏時間があったか分からない（計算は「無かった」で出している）
+//   ほかの方は null。時刻の分かる方は pillars に、1時間の差で日柱が分かれるときだけ [戻さない日柱, 1時間戻した日柱]
+//   画面に出すのは renderJisaNote・sunShiftNote・五行の下の断り
+function natsuFumei() {
+  if (planetsKey === null || planetsKey !== birthKey()) return null;
+  const v = id => document.getElementById(id).value, place = window.currentBirthPlace(), a = v('inp-birth').split('-').map(Number), md = a[1]*100 + a[2];
+  if (!place || place.other || !/^(沖縄県|鹿児島県（奄美群島）)$/.test(place.name) || a[0] !== 1949 || md < 403 || md > 910) return null;
+  if (v('inp-hour') === '') return { pillars: null };
+  const hi = jisa => KANSHI60[sizhu(new Date(Date.UTC(a[0], a[1]-1, a[2], +v('inp-hour') - jisa, +v('inp-min') || 0)), place.lon, 9).day];
+  return { pillars: hi(9) === hi(10) ? null : [hi(9), hi(10)] };
+}
+function renderJisaNote() {
+  const e = document.getElementById('jisa-note'), on = natsuJikan(), fu = natsuFumei(), noHour = document.getElementById('inp-hour').value === '';
+  // 沖縄県と奄美の方だけ、土地の名が入る（ほかの土地は ''）
+  const tochi = {'沖縄県':'沖縄', '鹿児島県（奄美群島）':'奄美'}[(window.currentBirthPlace()||{}).name] || '';
+  const atta = tochi ? `お生まれになった年の夏、${tochi}でも、本土と同じように時計を1時間進める「夏時間」がありました。`
+                     : 'お生まれになった年の夏、日本には時計を1時間進める「夏時間」がありました。';
+  let t = '';
+  if (on) t = noHour
+    ? `※生まれた時刻が分からないため、当時の時計の昼12時として計算しています。${atta}当時の時計の昼12時は、ふだんの時刻では午前11時です。`
+    : `※${atta}このレポートは、書いていただいた時刻から1時間戻して計算しています。母子手帳などの時刻をそのまま書いてくださった方は、このままで大丈夫です。ご自分で1時間引いて書いた方だけ、レポートをお届けしたメールに返信してお知らせください。`;
+  else if (fu && !noHour) {   // 1949年の沖縄と奄美で、時刻の分かる方。時刻の分からない方は、五行の下の断りだけ
+    t = `※このレポートは、書いていただいた時刻のまま計算しています。1949年の春から秋、本土には時計を1時間進める「夏時間」がありました。${tochi}にもあったかどうかは、記録が見つかっていません。そのため、${tochi}には無かったものとしています。もしあったなら、1時間前の時刻で計算した結果が正しくなります。太陽や月の星座が変わる方はごくわずかですが、第一印象を表す「ASC」の星座は、およそ半分の方で変わります。「五行バランス」の数も、変わることがあります。`;
+    if (!fu.pillars) t += '\n生まれた日の干支は、どちらの場合も変わりません。';
+    // 日柱を手で書き替えたときは、上の札と字が食い違うので出さない
+    else if (S.pillarDisplay === fu.pillars[0]) t += `\nあなたは、日付が替わってまもないお生まれなので、生まれた日の干支も変わります。上の「${fu.pillars[0]}」は、夏時間があった場合は、前の日の「${fu.pillars[1]}」です。干支の日は、時計の0時を少し過ぎたころに替わります。`;
+  }
+  e.hidden = !t;
+  e.textContent = t;
+}
+
 // 2027-01-01 理子〔舷門〕：時刻が分からない方で、その日のうちに太陽の星座・暦の年・月が替わる日だけ、断りを出す
 //   ほかの日は null。手で入れた天体と senjutsu取込 には出さない（自動入力とサンプルの値のときだけ）
 function unknownTimeShift() {
   if ((document.getElementById('inp-hour')||{}).value !== '' || planetsKey === null || planetsKey !== birthKey()) return null;
   try {
-    const a = document.getElementById('inp-birth').value.split('-').map(Number), lon = window.currentBirthPlace().lon;
-    const at = min => new Date(Date.UTC(a[0], a[1]-1, a[2], -9, min));
+    const a = document.getElementById('inp-birth').value.split('-').map(Number), place = window.currentBirthPlace(), lon = place.lon;
+    const jisa = place.other ? 9 : nihonJisa(a[0], a[1], a[2], place.name);
+    const at = min => new Date(Date.UTC(a[0], a[1]-1, a[2], -jisa, min));
     const sign = min => sjSign(norm360(sunLonDeg(at(min)))).sign;
     const p0 = sizhu(at(0), lon, 9), p1 = sizhu(at(1439), lon, 9);
     const out = { sun: null, year: p0.year !== p1.year, month: p0.month !== p1.month };
@@ -941,7 +982,7 @@ function unknownTimeShift() {
       let lo = 0, hi = 1439;
       while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (sign(mid) === from) lo = mid; else hi = mid; }
       const t = m => Math.floor(m/60) + '時' + (m % 60 ? '半' : '');
-      out.sun = { from, to, noon: sign(720), t1: t(Math.floor(lo/30)*30), t2: t(Math.ceil(hi/30)*30) };
+      out.sun = { from, to, noon: sign(720), t1: t(Math.floor(lo/30)*30), t2: t(Math.min(1440, Math.ceil((hi + (natsuFumei() ? 60 : 0))/30)*30)) };   // 夏時間が有ったか分からない方は、終わりを1時間おそく
     }
     return (out.sun || out.year || out.month) ? out : null;
   } catch(e) { return null; }
@@ -949,11 +990,12 @@ function unknownTimeShift() {
 function sunShiftNote() {
   const s = (unknownTimeShift()||{}).sun;
   if (!s) return '';
+  const natsu = natsuJikan();   // 夏時間の間は「当時の時計」と書く
   const other = s.noon === s.from ? s.to : s.from;   // 12時で出していないほうの星座
   // 0時より前・24時よりあとの方は、その日にいないので書かない
   const mae = s.t1 === '0時' ? '' : `${s.t1}より前に生まれた方は${s.from}`;
   const ato = s.t2 === '24時' ? '' : `${s.t2}よりあとに生まれた方は${s.to}`;
-  return `<p class="muted" style="margin-bottom:1.4em">※生まれた時刻が分からないため、昼の12時として計算し、${s.noon}と出しています。この日は、${s.t1}から${s.t2}のあいだに、太陽が${s.from}から${s.to}へ移りました。${[mae,ato].filter(Boolean).join('、')}です。時刻に心当たりのない方は、${other}の可能性も残ります。</p>`;
+  return `<p class="muted" style="margin-bottom:1.4em">※生まれた時刻が分からないため、${natsu?'当時の時計の昼12時':'昼の12時'}として計算し、${s.noon}と出しています。この日は、${natsu?'当時の時計で':''}${s.t1}から${s.t2}のあいだに、太陽が${s.from}から${s.to}へ移りました。${[mae,ato].filter(Boolean).join('、')}です。時刻に心当たりのない方は、${other}の可能性も残ります。</p>`;
 }
 
 // ════════════════════════════════════════════
@@ -1463,6 +1505,7 @@ async function runAnalysis() {
   }
 
   try{ renderGogyo(); }catch(e){}
+  try{ renderJisaNote(); }catch(e){}
   addLog('SYS','ok','分析完了。');
   btn.disabled = false; btn.textContent = '取扱説明書をつくる';   /* 🔴 ★2026-08-28（23代目「地脈」）：ここは '✦ 性格分析を開始する' だった。★1回 分析するとボタンの名前が変わり、二度と戻らなかった（★毎回・確実に起きる。★条件分岐の外）。★「性格分析」は無料診断のほうの言葉で、この道具は「統合人間分析レポート」である。★検出＝理子〔舷門・9代目「衾（ふすま）」〕2026-08-27。★L283 のボタンと同じ文字に揃えた（★U-001 事前エスコートUX ―― 押すものの名前は変えない）。 */
 }
@@ -1616,12 +1659,15 @@ function renderGogyo(){
   const noTime=!!hourEl && hourEl.value==='';
   const shift=noTime?unknownTimeShift():null;   // 暦の月（立春の日は年も）が替わる日だけ
   // 日の2文字：日本なら変わるのは真夜中の前後だけ。「その他」（外国など）は言い切らない（字は結さん 2027-01-02）
-  const dayText=(document.getElementById('inp-place')||{}).value==='__other__'?'日の2文字も、真夜中の前後に生まれた方は、変わることがあります。':'日の2文字が変わることがあるのは、夜の11時ごろから深夜の1時ごろまでに生まれた方だけです。それ以外の時間なら、日の2文字は<span style=display:inline-block>このままです。</span>';
+  // 夏時間の間は、時計の上で日の替わり目が1時間遅くなる
+  const natsu=noTime&&natsuJikan();
+  // 1949年の沖縄と奄美は、有っても無くても正しい幅で書く
+  const dayText=noTime&&natsuFumei()?'日の2文字が変わることがあるのは、深夜の0時から1時40分ごろまでに生まれた方だけです。それ以外の時間なら、日の2文字は<span style=display:inline-block>このままです。</span>':natsu?'日の2文字が変わることがあるのは、当時の時計で、深夜の0時から1時40分ごろまでに生まれた方だけです。それ以外の時間なら、日の2文字は<span style=display:inline-block>このままです。</span>':(document.getElementById('inp-place')||{}).value==='__other__'?'日の2文字も、真夜中の前後に生まれた方は、変わることがあります。':'日の2文字が変わることがあるのは、夜の11時ごろから深夜の1時ごろまでに生まれた方だけです。それ以外の時間なら、日の2文字は<span style=display:inline-block>このままです。</span>';
   const shiftText=shift&&shift.month?`この日は、占いで使う暦の上で${shift.year?'年と月':'月'}が替わる日でもあります。そのため、${shift.year?'年の2文字と月の2文字':'月の2文字'}も、実際の時刻によって変わることがあります。`:'';
   body.innerHTML=`<p>あなたの設計図でいちばん豊かなのは<strong>${names(strongs)}</strong>の気です。${strongText}</p>`+
     `<p>反対に控えめなのは<strong>${names(weaks)}</strong>の気。${kb(weaks)}ここは足りないのではなく「伸びしろ」。意識して補うと、人としての幅がぐっと広がります。</p>`+
     `<p class="muted">※四柱8文字（年・月・日・時の干支）から集計：木${m['木']}・火${m['火']}・土${m['土']}・金${m['金']}・水${m['水']}</p>`+
-    (noTime?`<p class="muted" style="text-wrap:pretty">※生まれた時刻が分からないため、1日のまん中の12時として計算しています。8文字のうち時の2文字は、実際の時刻によって変わることがあります。${dayText}${shiftText}</p>`:'');
+    (noTime?`<p class="muted" style="text-wrap:pretty">※生まれた時刻が分からないため、${natsu?'当時の時計の昼12時':'1日のまん中の12時'}として計算しています。8文字のうち時の2文字は、実際の時刻によって変わることがあります。${dayText}${shiftText}</p>`:'');
 }
 
 </script>
@@ -2571,6 +2617,19 @@ function jieqiDate(fromDate, targetDeg){
   return new Date((a + b) / 2);
 }
 
+// 2027-01-02：国内で生まれた方の時計が、世界時より何時間進んでいたか（ふだん9・夏時間の間は10）
+//   夏時間は下の4期間だけ（始まりの日の0時〜終わりの日の24時）。出所：国立天文台 暦Wiki・時刻の標準データ
+//   終わった日の翌日の0時台は時計が2回通った。どちらか決められないので、普通の時刻（9）として扱う
+//   生まれた瞬間（UTC）を出すときだけに使う。sizhu() へ渡す時差は9のまま（10を渡すと、暦の月の境目まで1時間動く）
+//   所＝PREFS の n（県の名）。沖縄県と奄美は当時 本土と別の統治で、1948年は6月1日から。1949年は有無の記録が見つからず、普通の時刻（9）で出す
+//   出所：沖縄県公文書館の当時の公報・告示。1950・1951年は本土と同じ
+function nihonJisa(y, m, d, 所){
+  const p = {1948:[502,911], 1949:[403,910], 1950:[507,909], 1951:[506,908]}[y], md = m*100 + d;
+  const 南 = {'沖縄県':[601,912], '鹿児島県（奄美群島）':[601,911]}[所];
+  const q = !南 ? p : y === 1948 ? 南 : y === 1949 ? null : p;
+  return q && md >= q[0] && md <= q[1] ? 10 : 9;
+}
+
 // ★4柱を出す。date は UTC の Date、lonDeg は経度、tzHours は現地の時差
 function sizhu(date, lonDeg, tzHours){
   // ★真太陽時へ（経度差 ＋ 均時差）
@@ -2691,6 +2750,7 @@ const PREFS = [
   { s:'oita',      n:'大分県',   lat:33.2382, lon:131.6126 },
   { s:'miyazaki',  n:'宮崎県',   lat:31.9111, lon:131.4239 },
   { s:'kagoshima', n:'鹿児島県', lat:31.5602, lon:130.5581 },
+  { s:'amami',     n:'鹿児島県（奄美群島）', lat:28.3772, lon:129.4937 },   // 1948年の夏時間が本土と違う。位置は奄美市役所
   { s:'okinawa',   n:'沖縄県',   lat:26.2124, lon:127.6809 }
 ];
 
@@ -2765,7 +2825,7 @@ const PREFS = [
       var la = parseFloat((el('inp-lat')||{}).value), lo = parseFloat((el('inp-lon')||{}).value);
       if (isNaN(la) || isNaN(lo)) return null;
       if (la < -90 || la > 90 || lo < -180 || lo > 180) return null;
-      return { lat: la, lon: lo, name: '緯度' + la + ' 経度' + lo };
+      return { lat: la, lon: lo, name: '緯度' + la + ' 経度' + lo, other: true };
     }
     for (var i = 0; i < PREFS.length; i++){ if (PREFS[i].s === sel.value) return { lat:PREFS[i].lat, lon:PREFS[i].lon, name:PREFS[i].n }; }
     return null;
@@ -2805,7 +2865,7 @@ const PREFS = [
       var mm = (mmRaw !== '' && mmRaw != null) ? parseInt(mmRaw,10) : 0;
 
       var TZ = 9;   // ★日本時間。★「その他」で海外を入れる場合は、時差までは面倒を見ない（→ 手入力の欄が床）
-      var date = new Date(Date.UTC(ymd[0], ymd[1]-1, ymd[2], hh - TZ, mm, 0));
+      var date = new Date(Date.UTC(ymd[0], ymd[1]-1, ymd[2], hh - (place.other ? TZ : nihonJisa(ymd[0], ymd[1], ymd[2], place.name)), mm, 0));   // 国内は夏時間の間だけ10
 
       var filled = 0, notes = [];
 
